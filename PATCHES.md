@@ -38,3 +38,8 @@ New files: `assets/void912-p6.js` (Druid kit, run variability, unlock, camera, s
 `assets/touch-p5.css` (phone controls; replaces touch-p2.js, which stays on disk unused). `void912-p5.js`: neutral
 "Ice Hammer" weapon for the Druid in the market (Godot shop.gd), Druid name in the market header.
 Tests: `tools/egc11.mjs` (desktop + Pixel-size portrait / landscape touch).
+
+## Deployed 2026-11-25 ~14:40 CST
+- Live: https://desmondnmisty-bit.github.io/THE_VOID/ (gh-pages 3c1e87f)
+- Backup of v9.11.6: branch gh-pages-v9.11.6-backup + tag v9.11.6-pages-backup (8ead6b9)
+- Tests on deployed tree: smoke 26/26, egc11 33/33, portrait_fix 5/5
