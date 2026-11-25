@@ -683,7 +683,8 @@
     godFree(gid) {
       const g = GODS[gid]; if (!g) return;
       grantSig(gid);
-      FX().banner(`${g.name.toUpperCase()} IS FREE`, `Signature power: ${g.sig} · ${g.forever ? 'Forever' : 'This run'}`, g.glow);
+      const bt = `${g.name.toUpperCase()} IS FREE`, bs = `Signature power: ${g.sig} · ${g.forever ? 'Forever' : 'This run'}`;
+      FX().banner(bt, bs, g.glow); TVx.lastBanner = { t: bt, s: bs, god: gid };
       flash(0.14);
     },
     sigLine(gid) { const g = GODS[gid]; return g ? `\nSignature power: ${g.sig} · ${(g.forever ? 'Forever' : 'This run').toUpperCase()}` : ''; },

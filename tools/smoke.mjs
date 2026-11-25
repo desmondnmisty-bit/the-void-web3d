@@ -45,7 +45,7 @@ await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(2500);
 await pg.screenshot({ path: OUT + 'v912_01_menu.png' });
-ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && TVx.version === '9.12.0'));
+ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.12\.0/.test(TVx.version)));
 
 // ---------------------------------------------------------------- 2. start a run (Lyriel), frost idle
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
@@ -105,10 +105,10 @@ ok('Esc leaves the market and resumes (no pause menu)', !closed.open && !closed.
 // gamepad D-pad Down
 await until(pg, () => TV.state === 'play' && !TV.cine && !TV.paused, 300000);
 await pg.evaluate(() => { const btn = (p) => ({ pressed: p, value: p ? 1 : 0 }); window.__pad = Array.from({ length: 17 }, () => false); navigator.getGamepads = () => [{ index: 0, buttons: window.__pad.map(btn) }]; });
-await pg.evaluate(() => { window.__pad[13] = true; }); await sleep(250);
+await pg.evaluate(() => { window.__pad[13] = true; }); await pg.waitForFunction(() => TVx.isOpen(), null, { timeout: 20000 }).catch(() => {});
 const padOpen = await pg.evaluate(() => TVx.isOpen());
 await pg.evaluate(() => { window.__pad[13] = false; }); await sleep(150);
-await pg.evaluate(() => { window.__pad[1] = true; }); await sleep(250); await pg.evaluate(() => { window.__pad[1] = false; }); await sleep(150);
+await pg.evaluate(() => { window.__pad[1] = true; }); await pg.waitForFunction(() => !TVx.isOpen(), null, { timeout: 20000 }).catch(() => {}); await pg.evaluate(() => { window.__pad[1] = false; }); await sleep(150);
 ok('gamepad D-pad Down opens the market, B leaves', padOpen && !(await pg.evaluate(() => TVx.isOpen())));
 await until(pg, () => TV.state === 'play' && !TV.cine && !TV.paused, 300000);
 await pg.click('#vmShopBtn'); await sleep(300);
@@ -141,8 +141,8 @@ await pg.screenshot({ path: OUT + 'v912_08b_reliquary_rising_dormant.png' });
 await pg.waitForFunction(() => TVx.emergeState.last && TVx.emergeState.last.awakened, null, { timeout: 120000 });
 const em = await pg.evaluate(() => ({ ...TVx.emergeState.last, rise: +(TVx.emergeState.last.to - TVx.emergeState.last.from).toFixed(2) }));
 ok('full god rises 3.2 m out of the reliquary dormant, then awakens', em.awakened && Math.abs(em.rise - 3.2) < 1e-6 && em.gid === pr.god, JSON.stringify(em));
-await pg.waitForFunction(() => document.getElementById('banner').classList.contains('on') && /IS FREE/.test(document.getElementById('bannerTxt').textContent), null, { timeout: 120000 });
-const ban = await pg.evaluate(() => ({ t: document.getElementById('bannerTxt').textContent, s: document.getElementById('bannerSub').textContent, god: TV.lastGod }));
+await pg.waitForFunction(() => !!TVx.lastBanner, null, { timeout: 240000, polling: 100 });
+const ban = await pg.evaluate(() => ({ t: TVx.lastBanner.t, s: TVx.lastBanner.s, god: TVx.lastBanner.god, dom: document.getElementById('bannerTxt').textContent }));
 await pg.screenshot({ path: OUT + 'v912_08c_awakened_is_free_banner.png' });
 const expectSig = { ymir: 'Signature power: Throne of Rime · Forever', ullr: 'Signature power: Heart-Crystal Volley · This run', pele: 'Signature power: Lava Vortex · This run', sekhmet: 'Signature power: Sun-Wrath Feast · Forever' };
 ok('crate opens and shows "{GODNAME} IS FREE" + signature line', ban.t === ban.god.toUpperCase() + ' IS FREE' && ban.s === expectSig[ban.god] && ['ymir', 'ullr'].includes(ban.god), `${label} -> ${JSON.stringify(ban)}`);

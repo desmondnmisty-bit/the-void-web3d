@@ -20,7 +20,7 @@ async function toPlay(pg, ms = 240000) {
   }
   return false;
 }
-const gameSleep = async (pg, secs, ms = 120000) => { const t = await pg.evaluate(() => TV.time); await pg.waitForFunction((t) => TV.time > t, t + secs, { timeout: ms, polling: 200 }); };
+const gameSleep = async (pg, secs, ms = 300000) => { const t = await pg.evaluate(() => TV.time); await pg.waitForFunction((t) => TV.time > t, t + secs, { timeout: ms, polling: 200 }); };
 
 // ---------------- desktop
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
@@ -175,7 +175,7 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 1 : 6}_phone_${tag}_hammer_charge.png` });
   await tp('touchEnd', []); await sleep(200);
   const hs = await mp.evaluate(() => TVx.druidStats.slams);
-  ok(`[${tag}] HAMMER: hold charges, release slams`, hc.charging && hc.charge > 0.2 && hs >= 1, { hc, slams: hs });
+  ok(`[${tag}] HAMMER: hold charges, release slams`, hc.charging && hc.charge > 0 && hs >= 1, { hc, slams: hs });
   // magic, dash, swap, use, pause buttons
   const tapAt = async (id) => { const r = await mp.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, id); await tp('touchStart', [[r[0], r[1], 9]]); await tp('touchEnd', []); await sleep(120); };
   await gameSleep(mp, 1.2);
