@@ -1,0 +1,40 @@
+# The Void web v9.12.0 — how it was built
+
+Source of truth: Godot master `aa913ca` (HUD Shop button 4c167d2 + frost atmosphere) plus branch `god-emerge`
+`34ba500` (reliquary emergence + Coming row). The requested `9bd00e2` was not on the box; `34ba500` carries the
+same feature set described for it.
+
+The v9.11.4 web build exists only as a Vite bundle (`assets/index-dls-p2.js`, no source on the box; the old
+`/workspace/the-void/web/src` is far older than v9.11.4). So the bundle was patched, not rebuilt:
+
+* `tools/patch_bundle.py` applies 19 exact-string anchors to the v9.11.4 bundle (each must match once). They only
+  add hooks into `window.TVx` (and expose internals as `window.TVfx`), plus contrast/saturation uniforms in the post
+  shader. Re-run: `python3 tools/patch_bundle.py <v9114>/assets/index-dls-p2.js site/assets/index-dls-p2.js`.
+* All new behaviour lives in `site/assets/void912-p5.js` + `void912-p5.css` (readable, unminified).
+* The dialogue table in the bundle is byte-identical to v9.11.4, and its 15 scenes match Godot `data/dialogue.json`.
+
+Backup of v9.11.4: `/workspace/void_v3_v9114_bak_20261125/` (untouched copy). v9.11.4 itself was not modified.
+
+Tests: `node tools/smoke.mjs http://127.0.0.1:8792/index.html` (serve `site/` with `python3 -m http.server 8792`).
+`node tools/grade_ab.mjs` renders the same frozen frame in the v9.11.4 look and the v9.12 idle/combat/flash looks.
+
+## v9.12.0 addendum — EGC-11 port + phone controls (2026-11-25)
+Sources: Godot `/workspace/void_godot_egc11` (d3d5c19 + dcde89d, Misty's final auto-follow camera),
+`/workspace/void_godot_push_notes/close_action_camera_autofollow_misty.gd`, Unity C# in `/workspace/void_unity_handoff_1125`.
+
+Bundle patches 13–25 (`tools/patch_bundle.py`, all anchors match exactly once):
+- 13–18 The Druid hero (`druid`): orc.glb placeholder body (scale 2.015, 160 HP), 6.8 m/s, x0.55 while charging or
+  busy, 0.9 s charge, hold = charge / release = slam, dash 18 m/s · 0.16 s · 0.8 s cooldown.
+- 15 camera-relative movement + dodge (`TVx.camRel`).
+- 19 chill: enemies x0.5, bosses x0.65 move speed while `chillT > 0`.
+- 20 close action camera hook in the camera update (`TVx.camFollow`), classic camera when off.
+- 21 Frozen Encore (missing-boss fallback): 1500 HP, body x1.10 (fusions were already 1.10x / 1.25x in v9.11.4).
+- 22 lineup roll with a no-repeat window of 2 (`TVx.lineupBoss`); a forced `?boss=` still wins.
+- 23 realm-clear hook: Frostreach then Inferno in one run unlocks The Druid (localStorage `tvRunVariability`).
+- 24 The Druid speaker + Misty's own first-clear line (verbatim from VoidFirstClearDruidUnlock.cs / Godot dialogue.json).
+- 25 `{hero}` = "Druid", no portrait (hidden), win / menu text "The Druid".
+
+New files: `assets/void912-p6.js` (Druid kit, run variability, unlock, camera, settings), `assets/touch-p5.js` +
+`assets/touch-p5.css` (phone controls; replaces touch-p2.js, which stays on disk unused). `void912-p5.js`: neutral
+"Ice Hammer" weapon for the Druid in the market (Godot shop.gd), Druid name in the market header.
+Tests: `tools/egc11.mjs` (desktop + Pixel-size portrait / landscape touch).
