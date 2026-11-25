@@ -588,7 +588,7 @@
     if (!show) return;
     const g = GODS[P.selected], cd = P.cd[P.selected] || 0;
     sigEl.style.color = g.glow;
-    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [F / LB / GOD]' : Math.ceil(cd) + 's'}` + (P.shield > 0 ? `  ·  SHIELD ${Math.ceil(P.shield)}` : '');
+    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [F / LB / SWAP]' : Math.ceil(cd) + 's'}` + (P.shield > 0 ? `  ·  SHIELD ${Math.ceil(P.shield)}` : '');
   }
 
   // ------------------------------------------------------------------ reliquary emergence
