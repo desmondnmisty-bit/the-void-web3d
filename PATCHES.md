@@ -43,3 +43,20 @@ Tests: `tools/egc11.mjs` (desktop + Pixel-size portrait / landscape touch).
 - Live: https://desmondnmisty-bit.github.io/THE_VOID/ (gh-pages 3c1e87f)
 - Backup of v9.11.6: branch gh-pages-v9.11.6-backup + tag v9.11.6-pages-backup (8ead6b9)
 - Tests on deployed tree: smoke 26/26, egc11 33/33, portrait_fix 5/5
+
+## v9.12.1 addendum — Varga dual daggers (2026-11-25)
+
+Varga (hero key `orc`, blurb "Dual daggers") now holds a visible primitive dagger in each hand,
+matching Godot `VargaDaggerController` (`void_godot_egc11` commit `c612446`). Built from cylinders
+(grip, pommel, guard, tapered blade, tip, void-accent fuller) in dark steel with a void-purple
+emission. Parent to `handL` / `handR`. The baked daggers already skinned into `orc.glb` are
+collapsed on Varga's cloned mesh only (861 verts), so the shared `orc.glb` cache and The Druid's
+placeholder body are untouched. Slash FX are unchanged. `void912-p5.js` and `void912-p6.js` were
+not edited. No Tripo credits were used.
+
+New file: `assets/void912-p7.js` (cache-bust `?v=9121`). Version tag `v9.12.1`.
+
+Tests (local `http://127.0.0.1:8792/index.html`):
+- `tools/smoke.mjs` 26/26
+- `tools/egc11.mjs` phone/desktop 33/33 (Druid unlock after Frostreach then Inferno, ice hammer,
+  0.55x move while charging and while busy, portrait + landscape touch all pass)
