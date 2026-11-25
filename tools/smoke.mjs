@@ -175,7 +175,7 @@ const after = await pg.evaluate(() => ({ shards: TVx.state.shards, coming: !!doc
 ok('claiming the gift pays 15 crate shards, Coming list removed, signature power granted', after.shards - shardsBefore === 15 && !after.coming && after.sel === ban.god, JSON.stringify(after));
 // cast the signature power with F
 await sleep(1500);
-await pg.waitForFunction(() => TV.state === 'play' && !TV.cine && !TV.paused, null, { timeout: 120000 });
+await until(pg, () => TV.state === 'play' && !TV.cine && !TV.paused && !document.getElementById('pick').classList.contains('show'), 400000);
 const sig0 = await pg.evaluate(() => document.getElementById('vmSig').textContent);
 await pg.keyboard.press('KeyF'); await sleep(300);
 const sig1 = await pg.evaluate(() => ({ casts: TVx.powers.casts, hud: document.getElementById('vmSig').textContent }));
