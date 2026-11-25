@@ -83,3 +83,4 @@ body.touch.tc-portrait #tcCoach div{top:auto;bottom:calc(var(--tcA)*2.6 + var(--
 .hero.nope{animation:tcNope .35s}
 @keyframes tcNope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tvCamBtn[disabled]{opacity:.45}
+#tc #tcHold span{font-size:.82em;letter-spacing:.3px}
