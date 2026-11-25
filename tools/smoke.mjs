@@ -155,7 +155,7 @@ const beats = [];
   while (Date.now() - t0 < 240000) {
     const st = await pg.evaluate(() => ({ cine: !!TV.cine, name: document.getElementById('dlgName').textContent, text: document.getElementById('dlgText').textContent }));
     if (!st.cine) break;
-    if (st.text && st.text !== last) { await sleep(2500); const full = await pg.evaluate(() => ({ name: document.getElementById('dlgName').textContent, text: document.getElementById('dlgText').textContent })); beats.push(full); last = full.text; if (beats.length === 2) await pg.screenshot({ path: OUT + 'v912_09_crate_beat2_anger.png' }); await pg.evaluate(() => { if (TV.cine) TV.cine.advance = true; }); }
+    if (st.text && st.text !== last) { let full = null, prev = null; for (let k = 0; k < 40; k++) { await sleep(700); full = await pg.evaluate(() => ({ name: document.getElementById('dlgName').textContent, text: document.getElementById('dlgText').textContent })); if (prev && prev.text === full.text) break; prev = full; } /* typewriter settled (slow SwiftShader) */ beats.push(full); last = full.text; if (beats.length === 2) await pg.screenshot({ path: OUT + 'v912_09_crate_beat2_anger.png' }); await pg.evaluate(() => { if (TV.cine) TV.cine.advance = true; }); }
     await sleep(400);
   }
 }
