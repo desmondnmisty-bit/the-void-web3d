@@ -84,3 +84,7 @@ body.touch.tc-portrait #tcCoach div{top:auto;bottom:calc(var(--tcA)*2.6 + var(--
 @keyframes tcNope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tvCamBtn[disabled]{opacity:.45}
 #tc #tcHold span{font-size:.82em;letter-spacing:.3px}
+
+/* v9.12 portrait fix: stage line wraps on narrow phones, so tighten it and push the Choice/buff list below two lines */
+body.touch.tc-portrait #stage{letter-spacing:1px;max-width:calc(100vw - 190px);line-height:1.3}
+body.touch.tc-portrait #buffs{top:calc(92px + var(--tcST))}

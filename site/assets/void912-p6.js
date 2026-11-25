@@ -252,7 +252,7 @@
 
   // ------------------------------------------------------------------ close action camera (Misty's auto-follow arm)
   const CAM = {
-    shoulder: [0.55, 1.75, 0], distance: 2.85, minDistance: 1.4, maxDistance: 4.5, zoomStep: 0.35, fov: 46,
+    shoulder: [0.55, 1.75, 0], distance: 2.85, minDistance: 1.4, maxDistance: 4.5, zoomStep: 0.35, fov: 46, portraitFov: 62, portraitExtra: 0.6,
     mouseSensitivity: 0.0035, autoFollowSpeed: 3.5, autoFollowMinSpeed: 1.2, followSmoothness: 18,
     pitchMin: -0.85, pitchMax: 0.25, pitch0: -0.20, teleportSpeed: 40, bossDistance: 4.5, bossPitch: -0.45,
   };
@@ -277,9 +277,12 @@
     }
     C.last = { x: p.x, z: p.z };
     C.boss = !!(L.boss && L.boss.alive);
-    const wantDist = C.boss && !manual ? Math.max(C.dist, CAM.bossDistance) : C.dist;
+    let wantDist = C.boss && !manual ? Math.max(C.dist, CAM.bossDistance) : C.dist;
+    if (innerWidth < innerHeight) wantDist = Math.min(CAM.maxDistance + CAM.portraitExtra, wantDist + CAM.portraitExtra);
     const wantPitch = C.boss && !manual ? Math.min(C.pitch, CAM.bossPitch) : C.pitch;
-    const ry = V.root.rotation.y, so = CAM.shoulder;
+    // v9.12 portrait fix: tall phones get a narrow horizontal FOV, so centre the shoulder, widen the lens and back off a bit (landscape untouched)
+    const portrait = innerWidth < innerHeight, ry = V.root.rotation.y, so = portrait ? [CAM.shoulder[0] * 0.15, CAM.shoulder[1], CAM.shoulder[2]] : CAM.shoulder;
+    const wantFov = portrait ? CAM.portraitFov : CAM.fov;
     const piv = new T.V3(p.x + so[0] * Math.cos(ry) + so[2] * Math.sin(ry), p.y + so[1], p.z - so[0] * Math.sin(ry) + so[2] * Math.cos(ry));
     if (!C.init || !C.pivot) { C.pivot = piv.clone(); C.sYaw = C.yaw; C.sPitch = wantPitch; C.sDist = wantDist; C.init = true; }
     else if (dt > 0) {
@@ -290,7 +293,7 @@
     B.pos.set(C.pivot.x + Math.sin(C.sYaw) * cp * C.sDist, C.pivot.y - Math.sin(C.sPitch) * C.sDist, C.pivot.z + Math.cos(C.sYaw) * cp * C.sDist);
     if (B.pos.y < 0.35) B.pos.y = 0.35;
     B.look.copy(C.pivot); B.lookTarget && B.lookTarget.copy(C.pivot);
-    B.fov += (CAM.fov - B.fov) * (dt > 0 ? clamp(dt * 8, 0, 1) : 0);
+    B.fov += (wantFov - B.fov) * (dt > 0 ? clamp(dt * 8, 0, 1) : 0);
     return true;
   }
   // screen-relative (x right, z down) -> world, by the camera yaw
