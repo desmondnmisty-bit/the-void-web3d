@@ -89,6 +89,8 @@ P = [
  ("replace(/\\{heroimg\\}/g,V?V.hero:`archer`)", "replace(/\\{heroimg\\}/g,V?V.hero===`druid`?``:V.hero:`archer`)"),
  ("`${V.hero===`orc`?`Varga`:`Lyriel`} broke ${a.name}.", "`${V.hero===`orc`?`Varga`:V.hero===`druid`?`The Druid`:`Lyriel`} broke ${a.name}."),
  ("Last hero: ${o.lastHero===`orc`?`Orc`:`Archer`}", "Last hero: ${o.lastHero===`orc`?`Orc`:o.lastHero===`druid`?`Druid`:`Archer`}"),
+ # 26 v9.12 deploy: tripo-p4.js wiring removed; preload only the four god bodies the reliquary emergence uses (Godot god_def full_model_path)
+ ("...(window.TVtripo?TVtripo.MODELS:[])]", "`ice_monster`,`ice_queen`,`fire_demon`,`lioness`,...(window.TVtripo?TVtripo.MODELS:[])]"),
 ]
 for a, b in P:
     n = s.count(a)
