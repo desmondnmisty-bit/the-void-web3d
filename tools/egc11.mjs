@@ -98,8 +98,11 @@ await toPlay(pg); const spd = await pg.evaluate(async () => {
   const h = TVdbg.player(), i = TVdbg.inp(); const out = {};
   for (const mode of ['charge', 'free']) {
     h.charging = mode === 'charge'; h.charge = .5; h.druidBusy = 0; h.lockT = 0; h.dodgeT = 0;
-    h.root.position.set(-3, 0, 6); i.R.mv = { x: 1, z: 0 }; const a = h.root.position.clone(); const t0 = TV.time;
-    await new Promise((r) => { const f = () => (TV.time - t0 > 0.4 ? r() : requestAnimationFrame(f)); f(); });
+    TVdbg.killAll && TVdbg.killAll(); h.root.position.set(-3, 0, 6); i.R.mv = { x: 1, z: 0 }; const tw = TV.time;
+    // skip the first 0.15 s (accel / frame hitches on SwiftShader), then measure 0.6 s of steady movement
+    await new Promise((r) => { const f = () => (TV.time - tw > 0.15 ? r() : requestAnimationFrame(f)); f(); });
+    h.charging = mode === 'charge'; const a = h.root.position.clone(); const t0 = TV.time;
+    await new Promise((r) => { const f = () => (TV.time - t0 > 0.6 ? r() : requestAnimationFrame(f)); f(); });
     out[mode] = h.root.position.distanceTo(a) / (TV.time - t0); i.R.mv = null;
   }
   h.charging = true; h.charge = 1; return out;
