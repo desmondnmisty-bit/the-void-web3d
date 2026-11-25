@@ -95,7 +95,7 @@ await pg.keyboard.up('KeyW');
 ok('hold attack charges the ice hammer (0.9 s to full), tattoo rune glow scales with charge', ch.charging && ch.charge > 0.2 && ch2.charge >= 0.99 && ch2.glow > ch.glow && ch.glow > 0, { ch, ch2 });
 // move speed while charging: measure displacement
 await toPlay(pg); const spd = await pg.evaluate(async () => {
-  const h = TVdbg.player(), i = TVdbg.inp(); const out = {};
+  const h = TVdbg.player(), i = TVdbg.inp(); const out = {}; TVx.cam.auto = false; // hold yaw still so the path stays straight (auto-follow curves it at low fps)
   for (const mode of ['charge', 'free']) {
     h.charging = mode === 'charge'; h.charge = .5; h.druidBusy = 0; h.lockT = 0; h.dodgeT = 0;
     TVdbg.killAll && TVdbg.killAll(); h.root.position.set(-3, 0, 6); i.R.mv = { x: 1, z: 0 }; const tw = TV.time;
@@ -114,7 +114,8 @@ const sl = await pg.evaluate(() => ({ slams: TVx.druidStats.slams, aoe: TVx.drui
 ok('release = charge slam: 42–95 dmg (full = 95 x dmg mods), radius 3.8 x 1.3 at full charge, chill 3 s + charge, busy', sl.slams === 1 && sl.aoe && Math.abs(sl.aoe.radius - 3.8 * 1.3) < 1e-6 && sl.aoe.dmg >= 95 && Math.abs(sl.aoe.chill - 4) < 1e-6 && sl.busy > 0, sl);
 await sleep(150); await pg.screenshot({ path: OUT + 'v912_24_druid_slam.png' });
 // busy slow
-await toPlay(pg); const busyS = await pg.evaluate(async () => { const h = TVdbg.player(), i = TVdbg.inp(); h.charging = false; h.druidBusy = 5; h.lockT = 5; h.root.position.set(-3, 0, 6); i.R.mv = { x: 1, z: 0 }; const a = h.root.position.clone(), t0 = TV.time; await new Promise((r) => { const f = () => (TV.time - t0 > 0.4 ? r() : requestAnimationFrame(f)); f(); }); const s = h.root.position.distanceTo(a) / (TV.time - t0); i.R.mv = null; h.druidBusy = 0; h.lockT = 0; return s; });
+await toPlay(pg); const busyS = await pg.evaluate(async () => { const h = TVdbg.player(), i = TVdbg.inp(); TVx.cam.auto = false; h.charging = false; h.druidBusy = 5; h.lockT = 5; h.root.position.set(-3, 0, 6); i.R.mv = { x: 1, z: 0 }; const a = h.root.position.clone(), t0 = TV.time; await new Promise((r) => { const f = () => (TV.time - t0 > 0.4 ? r() : requestAnimationFrame(f)); f(); }); const s = h.root.position.distanceTo(a) / (TV.time - t0); i.R.mv = null; h.druidBusy = 0; h.lockT = 0; return s; });
+await pg.evaluate(() => { TVx.cam.auto = true; });
 ok('Druid moves at 0.55x while busy (attack recovery)', Math.abs(busyS / spd.free - 0.55) < 0.08, { busy: busyS, free: spd.free });
 // magic bolt
 await gameSleep(pg, 1.2);
