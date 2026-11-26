@@ -1,4 +1,4 @@
-// v9.13.0 overworld test: layout sanity, walking, map edges, a full Frostreach -> Inferno -> Void Draw run,
+// v9.13.1 overworld test: layout sanity, walking, map edges, a full Frostreach -> Inferno -> Void Draw run,
 // phone touch layout. Usage: node tools/world.mjs [baseUrl] [--quick]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'http://127.0.0.1:8797/index.html';
@@ -53,7 +53,7 @@ await ctx.addInitScript(() => { setInterval(() => { try { const h = TVfx.hero();
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
 await until(pg, () => TV.state === 'play' && !TV.cine && window.TVw && TVw.state.target === 'arena1', 300000);
-ok('version v9.13.0', await pg.evaluate(() => /9\.13\.0/.test(TVx.version) && TVw.version === '9.13.0'));
+ok('version v9.13.1', await pg.evaluate(() => /9\.13\.1/.test(TVx.version) && TVw.version === '9.13.1'));
 ok('frost overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); return w.on && w.realm === 'frost' && Math.abs(w.hero.x - 0) < 0.5 && Math.abs(w.hero.z - 146) < 0.5; }));
 // layout sanity: every path is walkable (no collider on it) and every location is free
 const lay = await pg.evaluate(() => {

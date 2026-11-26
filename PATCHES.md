@@ -122,3 +122,15 @@ How it works (`assets/void913-world.js`, `window.TVw`, hooks from `tools/patch_w
 No story, dialogue or lore text was added or changed (place labels on the HUD reuse the existing stage names).
 No Tripo credits. Tests: `tools/world.mjs` (layout walkability, map edges, real walking, full run, phone
 touch portrait + landscape, `?arena=1`), `tools/smoke.mjs`, `tools/egc11.mjs` (both now autowalk).
+
+## v9.13.1 — phone minimap vs Shop / AB (2026-11-26)
+
+The v9.13.0 overworld minimap sat on top of the touch Shop · Tab button and shard
+count (the visible “AB”) in both portrait and landscape, so a tap opened the map
+instead of the market. Desktop was already stacked (shop under the map) and is
+unchanged.
+
+On touch, Shop · Tab and the shards stay in the pause column. Landscape parks
+the minimap to the left of that column (8 px gap). Portrait drops it under the
+shards, because the 412 px-wide layout has no gap between the left HUD and the
+shop column. Cache-bust `?v=9131`. No story, dialogue or lore changes. No Tripo.
