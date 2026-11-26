@@ -60,3 +60,25 @@ Tests (local `http://127.0.0.1:8792/index.html`):
 - `tools/smoke.mjs` 26/26
 - `tools/egc11.mjs` phone/desktop 33/33 (Druid unlock after Frostreach then Inferno, ice hammer,
   0.55x move while charging and while busy, portrait + landscape touch all pass)
+
+## v9.12.2 addendum — confirmed god bodies (2026-11-25)
+
+Misty confirmed the four full god models. The provisional ice_queen / fire_demon / lioness
+god slots (and ice_monster as Ymir) are replaced with the retopo'd, rigged, animated GLBs:
+
+- `models/ymir.glb` (Ymir, frost) — idle, walk, hit_react, Throne_of_Rime
+- `models/ullr.glb` (Ullr, frost) — idle, walk, hit_react, Heart_Crystal_Volley
+- `models/pele.glb` (Pele, inferno) — idle, walk, hit_react, Lava_Vortex
+- `models/sekhmet.glb` (Sekhmet, inferno) — idle, walk, hit_react, Sun_Wrath_Feast
+
+Textures downscaled to 1024 px JPEG for the web (the loader has no Draco / meshopt decoder
+wired, so meshes stay uncompressed). ice_monster.glb, ice_queen.glb, fire_demon.glb and
+lioness.glb stay on disk but are no longer preloaded as god bodies. The Colossus boss still
+uses colossus.glb; ice_monster is untouched.
+
+`void912-p5.js` emerge uses `TV3.model` so the AnimationMixer plays idle while the god rises
+and the signature clip when the power is cast. `assets/void912-p8.js` stamps `TVx.version`
+`9.12.2`. Bundle preload list and model query are `?v=9122`. Cache-bust `?v=9122`. No
+story, dialogue or lore text was changed.
+
+Tests: `tools/smoke.mjs` and `tools/gods_shots.mjs` against local `http://127.0.0.1:8792/index.html`.
