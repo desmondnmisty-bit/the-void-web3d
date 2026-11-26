@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const OUT = '/workspace/void_web_v912/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errors = [];
@@ -57,7 +58,7 @@ const inspectFn = () => {
   await pg.close();
 }
 {
-  const ctx = await b.newContext({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const ctx = await __nc(await b.newContext({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }));
   const pg = await ctx.newPage();
   watch(pg, 'phone');
   await pg.goto(BASE + '?auto=orc&nocut=1');

@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const OUT = '/workspace/void_web_v912/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play(pg) {
@@ -26,7 +27,7 @@ async function charge(pg, secs) {
   await pg.close();
 }
 for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape', { width: 915, height: 412 }]]) {
-  const mc = await b.newContext({ viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const mc = await __nc(await b.newContext({ viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }));
   const mp = await mc.newPage();
   await mp.goto(BASE + '?auto=druid&nocut=1'); await play(mp);
   await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 });

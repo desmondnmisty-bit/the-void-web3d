@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const OUT = '/workspace/void_web_v912/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const errors = [];
@@ -40,12 +41,12 @@ async function until(pg, pred, ms) {
 }
 
 // ---------------------------------------------------------------- 1. load + menu (desktop)
-const ctx = await b.newContext({ viewport: { width: 1024, height: 576 } });
+const ctx = await __nc(await b.newContext({ viewport: { width: 1024, height: 576 } }));
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(2500);
 await pg.screenshot({ path: OUT + 'v912_01_menu.png' });
-ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.12\.2/.test(TVx.version)));
+ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.1[23]\.\d/.test(TVx.version)));
 
 // ---------------------------------------------------------------- 2. start a run (Lyriel), frost idle
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
@@ -184,7 +185,7 @@ ok('F casts the signature power, HUD shows cooldown', sig1.casts === 1 && /READY
 await ctx.close();
 
 // ---------------------------------------------------------------- 6. phone (touch) layout
-const mctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const mctx = await __nc(await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }));
 await mctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const mp = await mctx.newPage(); watch(mp, 'phone');
 await mp.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(mp);

@@ -82,3 +82,43 @@ and the signature clip when the power is cast. `assets/void912-p8.js` stamps `TV
 story, dialogue or lore text was changed.
 
 Tests: `tools/smoke.mjs` and `tools/gods_shots.mjs` against local `http://127.0.0.1:8792/index.html`.
+
+## v9.13.0 — open overworld for Frostreach and Inferno (2026-11-26)
+
+Misty: "You're supposed to walk around like in a Zelda game, not a circle." The radius-19 ring is gone for
+Frostreach and Inferno. Each realm is now a walled valley (156 x 208 m) you walk around freely:
+
+- **South:** the realm gate (start). The path forks west to **Arena I** and loops east.
+- **Middle:** a river (Frostreach: dark ice water with floes; Inferno: a lava river) crossed by two bridges.
+  North of it: **Arena II** (east clearing) and the **god essence crate** grove (west).
+- **A ridge** with one central pass leads to the **north valley**: the **second crate** (east), the
+  **God-Merge shrine** (west) and, in the middle, the **boss lair**. The lair is the original arena
+  (floor, rim, eight pillars) ringed by cliffs, with its gate sealed until you step through the shrine portal.
+- Walls are ice spires / basalt spires and boulders; forests of pines (Frostreach) or charred trees (Inferno);
+  Misty's scenery GLBs stand as landmarks (ice palace / lava palace behind the lair, cliffs, waterfall,
+  lava lake, cathedral, ice formation / emberclaw).
+- Inferno uses the same layout mirrored east-west.
+
+Progression is unchanged (Arena I, Arena II, crate, second crate if this is the first realm, shrine, portal,
+boss). Each step is a place: an objective beacon (pillar of light) marks it, a minimap (top right, tap / click
+to enlarge) shows the route, and an objective line shows direction + distance. Encounters start when you walk
+into the clearing; the crate / shrine appear when you arrive. The boss lair keeps its round clamp while the
+boss is alive (boss charge-into-wall stun still works). The Void Draw keeps the classic arena.
+
+How it works (`assets/void913-world.js`, `window.TVw`, hooks from `tools/patch_world.py`, 17 anchors):
+- Floating origin: on arrival the realm group is shifted so that place sits at the scene origin, so all
+  centre-based code (wave spawns 8–13 m, crate at 0,0, shrine pedestals and portal, boss at 0,0,-8, cutscene
+  cameras, respawn at 0,0,9) works unchanged at each location. The close action camera pivot is shifted too.
+- `ue()` uses the overworld collision (bounds, river with bridges, ridge capsules, lair wall with gate,
+  trees / rocks / posts circles on an 8 m grid) for hero, enemies and bosses; the old clamp only runs in the
+  lair while a boss is up, and in the Void Draw.
+- Projectiles die by lifetime, 34 m from where they were fired, or on terrain (they fly over water).
+- Moat ring, random spires, ring-hugging backdrops and the art layer's outer disc are skipped in the overworld.
+- Snow and the sky dome follow the camera. Occlusion fade works in realm-local space.
+- Perf: walls / trees / rocks are instanced; scenery GLB trees are instanced in 40 m buckets and
+  distance-culled (95 m), landmarks culled at 150 m.
+- `?arena=1` restores the old ring. `?autowalk=1` (tests only) teleports to each objective.
+
+No story, dialogue or lore text was added or changed (place labels on the HUD reuse the existing stage names).
+No Tripo credits. Tests: `tools/world.mjs` (layout walkability, map edges, real walking, full run, phone
+touch portrait + landscape, `?arena=1`), `tools/smoke.mjs`, `tools/egc11.mjs` (both now autowalk).

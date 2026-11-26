@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const Q = (q) => BASE + (BASE.includes('?') ? '&' : '?') + q;
 const OUT = '/workspace/void_web_v912/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const res = []; const ok = (n, p, i = '') => { res.push({ n, p: !!p }); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + (typeof i === 'string' ? i : JSON.stringify(i)) : '')); };
 const errors = [];
@@ -23,7 +24,7 @@ async function toPlay(pg, ms = 240000) {
 const gameSleep = async (pg, secs, ms = 300000) => { const t = await pg.evaluate(() => TV.time); await pg.waitForFunction((t) => TV.time > t, t + secs, { timeout: ms, polling: 200 }); };
 
 // ---------------- desktop
-const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
+const ctx = await __nc(await b.newContext({ viewport: { width: 1280, height: 720 } }));
 const pg = await ctx.newPage(); watch(pg, 'desk');
 await pg.goto(Q('nocold=1')); await loaded(pg);
 ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => TVx.version === 'v9.12.2' && !!TVx.druidSlam && !document.body.classList.contains('touch')));
@@ -130,7 +131,7 @@ await ctx.close();
 
 // ---------------- phone (Pixel 7 size, touch)
 for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape', { width: 915, height: 412 }]]) {
-  const mc = await b.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36' });
+  const mc = await __nc(await b.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36' }));
   const mp = await mc.newPage(); watch(mp, tag);
   await mp.goto(Q('auto=druid&nocut=1')); await loaded(mp);
   await mp.evaluate(() => localStorage.setItem('tvCoachSeen5', '1'));

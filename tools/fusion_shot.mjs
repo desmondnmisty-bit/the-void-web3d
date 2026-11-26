@@ -1,7 +1,8 @@
 // Phone landscape shot of a Void Draw fusion boss (Lyra + Magma Golem = STEAMSONG GOLEM via ?start=void).
 import { chromium } from 'playwright-core';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
-const mc = await b.newContext({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true });
+const mc = await __nc(await b.newContext({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true }));
 const mp = await mc.newPage();
 await mp.goto('http://127.0.0.1:8792/index.html?auto=druid&start=void&nocut=1');
 await mp.waitForFunction(() => window.TVx && TVx.camFollow && !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });

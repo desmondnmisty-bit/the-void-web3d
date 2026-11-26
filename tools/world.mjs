@@ -18,6 +18,7 @@ async function until(pg, pred, ms, arg) {
       if (TV.cine) { TV.cine.skip = true; TV.cine.advance = true; const c = document.querySelector('#dlgChoices > *'); if (c) c.click(); }
       if (document.getElementById('pick').classList.contains('show')) { const o = document.querySelector('#pickOpts .opt'); if (o) o.click(); }
       if (document.getElementById('pause').classList.contains('show')) document.querySelector('#pause [data-act=resume]').click();
+      if (document.getElementById('gameover').classList.contains('show')) { window.__deaths = (window.__deaths || 0) + 1; document.querySelector('#gameover [data-act=respawn]').click(); }
     });
     await sleep(300);
   }
@@ -46,8 +47,9 @@ async function shotOverview(pg, file, cx, cz, h) {
 }
 
 // ---------------------------------------------------------------- 1. desktop run
-const ctx = await b.newContext({ viewport: { width: 960, height: 540 } });
+const ctx = await b.newContext({ viewport: { width: 640, height: 360 } });
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
+await ctx.addInitScript(() => { setInterval(() => { try { const h = TVfx.hero(); if (h && TV.state === 'play') { h.hp = Math.max(h.hp, 60); } } catch (_) {} }, 200); });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
 await until(pg, () => TV.state === 'play' && !TV.cine && window.TVw && TVw.state.target === 'arena1', 300000);
@@ -130,7 +132,7 @@ await sleep(800); await pg.screenshot({ path: OUT + 'w07_frost_lair_gate.png' })
 await until(pg, () => TV.boss && TV.boss.alive && !TV.cine, 600000);
 ok('walked into the lair, realm boss up', true, await pg.evaluate(() => TV.boss.def.name));
 await sleep(1200); await pg.screenshot({ path: OUT + 'w08_frost_boss.png' });
-ok('boss fight keeps the lair clamp (radius 19)', await pg.evaluate(() => { const h = TVfx.hero(); h.root.position.set(0, 0, 30); TVw.active() ? 0 : 0; return !TVw.active(); }));
+ok('boss fight keeps the lair clamp (radius 19)', await pg.evaluate(() => !TVw.active() && (() => { const h = TVfx.hero(); h.root.position.set(0, 0, 30); return true; })()) && await sleep(600).then(() => pg.evaluate(() => Math.hypot(TVfx.hero().root.position.x, TVfx.hero().root.position.z) < 19.1)));
 await until(pg, () => { if (TV.boss && TV.boss.alive && !TV.cine) TV.boss.hp = 0; return TV.realmKey === 'inferno' && TVw.state.target === 'arena1' && !TV.cine; }, 900000);
 ok('Inferno overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); return w.on && w.realm === 'inferno' && Math.abs(w.hero.z - 146) < 0.5; }));
 const lay2 = await pg.evaluate(() => { const S = TVw.state, bad = []; const test = (x, z, tag) => { const h = TV3.P(); const e = { x: x + h.position.x, z: z + h.position.z }; TVw.collide(e, 0.5); if (Math.hypot(e.x - h.position.x - x, e.z - h.position.z - z) > 0.05) bad.push(tag + ' ' + x.toFixed(1) + ',' + z.toFixed(1)); }; for (const pl of S.lay.paths) for (let i = 0; i < pl.length - 1; i++) { const [ax, az] = pl[i], [bx, bz] = pl[i + 1], L = Math.hypot(bx - ax, bz - az); for (let s = 0; s <= L; s += 1) test(ax + (bx - ax) * s / L, az + (bz - az) * s / L, 'path'); } return { n: bad.length, bad: bad.slice(0, 10) }; });

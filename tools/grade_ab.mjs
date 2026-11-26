@@ -1,6 +1,7 @@
 // Same frozen frame, v9.11.4 look vs v9.12.0 frost idle / combat / flash, to check the ice floor is not washed out.
 import { chromium } from 'playwright-core';
 const OUT = '/workspace/void_web_v912/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const pg = await b.newPage({ viewport: { width: 1024, height: 576 } });
 await pg.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });

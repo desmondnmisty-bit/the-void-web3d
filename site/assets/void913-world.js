@@ -62,7 +62,7 @@
   // ------------------------------------------------------------------ state
   const S = {
     on: false, realm: null, P: null, F: [], lay: null, token: 0, sealed: true, target: null, done: new Set(),
-    circles: [], grid: new Map(), caps: [], beacon: null, seal: null, sky: null, pulse: [], mapBg: null, ui: null, graph: null,
+    circles: [], grid: new Map(), caps: [], far: [], beacon: null, seal: null, sky: null, pulse: [], mapBg: null, ui: null, graph: null,
   };
   const heroMap = () => { const h = FX() && FX().hero(); if (!h || !S.P) return null; return { x: h.root.position.x - S.P.position.x, z: h.root.position.z - S.P.position.z }; };
 
@@ -191,7 +191,7 @@
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach((q) => { q.transparent = false; q.opacity = 1; q.depthWrite = true; q.alphaTest = 0; q.fog = true; if (q.emissiveIntensity !== undefined) q.emissiveIntensity = Math.min(q.emissiveIntensity, 0.5); }); });
     const cx = (bx.min.x + bx.max.x) / 2 * sc, cz = (bx.min.z + bx.max.z) / 2 * sc;
     const piv = new t3.or(); m.position.set(-cx, -bx.min.y * sc, -cz); piv.add(m);
-    piv.position.set(x, 0, z); piv.rotation.y = ry || 0; P.add(piv); occ(piv);
+    piv.position.set(x, 0, z); piv.rotation.y = ry || 0; P.add(piv); occ(piv); S.far.push({ o: piv, x, z, d: 150 });
     if (colR) addCircle(x, z, colR);
     return piv;
   }
@@ -221,7 +221,7 @@
       });
       im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = false;
       im.computeBoundingSphere && im.computeBoundingSphere();
-      P.add(im);
+      P.add(im); S.far.push({ o: im, x: arr[0].x, z: arr[0].z, d: 95 });
     }
   }
   function instancePrim(P, geo, material, list, colors) { // list: [{x,y,z,sx,sy,sz,ry,rx,rz}]
@@ -366,7 +366,7 @@
         if (i % 2 === 0) torches.push({ x: x + Math.cos(a) * 1.8, z: z + Math.sin(a) * 1.8, h: frost ? 1.6 : 2.6, ry: rr(0, TAU) });
       }
     }
-    instanceGLB(P, frost ? 'f_rune_stone' : 'f_obsidian_spike', frost ? stones : []);
+    if (frost) instancePrim(P, new t3.Ka(1, 1, 1), mat({ color: 0x8ea6ba, roughness: 0.5, emissive: 0x0c2a3c, flatShading: true }), stones.map((s) => ({ x: s.x, y: s.h / 2 - 0.2, z: s.z, sx: 1.1, sy: s.h, sz: 0.55, ry: s.ry, rx: rr(-0.08, 0.08), rz: rr(-0.08, 0.08) })));
     if (!frost) instancePrim(P, new t3.Xa(1, 1, 5), mat({ color: 0x120c0b, roughness: 0.4, metalness: 0.4, emissive: 0x3a0a02, flatShading: true }), stones.map((s) => ({ x: s.x, y: s.h / 2 + 0.3, z: s.z, sx: 0.8, sy: s.h + 0.6, sz: 0.8, ry: s.ry })));
     if (!frost) instanceGLB(P, 'dancing_flames', torches);
     { const l = L.locs.shrine; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55, x = l.x + Math.cos(a) * 12.5, z = l.z + Math.sin(a) * 12.5; const p = new t3.X(new t3.Ya(0.8, 1, 7, 8), stone); p.position.set(x, 3.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.1); const c = new t3.X(new t3.Qa(0.45, 0), glow); c.position.set(x, 7.4, z); P.add(c); } }
@@ -386,7 +386,7 @@
       }
       if (!free(x, z, 0.8)) continue;
       const h = rr(5.5, 9.5);
-      if (pd < 13 && near < (frost ? 44 : 36)) { near++; (frost ? (rnd() < 0.5 ? glbTrees : glbTrees2) : glbTrees).push({ x, z, h, ry: rr(0, TAU) }); }
+      if (pd < 13 && near < (frost ? 24 : 22)) { near++; (frost ? (rnd() < 0.5 ? glbTrees : glbTrees2) : glbTrees).push({ x, z, h, ry: rr(0, TAU) }); }
       else if (frost) pines.push({ x, z, h });
       else deadTrees.push({ x, z, h });
       addCircle(x, z, 0.75);
@@ -521,6 +521,7 @@ body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
     const tok = S.token; S.target = key; if (key === 'crate2') S.target2 = true;
     const st = document.getElementById('stage'); if (st) st.textContent = `${FX().realm[S.realm].name.toUpperCase()} · ${LOC_LABEL[key].toUpperCase()}`;
     if (S.beacon) { S.beacon.position.set(loc.x, 0, loc.z); S.beacon.visible = true; }
+    if (Q.get('autowalk') === '1' || window.__tvwAutowalk) { const h = FX().hero(); if (h) h.root.position.set(loc.x + S.P.position.x, 0, loc.z + loc.r * 0.6 + S.P.position.z); } // test harness only
     await new Promise((res) => {
       const iv = setInterval(() => {
         if (tok !== S.token) { clearInterval(iv); return; } // realm rebuilt / run left: stay pending like the bundle does
@@ -543,7 +544,7 @@ body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
 
   function build(e, P, F) {
     S.token++; S.realm = e; S.P = P; S.F = F || []; S.target = null; S.target2 = false; S.done = new Set(); S.sealed = true;
-    S.circles = []; S.grid = new Map(); S.caps = []; S.beacon = null; S.seal = null; S.pulse = []; S.mapBg = null;
+    S.circles = []; S.grid = new Map(); S.caps = []; S.beacon = null; S.seal = null; S.pulse = []; S.mapBg = null; S.far = [];
     S.on = !OFF && (e === 'frost' || e === 'inferno');
     document.body.classList.toggle('tvw-world', S.on);
     if (!S.on) return;
@@ -563,6 +564,7 @@ body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
     // snow volume + sky dome stay on the camera (the scene origin moves with the floating origin)
     if (hero && t3.M) { t3.M.position.x = hero.root.position.x; t3.M.position.z = hero.root.position.z; }
     if (!S.sky) S.sky = findSky(); if (S.sky) { S.sky.position.x = t3.f.position.x; S.sky.position.z = t3.f.position.z; }
+    if (S.on && S.P && (S.cullT = (S.cullT || 0) + dt) > 0.25) { S.cullT = 0; const cx = t3.f.position.x - S.P.position.x, cz = t3.f.position.z - S.P.position.z; for (const f of S.far) f.o.visible = Math.hypot(f.x - cx, f.z - cz) < f.d; }
     for (const p of S.pulse) p.m.emissiveIntensity = p.base + Math.sin(now / 1000 * 1.5) * p.amp;
     if (S.beacon && S.beacon.visible) { const k = 0.14 + 0.05 * Math.sin(now / 300); S.beaconCol.material.opacity = k; S.beaconRing.rotation.z += dt * 0.8; }
     if (S.seal) { S.seal.visible = S.sealed || !!L.boss; S.seal.material.opacity = 0.3 + 0.1 * Math.sin(now / 250); }
@@ -579,7 +581,7 @@ body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
   window.TVw = {
     version: '9.13.0',
     on: (e) => S.on && (e === undefined || e === S.realm),
-    active: () => S.on && !(window.TV && TV.boss),
+    active: () => S.on && !(window.TV && window.TV.boss),
     build, collide, projOut, go, walk, toGate, toApproach,
     state: S, layout: LAYOUT,
     dbg: {
