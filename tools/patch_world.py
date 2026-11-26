@@ -43,6 +43,8 @@ P = [
  # W11 after the shrine portal: keep the overworld, hero at the opened boss-lair gate
  ("await we(!0),TVsafeI(e),await we(!1),await TVwalk(`Toward the realm boss`)",
   "await we(!0),window.TVw&&TVw.on()?TVw.toApproach():TVsafeI(e),await we(!1),await TVwalk(`Toward the realm boss`)"),
+ # W18 crate god pick leaked into the outer `g` (hemisphere light), breaking the next realm build (Void Draw)
+ ("_o.length||(_o=_p));g=L.__gp&&_p.includes", "_o.length||(_o=_p));let g=L.__gp&&_p.includes"),
 ]
 for a, b in P:
     n = s.count(a)
