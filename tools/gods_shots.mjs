@@ -4,7 +4,7 @@ import { mkdirSync } from 'fs';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const OUT = '/workspace/void_port_work/god_integrate_1125/shots/';
 mkdirSync(OUT, { recursive: true });
-const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const errors = [];

@@ -48,12 +48,12 @@ async function shotOverview(pg, file, cx, cz, h) {
 
 // ---------------------------------------------------------------- 1. desktop run
 const ctx = await b.newContext({ viewport: { width: 640, height: 360 } });
-await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
+await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} window.__tvNoLoot = true; });
 await ctx.addInitScript(() => { setInterval(() => { try { const h = TVfx.hero(); if (h && TV.state === 'play') { h.hp = Math.max(h.hp, 60); } } catch (_) {} }, 200); });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
 await until(pg, () => TV.state === 'play' && !TV.cine && window.TVw && TVw.state.target === 'arena1', 300000);
-ok('version v9.13.1', await pg.evaluate(() => /9\.13\.1/.test(TVx.version) && TVw.version === '9.13.1'));
+ok('version v9.14.x with the overworld', await pg.evaluate(() => /9\.1[34]\.\d/.test(TVx.version) && !!TVw.version));
 ok('frost overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); return w.on && w.realm === 'frost' && Math.abs(w.hero.x - 0) < 0.5 && Math.abs(w.hero.z - 146) < 0.5; }));
 // layout sanity: every path is walkable (no collider on it) and every location is free
 const lay = await pg.evaluate(() => {

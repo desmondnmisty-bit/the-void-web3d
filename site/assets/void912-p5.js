@@ -195,6 +195,19 @@
     hudShards(n);
   }
 
+  // World loot grants an item without spending shards (Godot Shop.grant). Returns 'ok' | 'maxed' | 'locked' | 'unknown'.
+  function grantItem(id) {
+    const d = ITEMS[id]; if (!d) return 'unknown';
+    if (lockReason(id)) return 'locked';
+    if (d.kind === 'upgrade') { if (level(id) >= d.max) return 'maxed'; S.levels[id] = level(id) + 1; }
+    else {
+      if (owned(id)) return 'maxed';
+      S.levels[id] = d.kind === 'weapon' ? 0 : 1;
+    }
+    saveShop(); applyShop();
+    return 'ok';
+  }
+
   // ------------------------------------------------------------------ HUD: shard counter + Shop button + signature line
   let shopBtn, shardEl, popEl, sigEl, godBtn, comingEl;
   function buildHud() {
@@ -399,7 +412,7 @@
       if (f && f.L.state === 'play') { e.preventDefault(); e.stopImmediatePropagation(); openShop(); }
       return;
     }
-    if (e.code === 'KeyF' && !e.repeat) { const f = FX(); if (f && f.L.state === 'play' && !f.L.paused && !f.L.cine) cast(); }
+    if ((e.code === 'KeyR' || e.code === 'KeyF') && !e.repeat) /* God Avatar Swap: R (Misty, locked); F kept as a legacy alias */ { const f = FX(); if (f && f.L.state === 'play' && !f.L.paused && !f.L.cine) cast(); }
     if (e.code === 'KeyG' && !e.repeat) { const f = FX(); if (f && f.L.state === 'play' && !f.L.paused && !f.L.cine) cycle(); }
   }, true);
 
@@ -509,14 +522,51 @@
     P.zones.push({ fx: m, left: life, total: life });
     return m;
   }
+  // God Avatar Swap (locked rule, mirrors Godot GodPowers._swap): casting hides the hero (invulnerable, input locked,
+  // pinned in place), the FULL god model takes the hero's place and performs the move at its impact beat, blinks out,
+  // and the hero blinks back in at the same spot with a short i-frame window. Cancel-safe (run restart / death).
+  const SW = { time: 1.7, impact: 0.6, blink: 0.18, iframesAfter: 0.5, hold: 6 };
   function cast() {
     const f = FX(); const gid = P.selected; const h = f && f.hero();
-    if (!gid || !h || !h.alive || (P.cd[gid] || 0) > 0) return false;
-    const g = GODS[gid], m = g.m, pos = h.root.position.clone(), dir = aimDir(), T = f.T;
+    if (!gid || !h || !h.alive || P.swap || (P.cd[gid] || 0) > 0) return false;
+    const g = GODS[gid], pos = h.root.position.clone(), dir = aimDir(), T = f.T;
     P.cd[gid] = g.cd; P.casts++;
-    showCastGod(gid);
-    f.burst.emit(pos.clone().setY(1), new T.Color(g.glow).getHex(), 60, 8, 0.7, 3);
+    const sw = P.swap = { gid, pos, dir, t: 0, impact: SW.impact, total: SW.time, done: false, performed: false, rig: null, hid: h.root.visible, wg: h.weaponGlow ? h.weaponGlow.intensity : 0 };
+    h.root.visible = false; h.dodgeT = 0; h.charging = false; h.charge = 0; h.knock && h.knock.set(0, 0, 0);
+    sw.rig = showCastGod(gid, pos, dir);
+    if (sw.rig && sw.rig.dur) sw.total = Math.max(SW.time, Math.min(3.2, sw.rig.dur + SW.blink));
+    f.burst.emit(pos.clone().setY(1), new T.Color(g.glow).getHex(), 40, 6, 0.6, 3);
     try { f.sfx.play('magic'); } catch (_) {}
+    try { flash(0.45); } catch (_) {}
+    TVx.swapLog.push({ gid, start: performance.now() });
+    return true;
+  }
+  function swapTick(dt) {
+    const f = FX(), sw = P.swap; if (!sw) return;
+    const h = f.hero();
+    if (!h || !h.alive || f.L.state !== 'play') { swapEnd(true); return; }
+    sw.t += dt;
+    // Pin the hero where the swap began (the model is hidden; input is ignored).
+    h.root.position.x = sw.pos.x; h.root.position.z = sw.pos.z; h.root.visible = false;
+    h.iframe = Math.max(h.iframe || 0, 0.3); h.atkCD = Math.max(h.atkCD || 0, 0.3); h.dodgeT = 0; h.charging = false; h.knock && h.knock.set(0, 0, 0);
+    if (h.weaponGlow) h.weaponGlow.intensity = 0;
+    if (!sw.performed && sw.t >= sw.impact) { sw.performed = true; try { f.shake(0.55); } catch (_) {} perform(sw.gid, sw.pos, sw.dir); }
+    if (sw.rig && sw.rig.root && sw.t > sw.total - SW.blink) { const k = Math.max(0.02, (sw.total - sw.t) / SW.blink); sw.rig.root.scale.setScalar(sw.rig.s0 * (0.4 + 0.6 * k)); }
+    if (sw.t >= sw.total) swapEnd(false);
+  }
+  function swapEnd(cancelled) {
+    const f = FX(), sw = P.swap; if (!sw) return; P.swap = null;
+    if (sw.rig && sw.rig.root) { try { f.scene.remove(sw.rig.root); } catch (_) {} if (E.castRig === sw.rig) E.castRig = null; }
+    const h = f && f.hero();
+    if (h) {
+      h.root.visible = true; h.root.position.x = sw.pos.x; h.root.position.z = sw.pos.z;
+      if (!cancelled) h.iframe = Math.max(h.iframe || 0, SW.iframesAfter);
+      try { f.burst.emit(h.root.position.clone().setY(1), new f.T.Color(GODS[sw.gid].glow).getHex(), 24, 4, 0.5, 2); } catch (_) {}
+    }
+    P.swapsDone = (P.swapsDone || 0) + (cancelled ? 0 : 1);
+  }
+  function perform(gid, pos, dir) {
+    const f = FX(); const g = GODS[gid], m = g.m, T = f.T;
     if (g.kind === 'nova') {
       for (const e of f.live()) {
         const off = e.root.position.clone().sub(pos); off.y = 0;
@@ -554,10 +604,10 @@
       f.scene.add(mesh);
       P.zones.push({ kind: 'beam', pos, dir, m, left: m.beam_time, tick: 0, fx: mesh, total: m.beam_time });
     }
-    return true;
   }
   function powersTick(dt) {
     const f = FX();
+    swapTick(dt);
     for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt);
     if (P.shieldT > 0) { P.shieldT -= dt; if (P.shieldT <= 0) P.shield = 0; }
     const keep = [];
@@ -595,7 +645,7 @@
     if (!show) return;
     const g = GODS[P.selected], cd = P.cd[P.selected] || 0;
     sigEl.style.color = g.glow;
-    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [F / LB / SWAP]' : Math.ceil(cd) + 's'}` + (P.shield > 0 ? `  ·  SHIELD ${Math.ceil(P.shield)}` : '');
+    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [R / LB / SWAP]' : Math.ceil(cd) + 's'}` + (P.shield > 0 ? `  ·  SHIELD ${Math.ceil(P.shield)}` : '');
   }
 
   // ------------------------------------------------------------------ reliquary emergence
@@ -693,27 +743,22 @@
       })();
     });
   }
-  function showCastGod(gid) {
+  // The FULL god model for a swap: stands where the hero stood, facing the aim, plays its signature clip (kept until the
+  // swap ends; TVx.tick advances its mixer). Returns {root, mixer, dur, s0} or null when the model is missing.
+  function showCastGod(gid, pos, dir) {
     const em = EMERGE[gid], f = FX();
-    if (!em || !f || !f.hero()) return;
+    if (!em || !f || !f.hero()) return null;
     if (E.castRig && E.castRig.root) { try { f.scene.remove(E.castRig.root); } catch (_) {} E.castRig = null; }
     const rig = spawnGod(em.model, em.height);
-    if (!rig) return;
-    const h = f.hero();
-    rig.root.position.copy(h.root.position);
-    rig.root.rotation.y = (h.facing != null) ? h.facing : h.root.rotation.y;
+    if (!rig) return null;
+    rig.root.position.set(pos.x, 0, pos.z);
+    rig.root.rotation.y = Math.atan2(dir.x, dir.z);
     tintModel(rig.root, em.tint, new f.T.Color(em.light), 0.55);
     f.scene.add(rig.root);
-    const dur = playRig(rig, (CLIPS[gid] || {}).signature, true) || 1.6;
+    rig.dur = playRig(rig, (CLIPS[gid] || {}).signature, true) || 1.6;
+    rig.s0 = rig.root.scale.x;
     E.castRig = rig;
-    const t0 = performance.now();
-    (function step() {
-      const k = Math.min(1, (performance.now() - t0) / (dur * 1000));
-      if (rig.mixer) rig.mixer.update(0.016);
-      if (k < 1) return requestAnimationFrame(step);
-      try { f.scene.remove(rig.root); } catch (_) {}
-      if (E.castRig === rig) E.castRig = null;
-    })();
+    return rig;
   }
   // After the gift card: the full god sinks back down (Godot: recedes into its totem).
   function recede() {
@@ -729,8 +774,8 @@
 
   // ------------------------------------------------------------------ public hooks used by the patched bundle
   const TVx = window.TVx = {
-    version: '9.12.0', items: ITEMS, emergeState: E, gods: GODS, coming: COMING, clips: CLIPS, state: S, atmo: A, atmoCfg: ATMO, powers: P, marketVisits: 0,
-    open: openShop, close: closeShop, isOpen: () => !!(shop && shop.classList.contains('show')), buy, press, applyShop, grant, cast, flash,
+    version: '9.12.0', items: ITEMS, emergeState: E, gods: GODS, coming: COMING, clips: CLIPS, state: S, atmo: A, atmoCfg: ATMO, powers: P, marketVisits: 0, swapLog: [], swap: SW, swapping: () => !!P.swap, swapCancel: () => swapEnd(true),
+    grantItem, open: openShop, close: closeShop, isOpen: () => !!(shop && shop.classList.contains('show')), buy, press, applyShop, grant, cast, flash,
     // Enemy took a player hit (bundle Xe). Returns [damage, heavy]. Crits: base 0%, x1.5, + market bonuses.
     onHit(e, t, heavy) {
       if (e.isBoss && e.invuln > 0) return [t, heavy];
@@ -751,7 +796,7 @@
     runStart() {
       const f = FX();
       if (f.L.mods) delete f.L.mods.__shop;
-      P.owned = []; P.selected = ''; P.cd = {}; P.shield = 0; P.zones.forEach((z) => z.fx && f.scene.remove(z.fx)); P.zones = [];
+      swapEnd(true); P.owned = []; P.selected = ''; P.cd = {}; P.shield = 0; P.zones.forEach((z) => z.fx && f.scene.remove(z.fx)); P.zones = [];
       for (const gid of permSigs()) if (GODS[gid]) { P.owned.push(gid); P.selected = gid; }
       applyShop();
       const h = f.hero(); if (h) h.hp = f.maxHp();

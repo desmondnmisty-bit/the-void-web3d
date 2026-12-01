@@ -2,8 +2,8 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
 const Q = (q) => BASE + (BASE.includes('?') ? '&' : '?') + q;
-const OUT = '/workspace/void_web_v912/shots/';
-const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
+const OUT = '/workspace/void_parity/shots/web/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const res = []; const ok = (n, p, i = '') => { res.push({ n, p: !!p }); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + (typeof i === 'string' ? i : JSON.stringify(i)) : '')); };
 const errors = [];
@@ -27,7 +27,7 @@ const gameSleep = async (pg, secs, ms = 300000) => { const t = await pg.evaluate
 const ctx = await __nc(await b.newContext({ viewport: { width: 1280, height: 720 } }));
 const pg = await ctx.newPage(); watch(pg, 'desk');
 await pg.goto(Q('nocold=1')); await loaded(pg);
-ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => TVx.version === 'v9.12.2' && !!TVx.druidSlam && !document.body.classList.contains('touch')));
+ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => /9\.1[234]\.\d/.test(TVx.version) && !!TVx.druidSlam && !document.body.classList.contains('touch')));
 ok('touch controls hidden on desktop', await pg.evaluate(() => getComputedStyle(document.getElementById('tc')).display === 'none'));
 // variability
 const v = await pg.evaluate(() => {

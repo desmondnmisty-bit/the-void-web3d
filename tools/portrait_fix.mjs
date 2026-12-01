@@ -1,7 +1,7 @@
 // v9.12 portrait fixes: stage/WAVE line must not overlap the Choice/buff list; Druid must be in frame at spawn. Also checks landscape is unchanged.
 import { chromium } from 'playwright-core';
-const BASE = 'http://127.0.0.1:8792/index.html', OUT = '/workspace/void_web_v912/shots/';
-const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
+const BASE = 'http://127.0.0.1:8792/index.html', OUT = '/workspace/void_web_parity/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const probe = () => {

@@ -1,8 +1,8 @@
 // Headless smoke test for The Void web v9.12.2 (Chrome + SwiftShader). Usage: node tools/smoke.mjs [baseUrl]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
-const OUT = '/workspace/void_web_v912/shots/';
-const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
+const OUT = '/workspace/void_parity/shots/web/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const errors = [];
@@ -46,7 +46,7 @@ await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(2500);
 await pg.screenshot({ path: OUT + 'v912_01_menu.png' });
-ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.1[23]\.\d/.test(TVx.version)));
+ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.1[234]\.\d/.test(TVx.version)));
 
 // ---------------------------------------------------------------- 2. start a run (Lyriel), frost idle
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
@@ -178,7 +178,7 @@ ok('claiming the gift pays 15 crate shards, Coming list removed, signature power
 await sleep(1500);
 await until(pg, () => TV.state === 'play' && !TV.cine && !TV.paused && !document.getElementById('pick').classList.contains('show'), 400000);
 const sig0 = await pg.evaluate(() => document.getElementById('vmSig').textContent);
-await pg.keyboard.press('KeyF'); await sleep(300);
+await pg.keyboard.press('KeyR'); await sleep(300);
 const sig1 = await pg.evaluate(() => ({ casts: TVx.powers.casts, hud: document.getElementById('vmSig').textContent }));
 await pg.screenshot({ path: OUT + 'v912_11_signature_cast.png' });
 ok('F casts the signature power, HUD shows cooldown', sig1.casts === 1 && /READY/.test(sig0) && /\d+s/.test(sig1.hud), `${sig0} -> ${sig1.hud}`);

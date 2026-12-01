@@ -87,6 +87,7 @@
     tint: [0.25, 0.85, 1.0], hold: [-0.62, 0.95, 0.28], strike: [0, 0.2, 1.4], handle: 1.5, headSize: 0.62,
     busy: 0.45, castBusy: 0.35,
   };
+  window.TVdruidCfg = DR; // data-driven overlay (void914-loot.js) retunes this from abilities.json
   const STATS = { slams: 0, casts: 0, dashes: 0, lastAoe: null, lastBolt: null, glow: 0, maxSpeedMul: 1 };
   const bolts = [];
 

@@ -1,8 +1,8 @@
 // Showcase shots: og image source (desktop 1200x630) + phone portrait / landscape at the default camera.
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
-const OUT = '/workspace/void_web_v912/shots/';
-const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; }).then(() => ctx);
+const OUT = '/workspace/void_web_parity/shots/';
+const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play(pg) {

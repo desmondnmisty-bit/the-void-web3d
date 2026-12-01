@@ -134,3 +134,18 @@ On touch, Shop · Tab and the shards stay in the pause column. Landscape parks
 the minimap to the left of that column (8 px gap). Portrait drops it under the
 shards, because the 412 px-wide layout has no gap between the left HUD and the
 shop column. Cache-bust `?v=9131`. No story, dialogue or lore changes. No Tripo.
+
+## v9.14.0 — parity pass (2026-12-01): swap on R, data-driven abilities + loot
+Base: the true latest web build v9.13.5 (`/workspace/void_v3_v9135`) committed as the site tree, then:
+- **God Avatar Swap on R** (`void912-p5.js`, F kept as a legacy alias; Q is untouched): the hero hides, is pinned in place,
+  invulnerable and input-locked; the FULL god model stands in the hero's place, plays its signature clip, the move
+  lands at the impact beat (0.6 s), the god blinks out and the hero returns at the same spot with 0.5 s i-frames and
+  the cooldown running. Cancel-safe (`TVx.swapCancel`, run start, death). Hooks: `TVx.swapping()`, `TVx.swap`, `TVx.swapLog`.
+- **Abilities + loot** (`void914-loot.js`, new): `data/abilities.json` + `data/loot.json` are generated from the Godot
+  `.tres` files by `tools/gen_loot_data.py` (one source for both builds). God cooldowns/numbers and the Druid kit
+  (`window.TVdruidCfg`) are retuned from the data at boot. Rarity tables (Common..Legendary), drop gate + weighted
+  rolls + nothing weight, shard ranges, consolation shards (8/15/25/40/60) for owned items, walk-up gem pickups,
+  gold/ice/void chests (real GLBs, preloaded via one new anchor in `index-dls-p2.js`), found-item HUD feed + banner.
+  `TVx.grantItem(id)` mirrors Godot `Shop.grant`. `?noloot=1` / `window.__tvNoLoot` disables world spawns (older suites set it).
+  Lyriel's and Varga's kit numbers are inside the minified bundle; they are exposed read-only in `TVx.abilities`.
+- Tests: `node tools/loot.mjs` (data, rolls, grants, pickups, chest GLB, kill drops, swap on R, Q does nothing, lock, return).
