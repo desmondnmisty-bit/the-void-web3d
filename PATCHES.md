@@ -149,3 +149,27 @@ Base: the true latest web build v9.13.5 (`/workspace/void_v3_v9135`) committed a
   `TVx.grantItem(id)` mirrors Godot `Shop.grant`. `?noloot=1` / `window.__tvNoLoot` disables world spawns (older suites set it).
   Lyriel's and Varga's kit numbers are inside the minified bundle; they are exposed read-only in `TVx.abilities`.
 - Tests: `node tools/loot.mjs` (data, rolls, grants, pickups, chest GLB, kill drops, swap on R, Q does nothing, lock, return).
+
+## v9.15.0 — turn-based battle screen + the 4 rigged bosses (2026-12-02)
+Ports the Godot `battle-screen` branch (ed7b818 + 328bb26) to the browser. No Godot needed; plain three.js in any modern browser.
+
+**What it is.** A lazily loaded, self-contained bundle (`site/battle/battle.js`, three.js r187 + engine + stage + HUD, 732 KB / 193 KB gzip)
+that owns its own WebGL canvas, so the game's minified bundle is untouched. `site/assets/void915-battle.js` (7 KB, always loaded) wires the entry points.
+- **Engine** (`battle_src/core.js`): seeded, pure JS port of the Godot battle core: tick-based turn order, damage/crit/defense, MP + cooldowns, chill/freeze/burn/haste/lifesteal/shield/evade, items, run,
+  difficulty (Easy/Normal/Hard multipliers), data-driven enemy AI (expected damage + focus/support/noise weights). Same event stream as Godot (`turn_start, action, hit, evade, heal, mp, status, dot, defend, item, skip, run, death, revive, shield`).
+- **Data**: `site/data/battle.json` is generated from the Godot `.tres` files by `tools/gen_battle_data.py <godot dir> <out>` (abilities, items, party, enemies, encounters, BattleDifficulty, rules). Loot comes from the existing `data/loot.json`.
+- **Screen** (`battle_src/screen.js`, `stage.js`, `hud.js`, `rig.js`): top bar (banner, turn-order chips, D/A/R/Leave), 3D stage band, bottom bar (party cards, enemy plates / ability + item sub-panel, command menu 1-5, hint line),
+  target select (arrows/Enter, click a plate or a body), floating hit numbers (clamped into the stage band, stacked so they never overlap), victory / defeat / escaped panels, hit-stop (0.045 s light, 0.11 s heavy, time-scale 0.05),
+  trauma camera shake, smoothed camera (wide fit, per-actor focus, victory fit, defeat pull-out), additive hit flash, procedural lunge / jolt / death topple for static models.
+  Keys: 1-5, arrows+Enter, Esc, D difficulty, A auto, R reset, Q leave. HUD scales with a `--u` factor (phones included); the 3D band is always >= 40% of the screen.
+- **Bosses**: `models/battle/` holds web-optimised GLBs (WebP 1024 textures + meshopt): `frostfire_colossus`, `frostfire_titan`, `infernal_harpwarden`, `neon_abyss_queen` (the Queen rides the existing minion rig), plus `ice_sprite`, `ice_warrior`
+  and `frostfire_titan_clips` (a clips-only donor so the Colossus and Harpwarden borrow the Titan's attack/idle/spell clips with hip-height-rescaled Hips translation, exactly like Godot's ModelRig clip donor). 13-15 MB originals are 0.5-1.4 MB each (`tools/optimize_battle_glbs.mjs`).
+  `portraits/battle/battle_*.jpg` are the Godot-rendered 3D portraits (turn chips, plates, cards).
+- **Encounters**: `frost_patrol, frost_ambush, inferno_pack, frost_colossus, frost_titan, inferno_harpwarden, abyss_queen`.
+- **Entry points**: title menu **Battle** button (encounter picker); overworld **B** (chip "B Battle" appears in Arena I / II, the shrine and the lair clearing; realm decides the fight); `?battle=<id>[&bdiff=easy|normal|hard][&bseed=N][&bauto=1][&brewards=0]`;
+  `window.TVbattle.open({encounter, seed, difficulty, auto, rewards, pace, onClose})`; standalone page `battle/index.html?encounter=<id>`. The overworld is paused (`TVfx.L.paused`) while a fight is open; battle keys are captured so they never reach the game.
+- **Rewards**: shards via `TVx.grant`, rolled items via `TVx.grantItem` (owned/locked -> consolation shards 8/15/25/40/60), same loot tables as chests. Events `tvbattle:started|turn|result|finished|closed|cue` for audio/haptics hooks.
+- **Audio**: Godot sfx ids map onto the existing synth (`TVfx.sfx.play`): hit/slam/crit/enemyDie/frostHit/fireHit/pickup/magic/banner/victory/death...; the boss song plays during the fight and the previous song returns on leave.
+- **Balance** (`node tools/battle_sim.mjs 1000`, auto-party vs data-driven AI, Normal): patrol 90.8% (band 85-95), ambush 71.1% (65-80), pack 49.3% (45-60), colossus 25.6% (20-35), titan 37.4% (28-45), harpwarden 30.2% (22-40), queen 27.7% (18-36); Easy > Normal > Hard (6.27 / 3.14 / 1.72 of 7). RNG is mulberry32, not Godot's, so single fights differ but the bands hold.
+- **Build**: `node tools/build_battle.mjs` (esbuild, `--dev` unminified). **Tests**: `node tools/battle_test.mjs` (standalone + full game, `--quick`, `--game`). Version stamp is now v9.15.0 (`void912-p8.js`, `index.html` meta); the older suites accept 9.12-9.15.
+- No story text was added. No Tripo/Meshy credits.

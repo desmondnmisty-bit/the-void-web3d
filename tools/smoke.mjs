@@ -46,7 +46,7 @@ await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(2500);
 await pg.screenshot({ path: OUT + 'v912_01_menu.png' });
-ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.1[234]\.\d/.test(TVx.version)));
+ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.getElementById('menu').classList.contains('show') && !!window.TVx && !!window.TVfx && /9\.1[2345]\.\d/.test(TVx.version)));
 
 // ---------------------------------------------------------------- 2. start a run (Lyriel), frost idle
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Void · Battle (standalone)</title><style>html,body{margin:0;height:100%;background:#05030a;overflow:hidden;font-family:system-ui,sans-serif}</style></head>
+<body><script type="module">
+// Standalone battle page: ?encounter=frost_patrol|frost_ambush|inferno_pack|frost_colossus|frost_titan|inferno_harpwarden|abyss_queen
+// &difficulty=easy|normal|hard &seed=N &auto=1 &pace=N.  No encounter => the picker.
+import { TVbattle } from './battle.js';
+const q = new URLSearchParams(location.search);
+const opts = { encounter: q.get('encounter') || q.get('e'), seed: +q.get('seed') || 0, difficulty: q.get('difficulty') || '', auto: q.get('auto') === '1', pace: +q.get('pace') || 1, rewards: false,
+  onClose: () => { document.body.insertAdjacentHTML('beforeend', '<p style="color:#c0c0c8;padding:24px">Battle closed. <a style="color:#ff4da6" href="">Again</a></p>'); } };
+if (opts.encounter) TVbattle.open(opts); else await TVbattle.openPicker(opts);
+</script></body></html>

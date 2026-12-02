@@ -1,0 +1,1763 @@
+{
+ "abilities": {
+  "arrow_shot": {
+   "charge_damage": 30.0,
+   "charge_time": 0.8,
+   "cooldown": 0.22,
+   "cost": 0.0,
+   "damage": 16.0,
+   "description": "Tap to shoot, hold to charge a piercing shot.",
+   "display_name": "Energy Shot",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 70.0,
+   "icon": "\u27b9",
+   "id": "arrow_shot",
+   "radius": 0.0,
+   "sfx": "release"
+  },
+  "blood_rush": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "+30% move, +25% attack speed, 10% lifesteal for 6 seconds.",
+   "display_name": "Blood Rush",
+   "duration": 6.0,
+   "effect": {
+    "lifesteal": 0.1,
+    "move_mul": 1.3
+   },
+   "full_damage": 0.0,
+   "icon": "\ud83e\ude78",
+   "id": "blood_rush",
+   "radius": 0.0,
+   "sfx": "roar"
+  },
+  "claw_rake": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.0,
+   "cost": 0.0,
+   "damage": 18.0,
+   "description": "A raking swipe. Realm creatures use it as their basic attack.",
+   "display_name": "Claw Rake",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "claw_rake",
+   "radius": 0.0,
+   "sfx": "hit"
+  },
+  "cross_rend": {
+   "charge_damage": 25.0,
+   "charge_time": 1.2,
+   "cooldown": 0.45,
+   "cost": 0.0,
+   "damage": 15.0,
+   "description": "Hold to charge a crossing slash.",
+   "display_name": "Cross Rend",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "\u2715",
+   "id": "cross_rend",
+   "radius": 3.5,
+   "sfx": "swing"
+  },
+  "crushing_blow": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 10.0,
+   "cost": 0.0,
+   "damage": 60.0,
+   "description": "A heavy overhead smash.",
+   "display_name": "Crushing Blow",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "crushing_blow",
+   "radius": 0.0,
+   "sfx": "hit_big"
+  },
+  "crystal_nova": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 30.0,
+   "description": "Shards burst out and chill everyone in reach.",
+   "display_name": "Crystal Nova",
+   "duration": 0.0,
+   "effect": {
+    "chill": 3.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "crystal_nova",
+   "radius": 5.0,
+   "sfx": "shatter"
+  },
+  "crystal_ward": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 14.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Amethyst facets grow over the caster and turn blows aside.",
+   "display_name": "Crystal Ward",
+   "duration": 6.0,
+   "effect": {
+    "shield": 80,
+    "shield_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "crystal_ward",
+   "radius": 0.0,
+   "sfx": "shatter"
+  },
+  "dagger_combo": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.3,
+   "cost": 0.0,
+   "damage": 22.0,
+   "description": "Fast 3-hit combo ending in a spinning cleave.",
+   "display_name": "Dual Dagger Combo",
+   "duration": 0.0,
+   "effect": {
+    "finisher_cooldown": 0.55,
+    "finisher_damage": 44.0,
+    "window": 0.9
+   },
+   "full_damage": 0.0,
+   "icon": "\u2694",
+   "id": "dagger_combo",
+   "radius": 0.0,
+   "sfx": "swing"
+  },
+  "druid_dash": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.8,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "A short frost dash. No stamina cost.",
+   "display_name": "Druid Dash",
+   "duration": 0.16,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "\u21e2",
+   "id": "druid_dash",
+   "radius": 0.0,
+   "sfx": "dodge"
+  },
+  "ember_frenzy": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "The caster whips itself into a faster, hungrier rhythm.",
+   "display_name": "Ember Frenzy",
+   "duration": 8.0,
+   "effect": {
+    "move_mul": 1.35
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ember_frenzy",
+   "radius": 0.0,
+   "sfx": "roar"
+  },
+  "ember_leech": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Hot, hungry strikes that heal the caster from what they deal.",
+   "display_name": "Ember Leech",
+   "duration": 8.0,
+   "effect": {
+    "lifesteal": 0.35
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ember_leech",
+   "radius": 0.0,
+   "sfx": "roar"
+  },
+  "frost_bite": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.0,
+   "cost": 0.0,
+   "damage": 15.0,
+   "description": "A freezing nip from a frost creature.",
+   "display_name": "Frost Bite",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "frost_bite",
+   "radius": 0.0,
+   "sfx": "frost_hit"
+  },
+  "frost_magic": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.0,
+   "cost": 0.0,
+   "damage": 48.0,
+   "description": "Rune-bound frost burst. No cooldown.",
+   "display_name": "Frost Magic",
+   "duration": 0.0,
+   "effect": {
+    "chill": 3.0
+   },
+   "full_damage": 0.0,
+   "icon": "\u2744",
+   "id": "frost_magic",
+   "radius": 5.0,
+   "sfx": "magic"
+  },
+  "frost_touch": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 8.0,
+   "cost": 0.0,
+   "damage": 20.0,
+   "description": "A numbing touch that chills its target.",
+   "display_name": "Frost Touch",
+   "duration": 0.0,
+   "effect": {
+    "chill": 3.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "frost_touch",
+   "radius": 0.0,
+   "sfx": "frost_hit"
+  },
+  "frost_ward": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Ice plates itself over the caster and soaks up damage.",
+   "display_name": "Frost Ward",
+   "duration": 6.0,
+   "effect": {
+    "shield": 70,
+    "shield_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "frost_ward",
+   "radius": 0.0,
+   "sfx": "shatter"
+  },
+  "glacial_mend": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 14.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Meltwater knits the most wounded ally back together.",
+   "display_name": "Glacial Mend",
+   "duration": 0.0,
+   "effect": {
+    "heal": 90
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "glacial_mend",
+   "radius": 0.0,
+   "sfx": "magic"
+  },
+  "god_pele": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "Erupts a lava vortex ahead of you that keeps burning everything inside.",
+   "display_name": "Lava Vortex",
+   "duration": 0.0,
+   "effect": {
+    "distance": 5.5,
+    "dps": 22.0,
+    "ignite": 3.0,
+    "zone_time": 5.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "god_pele",
+   "radius": 4.2,
+   "sfx": "sting_pele"
+  },
+  "god_sekhmet": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 70.0,
+   "description": "The fire-eye's solar gaze: a beam that heals you for part of the damage it deals.",
+   "display_name": "Sun-Wrath Feast",
+   "duration": 0.0,
+   "effect": {
+    "beam_time": 1.0,
+    "dps": 70.0,
+    "heal_share": 0.25,
+    "length": 18.0,
+    "width": 2.4
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "god_sekhmet",
+   "radius": 0.0,
+   "sfx": "sting_sekhmet"
+  },
+  "god_ullr": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 16.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "A fan of piercing heart-crystal shots that land as heavy hits.",
+   "display_name": "Heart-Crystal Volley",
+   "duration": 0.0,
+   "effect": {
+    "range": 22.0,
+    "shots": 7,
+    "speed": 40.0,
+    "spread": 0.9
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "god_ullr",
+   "radius": 0.0,
+   "sfx": "sting_ullr"
+  },
+  "god_ymir": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 22.0,
+   "cost": 0.0,
+   "damage": 45.0,
+   "description": "Frost nova: freezes nearby enemies and wraps you in a frost shield.",
+   "display_name": "Throne of Rime",
+   "duration": 0.0,
+   "effect": {
+    "freeze": 2.5,
+    "shield": 40.0,
+    "shield_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "god_ymir",
+   "radius": 7.0,
+   "sfx": "sting_ymir"
+  },
+  "ice_hammer_slam": {
+   "charge_damage": 53.0,
+   "charge_time": 0.9,
+   "cooldown": 0.0,
+   "cost": 0.0,
+   "damage": 42.0,
+   "description": "Hold to charge a slam that chills. Full charge grows the radius.",
+   "display_name": "Ice Hammer Slam",
+   "duration": 0.0,
+   "effect": {
+    "chill": 3.0
+   },
+   "full_damage": 95.0,
+   "icon": "\u2692",
+   "id": "ice_hammer_slam",
+   "radius": 3.8,
+   "sfx": "slam"
+  },
+  "lion_pounce": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 8.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "A leaping pounce that lands hard on a single target.",
+   "display_name": "Lion Pounce",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "lion_pounce",
+   "radius": 0.0,
+   "sfx": "hit_big"
+  },
+  "tail_strike": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 8.0,
+   "cost": 0.0,
+   "damage": 24.0,
+   "description": "A stinging strike that sets its target ablaze.",
+   "display_name": "Tail Strike",
+   "duration": 0.0,
+   "effect": {
+    "dps": 14.0,
+    "ignite": 3.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "tail_strike",
+   "radius": 0.0,
+   "sfx": "fire_hit"
+  }
+ },
+ "default_party": [
+  "archer",
+  "orc",
+  "druid"
+ ],
+ "difficulty": {
+  "easy": {
+   "ai_focus_mult": 0.4,
+   "ai_noise_mult": 2.0,
+   "ai_support_mult": 0.6,
+   "description": "Softer enemies that choose targets loosely and rarely buff. More items.",
+   "display_name": "Easy",
+   "enemy_attack_mult": 0.92,
+   "enemy_crit_add": -0.02,
+   "enemy_defense_add": -2,
+   "enemy_hp_mult": 0.92,
+   "enemy_speed_mult": 0.99,
+   "id": "easy",
+   "item_count_mult": 1.5,
+   "shard_mult": 0.75
+  },
+  "hard": {
+   "ai_focus_mult": 1.3,
+   "ai_noise_mult": 0.5,
+   "ai_support_mult": 1.3,
+   "description": "Tougher enemies that hunt the weakest member, buff and heal sooner.",
+   "display_name": "Hard",
+   "enemy_attack_mult": 1.04,
+   "enemy_crit_add": 0.02,
+   "enemy_defense_add": 2,
+   "enemy_hp_mult": 1.05,
+   "enemy_speed_mult": 1.01,
+   "id": "hard",
+   "item_count_mult": 0.75,
+   "shard_mult": 1.5
+  },
+  "normal": {
+   "ai_focus_mult": 1.0,
+   "ai_noise_mult": 1.0,
+   "ai_support_mult": 1.0,
+   "description": "The intended fight: enemies focus the weak and use their best moves.",
+   "display_name": "Normal",
+   "enemy_attack_mult": 1.0,
+   "enemy_crit_add": 0.0,
+   "enemy_defense_add": 0,
+   "enemy_hp_mult": 1.0,
+   "enemy_speed_mult": 1.0,
+   "id": "normal",
+   "item_count_mult": 1.0,
+   "shard_mult": 1.0
+  }
+ },
+ "difficulty_order": [
+  "easy",
+  "normal",
+  "hard"
+ ],
+ "elite_kill_shards": 8,
+ "encounters": {
+  "abyss_queen": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "amethyst",
+    "neon_abyss_queen",
+    "scorpion"
+   ],
+   "id": "abyss_queen",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "inferno",
+   "title": "The Neon Abyss Queen"
+  },
+  "frost_ambush": {
+   "bonus_table": "gold_chest",
+   "can_run": true,
+   "enemies": [
+    "spirit",
+    "ice_warrior",
+    "ice_queen"
+   ],
+   "id": "frost_ambush",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "frost",
+   "title": "Frost Ambush"
+  },
+  "frost_colossus": {
+   "bonus_table": "ice_chest",
+   "can_run": false,
+   "enemies": [
+    "spirit_warden",
+    "frostfire_colossus",
+    "spirit"
+   ],
+   "id": "frost_colossus",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "frost",
+   "title": "The Ice Colossus"
+  },
+  "frost_patrol": {
+   "bonus_table": "",
+   "can_run": true,
+   "enemies": [
+    "spirit",
+    "spirit_gale",
+    "sprite"
+   ],
+   "id": "frost_patrol",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "frost",
+   "title": "Frost Patrol"
+  },
+  "frost_titan": {
+   "bonus_table": "ice_chest",
+   "can_run": false,
+   "enemies": [
+    "ice_queen",
+    "frostfire_titan",
+    "spirit_gale"
+   ],
+   "id": "frost_titan",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "frost",
+   "title": "The Frostfire Titan"
+  },
+  "inferno_harpwarden": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "scorpion",
+    "infernal_harpwarden",
+    "lioness"
+   ],
+   "id": "inferno_harpwarden",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "inferno",
+   "title": "The Infernal Harpwarden"
+  },
+  "inferno_pack": {
+   "bonus_table": "",
+   "can_run": true,
+   "enemies": [
+    "scorpion",
+    "lioness",
+    "amethyst"
+   ],
+   "id": "inferno_pack",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "party": [],
+   "realm": "inferno",
+   "title": "Inferno Pack"
+  }
+ },
+ "enemies": {
+  "amethyst": {
+   "ability_ids": [
+    "crushing_blow",
+    "crystal_ward"
+   ],
+   "accent": [
+    0.6,
+    0.4,
+    0.8,
+    1
+   ],
+   "ai_aggression": 0.9,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.6,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.06,
+   "default_attack_anim": "Attack",
+   "defense": 25,
+   "display_name": "Amethyst Golem",
+   "elite": false,
+   "id": "amethyst",
+   "max_hp": 400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_amethyst",
+   "ranged": false,
+   "speed": 90,
+   "status_resist": 0.2,
+   "visual": {
+    "attack_anim": "TailStrike",
+    "attack_range": 2.3,
+    "color": "#9966cc",
+    "damage": 10.0,
+    "hit_sfx": "fire_hit",
+    "hp": 75.0,
+    "lunge": true,
+    "model": "amethyst",
+    "model_scale": 1.1,
+    "radius": 0.8,
+    "speed": 3.6,
+    "windup": 0.45
+   },
+   "visual_key": "amethyst"
+  },
+  "fire_demon": {
+   "ability_ids": [
+    "crushing_blow",
+    "tail_strike",
+    "ember_frenzy"
+   ],
+   "accent": [
+    1.0,
+    0.3,
+    0.1,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.8,
+   "ai_support_bias": 1.0,
+   "attack": 215,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Attack",
+   "defense": 18,
+   "display_name": "Magma Demon",
+   "elite": true,
+   "id": "fire_demon",
+   "max_hp": 900,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_fire_demon",
+   "ranged": false,
+   "speed": 76,
+   "status_resist": 0.5,
+   "visual": {
+    "attack_range": 2.8,
+    "color": "#ff4a1a",
+    "damage": 21.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 360.0,
+    "model": "fire_demon",
+    "model_scale": 2.5,
+    "procedural": true,
+    "radius": 1.0,
+    "speed": 2.6,
+    "windup": 0.75
+   },
+   "visual_key": "fire_demon"
+  },
+  "frostfire_colossus": {
+   "ability_ids": [
+    "crushing_blow",
+    "crystal_nova",
+    "frost_ward"
+   ],
+   "accent": [
+    0.44,
+    0.78,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.8,
+   "ai_support_bias": 1.0,
+   "attack": 190,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Charged_Upward_Slash",
+   "defense": 30,
+   "display_name": "Frostfire Colossus",
+   "elite": true,
+   "id": "frostfire_colossus",
+   "max_hp": 1070,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Charged_Upward_Slash",
+    "crystal_nova": "Charged_Spell_Cast"
+   },
+   "portrait": "battle_frostfire_colossus",
+   "ranged": false,
+   "speed": 70,
+   "status_resist": 0.6,
+   "visual": {
+    "attack_anim": "Charged_Upward_Slash",
+    "attack_range": 3.2,
+    "attack_speed": 1.7,
+    "clip_donor": "frostfire_titan",
+    "clip_donor_clips": [
+     "Idle",
+     "Combat_Stance",
+     "Charged_Upward_Slash",
+     "Charged_Spell_Cast",
+     "Kneel_on_One_Knee_and_Stand"
+    ],
+    "clip_start": {
+     "Charged_Spell_Cast": 0.7,
+     "Charged_Upward_Slash": 0.9
+    },
+    "color": "#6fc8ff",
+    "damage": 22.0,
+    "elite": true,
+    "hit_sfx": "frost_hit",
+    "hp": 600.0,
+    "hybrid": true,
+    "model": "frostfire_colossus",
+    "model_scale": 2.3,
+    "radius": 1.3,
+    "speed": 2.2,
+    "windup": 0.8
+   },
+   "visual_key": "frostfire_colossus"
+  },
+  "frostfire_titan": {
+   "ability_ids": [
+    "crushing_blow",
+    "crystal_nova",
+    "frost_ward"
+   ],
+   "accent": [
+    0.6,
+    0.85,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.8,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Charged_Upward_Slash",
+   "defense": 26,
+   "display_name": "Frostfire Titan",
+   "elite": true,
+   "id": "frostfire_titan",
+   "max_hp": 820,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Charged_Upward_Slash",
+    "crystal_nova": "Charged_Spell_Cast",
+    "frost_touch": "Charged_Spell_Cast_1"
+   },
+   "portrait": "battle_frostfire_titan",
+   "ranged": false,
+   "speed": 78,
+   "status_resist": 0.55,
+   "visual": {
+    "attack_anim": "Charged_Upward_Slash",
+    "attack_range": 3.2,
+    "attack_speed": 1.7,
+    "clip_start": {
+     "Charged_Spell_Cast": 0.7,
+     "Charged_Spell_Cast_1": 0.9,
+     "Charged_Upward_Slash": 0.9
+    },
+    "color": "#9fd8ff",
+    "damage": 22.0,
+    "elite": true,
+    "hit_sfx": "frost_hit",
+    "hp": 620.0,
+    "hybrid": true,
+    "model": "frostfire_titan",
+    "model_scale": 2.3,
+    "radius": 1.3,
+    "speed": 2.3,
+    "windup": 0.8
+   },
+   "visual_key": "frostfire_titan"
+  },
+  "ice_monster": {
+   "ability_ids": [
+    "crushing_blow",
+    "crystal_nova",
+    "frost_ward"
+   ],
+   "accent": [
+    0.44,
+    0.78,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.8,
+   "ai_support_bias": 1.0,
+   "attack": 190,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Ice Colossus",
+   "elite": true,
+   "id": "ice_monster",
+   "max_hp": 1070,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_ice_monster",
+   "ranged": false,
+   "speed": 70,
+   "status_resist": 0.6,
+   "visual": {
+    "attack_range": 3.0,
+    "color": "#6fc8ff",
+    "damage": 20.0,
+    "elite": true,
+    "hit_sfx": "frost_hit",
+    "hp": 340.0,
+    "model": "ice_monster",
+    "model_scale": 3.1,
+    "procedural": true,
+    "radius": 1.2,
+    "speed": 2.2,
+    "windup": 0.8
+   },
+   "visual_key": "ice_monster"
+  },
+  "ice_queen": {
+   "ability_ids": [
+    "frost_touch",
+    "crystal_nova"
+   ],
+   "accent": [
+    0.81,
+    0.91,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.5,
+   "ai_focus_threat": 1.0,
+   "ai_support_bias": 1.0,
+   "attack": 160,
+   "attack_ability_id": "frost_bite",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 8,
+   "display_name": "Frost Huntress",
+   "elite": false,
+   "id": "ice_queen",
+   "max_hp": 260,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_ice_queen",
+   "ranged": true,
+   "speed": 104,
+   "status_resist": 0.4,
+   "visual": {
+    "attack_range": 2.0,
+    "cast_cooldown_max": 2.4,
+    "cast_cooldown_min": 1.6,
+    "cast_damage": 11.0,
+    "cast_max_range": 15.0,
+    "cast_min_range": 3.0,
+    "cast_speed": 14.0,
+    "cast_windup": 0.65,
+    "color": "#cfe8ff",
+    "damage": 10.0,
+    "elite": true,
+    "hit_sfx": "frost_hit",
+    "hp": 160.0,
+    "keep_away": 7.0,
+    "keep_max": 12.0,
+    "model": "ice_queen",
+    "model_scale": 2.1,
+    "procedural": true,
+    "radius": 0.8,
+    "ranged": true,
+    "retreat_speed": 3.6,
+    "speed": 3.0,
+    "windup": 0.55
+   },
+   "visual_key": "ice_queen"
+  },
+  "ice_warrior": {
+   "ability_ids": [
+    "crushing_blow",
+    "frost_ward"
+   ],
+   "accent": [
+    0.62,
+    0.85,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.6,
+   "ai_support_bias": 1.0,
+   "attack": 200,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 20,
+   "display_name": "Frost Giant",
+   "elite": false,
+   "id": "ice_warrior",
+   "max_hp": 580,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_ice_warrior",
+   "ranged": false,
+   "speed": 80,
+   "status_resist": 0.4,
+   "visual": {
+    "attack_range": 2.4,
+    "color": "#9fd8ff",
+    "damage": 12.0,
+    "hit_sfx": "frost_hit",
+    "hp": 110.0,
+    "model": "ice_warrior",
+    "model_scale": 2.3,
+    "procedural": true,
+    "radius": 0.75,
+    "speed": 3.0,
+    "windup": 0.6
+   },
+   "visual_key": "ice_warrior"
+  },
+  "infernal_harpwarden": {
+   "ability_ids": [
+    "crushing_blow",
+    "tail_strike",
+    "ember_frenzy"
+   ],
+   "accent": [
+    1.0,
+    0.45,
+    0.15,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.3,
+   "ai_focus_threat": 0.8,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Charged_Upward_Slash",
+   "defense": 22,
+   "display_name": "Infernal Harpwarden",
+   "elite": true,
+   "id": "infernal_harpwarden",
+   "max_hp": 760,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Charged_Upward_Slash",
+    "ember_frenzy": "Charged_Spell_Cast_1",
+    "tail_strike": "Charged_Spell_Cast"
+   },
+   "portrait": "battle_infernal_harpwarden",
+   "ranged": false,
+   "speed": 80,
+   "status_resist": 0.5,
+   "visual": {
+    "attack_anim": "Charged_Upward_Slash",
+    "attack_range": 3.0,
+    "attack_speed": 1.7,
+    "clip_donor": "frostfire_titan",
+    "clip_donor_clips": [
+     "Idle",
+     "Combat_Stance",
+     "Charged_Upward_Slash",
+     "Charged_Spell_Cast",
+     "Charged_Spell_Cast_1"
+    ],
+    "clip_start": {
+     "Charged_Spell_Cast": 0.7,
+     "Charged_Spell_Cast_1": 0.9,
+     "Charged_Upward_Slash": 0.9
+    },
+    "color": "#ff7a2a",
+    "damage": 23.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 600.0,
+    "hybrid": true,
+    "model": "infernal_harpwarden",
+    "model_scale": 2.3,
+    "radius": 1.2,
+    "speed": 2.4,
+    "windup": 0.75
+   },
+   "visual_key": "infernal_harpwarden"
+  },
+  "lioness": {
+   "ability_ids": [
+    "lion_pounce",
+    "ember_leech"
+   ],
+   "accent": [
+    1.0,
+    0.75,
+    0.25,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.4,
+   "ai_focus_threat": 0.6,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.14,
+   "default_attack_anim": "Attack",
+   "defense": 10,
+   "display_name": "Ember Lioness",
+   "elite": false,
+   "id": "lioness",
+   "max_hp": 350,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_lioness",
+   "ranged": false,
+   "speed": 108,
+   "status_resist": 0.1,
+   "visual": {
+    "attack_range": 2.4,
+    "color": "#ffc040",
+    "damage": 12.0,
+    "hit_sfx": "fire_hit",
+    "hp": 120.0,
+    "lunge": true,
+    "model": "lioness",
+    "model_scale": 2.2,
+    "procedural": true,
+    "radius": 0.8,
+    "speed": 3.8,
+    "windup": 0.5
+   },
+   "visual_key": "lioness"
+  },
+  "neon_abyss_queen": {
+   "ability_ids": [
+    "lion_pounce",
+    "ember_leech",
+    "crystal_nova"
+   ],
+   "accent": [
+    0.82,
+    0.3,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.2,
+   "ai_focus_low_hp": 1.5,
+   "ai_focus_threat": 1.0,
+   "ai_support_bias": 1.0,
+   "attack": 140,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.14,
+   "default_attack_anim": "Charged_Upward_Slash",
+   "defense": 15,
+   "display_name": "Neon Abyss Queen",
+   "elite": true,
+   "id": "neon_abyss_queen",
+   "max_hp": 360,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crystal_nova": "Charged_Spell_Cast_1",
+    "ember_leech": "Charged_Spell_Cast",
+    "lion_pounce": "Backflip_Sweep_Kick"
+   },
+   "portrait": "battle_neon_abyss_queen",
+   "ranged": false,
+   "speed": 92,
+   "status_resist": 0.4,
+   "visual": {
+    "attack_anim": "SweepingArm",
+    "attack_range": 2.7,
+    "attack_speed": 1.7,
+    "clip_donor": "frostfire_titan",
+    "clip_donor_clips": [
+     "Idle",
+     "Combat_Stance"
+    ],
+    "clip_start": {
+     "Backflip_Sweep_Kick": 0.6,
+     "Charged_Spell_Cast": 0.7,
+     "Charged_Spell_Cast_1": 0.9,
+     "Charged_Upward_Slash": 0.9
+    },
+    "color": "#9a7cff",
+    "damage": 19.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 380.0,
+    "hybrid": true,
+    "key": "minion",
+    "model": "minion",
+    "model_scale": 0.6,
+    "radius": 0.9,
+    "speed": 2.5,
+    "windup": 0.75
+   },
+   "visual_key": "neon_abyss_queen"
+  },
+  "scorpion": {
+   "ability_ids": [
+    "tail_strike",
+    "ember_frenzy"
+   ],
+   "accent": [
+    1.0,
+    0.42,
+    0.1,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 185,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "TailStrike",
+   "defense": 5,
+   "display_name": "Lava Scorpion",
+   "elite": false,
+   "id": "scorpion",
+   "max_hp": 400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "claw_rake": "PincerSnap",
+    "tail_strike": "TailStrike"
+   },
+   "portrait": "battle_scorpion",
+   "ranged": false,
+   "speed": 98,
+   "status_resist": 0.0,
+   "visual": {
+    "attack_anim": "TailStrike",
+    "attack_range": 2.3,
+    "color": "#ff6a1a",
+    "damage": 10.0,
+    "hit_sfx": "fire_hit",
+    "hp": 75.0,
+    "lunge": true,
+    "model": "scorpion",
+    "radius": 0.8,
+    "speed": 3.6,
+    "windup": 0.45
+   },
+   "visual_key": "scorpion"
+  },
+  "spirit": {
+   "ability_ids": [
+    "frost_touch"
+   ],
+   "accent": [
+    0.56,
+    0.88,
+    1.0,
+    1
+   ],
+   "ai_aggression": 0.9,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 190,
+   "attack_ability_id": "frost_bite",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 0,
+   "display_name": "Frost Spirit",
+   "elite": false,
+   "id": "spirit",
+   "max_hp": 290,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "frost_touch": "ChillTouch"
+   },
+   "portrait": "battle_spirit",
+   "ranged": true,
+   "speed": 105,
+   "status_resist": 0.5,
+   "visual": {
+    "attack_range": 1.9,
+    "color": "#8fe0ff",
+    "damage": 8.0,
+    "death_anim": "DeathShatter",
+    "hit_sfx": "frost_hit",
+    "hp": 55.0,
+    "model": "spirit",
+    "model_scale": 1.75,
+    "radius": 0.6,
+    "ranged": true,
+    "speed": 3.0,
+    "windup": 0.5
+   },
+   "visual_key": "spirit"
+  },
+  "spirit_gale": {
+   "ability_ids": [
+    "frost_touch",
+    "ember_frenzy"
+   ],
+   "accent": [
+    0.7,
+    0.75,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 230,
+   "attack_ability_id": "frost_bite",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Attack",
+   "defense": 0,
+   "display_name": "Gale Spirit",
+   "elite": false,
+   "id": "spirit_gale",
+   "max_hp": 270,
+   "max_mp": 99,
+   "model_scale_mult": 0.9,
+   "model_tint": [
+    0.35,
+    0.45,
+    1.0,
+    1
+   ],
+   "model_tint_amount": 0.95,
+   "move_anims": {
+    "frost_touch": "ChillTouch"
+   },
+   "portrait": "battle_spirit_gale",
+   "ranged": true,
+   "speed": 110,
+   "status_resist": 0.5,
+   "visual": {
+    "attack_range": 1.9,
+    "color": "#8fe0ff",
+    "damage": 8.0,
+    "death_anim": "DeathShatter",
+    "hit_sfx": "frost_hit",
+    "hp": 55.0,
+    "model": "spirit",
+    "model_scale": 1.75,
+    "radius": 0.6,
+    "ranged": true,
+    "speed": 3.0,
+    "windup": 0.5
+   },
+   "visual_key": "spirit"
+  },
+  "spirit_warden": {
+   "ability_ids": [
+    "frost_touch",
+    "frost_ward",
+    "glacial_mend"
+   ],
+   "accent": [
+    0.8,
+    0.6,
+    1.0,
+    1
+   ],
+   "ai_aggression": 0.9,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.3,
+   "attack": 185,
+   "attack_ability_id": "frost_bite",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 12,
+   "display_name": "Rime Warden",
+   "elite": false,
+   "id": "spirit_warden",
+   "max_hp": 340,
+   "max_mp": 99,
+   "model_scale_mult": 1.25,
+   "model_tint": [
+    0.8,
+    0.35,
+    1.0,
+    1
+   ],
+   "model_tint_amount": 0.95,
+   "move_anims": {
+    "frost_touch": "ChillTouch"
+   },
+   "portrait": "battle_spirit_warden",
+   "ranged": true,
+   "speed": 96,
+   "status_resist": 0.6,
+   "visual": {
+    "attack_range": 1.9,
+    "color": "#8fe0ff",
+    "damage": 8.0,
+    "death_anim": "DeathShatter",
+    "hit_sfx": "frost_hit",
+    "hp": 55.0,
+    "model": "spirit",
+    "model_scale": 1.75,
+    "radius": 0.6,
+    "ranged": true,
+    "speed": 3.0,
+    "windup": 0.5
+   },
+   "visual_key": "spirit"
+  },
+  "sprite": {
+   "ability_ids": [
+    "frost_touch",
+    "crystal_nova",
+    "glacial_mend"
+   ],
+   "accent": [
+    0.72,
+    0.91,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 180,
+   "attack_ability_id": "frost_bite",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Attack",
+   "defense": 0,
+   "display_name": "Ice Sprite",
+   "elite": false,
+   "id": "sprite",
+   "max_hp": 240,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "portrait": "battle_sprite",
+   "ranged": true,
+   "speed": 112,
+   "status_resist": 0.3,
+   "visual": {
+    "anim_alias": {
+     "Idle": "walk_relaxed2",
+     "Walk": "walk_relaxed"
+    },
+    "attack_range": 1.6,
+    "cast_cooldown_max": 2.6,
+    "cast_cooldown_min": 1.8,
+    "cast_damage": 8.0,
+    "cast_max_range": 14.0,
+    "cast_min_range": 3.0,
+    "cast_speed": 12.5,
+    "cast_windup": 0.7,
+    "color": "#b8e8ff",
+    "damage": 6.0,
+    "hit_sfx": "frost_hit",
+    "hover": 0.55,
+    "hp": 45.0,
+    "keep_away": 6.5,
+    "keep_max": 11.0,
+    "model": "ice_sprite",
+    "model_offset_y": 0.95,
+    "model_scale": 1.9,
+    "radius": 0.55,
+    "ranged": true,
+    "retreat_speed": 4.2,
+    "speed": 3.4,
+    "windup": 0.55
+   },
+   "visual_key": "sprite"
+  }
+ },
+ "items": {
+  "ember_draught": {
+   "color": [
+    0.45,
+    0.7,
+    1.0,
+    1
+   ],
+   "description": "Restores 25 MP to one ally.",
+   "display_name": "Ember Draught",
+   "heal_hp": 0,
+   "id": "ember_draught",
+   "restore_mp": 25,
+   "revive_hp_share": 0.0,
+   "sfx": "pickup"
+  },
+  "phoenix_ash": {
+   "color": [
+    1.0,
+    0.75,
+    0.3,
+    1
+   ],
+   "description": "Raises a fallen ally with 40% HP.",
+   "display_name": "Phoenix Ash",
+   "heal_hp": 0,
+   "id": "phoenix_ash",
+   "restore_mp": 0,
+   "revive_hp_share": 0.4,
+   "sfx": "pickup"
+  },
+  "void_tonic": {
+   "color": [
+    0.45,
+    1.0,
+    0.55,
+    1
+   ],
+   "description": "Restores 60 HP to one ally.",
+   "display_name": "Void Tonic",
+   "heal_hp": 60,
+   "id": "void_tonic",
+   "restore_mp": 0,
+   "revive_hp_share": 0.0,
+   "sfx": "pickup"
+  }
+ },
+ "kill_shards": 2,
+ "party": {
+  "archer": {
+   "ability_ids": [
+    "arrow_shot",
+    "frost_magic",
+    "god_ullr",
+    "god_pele"
+   ],
+   "accent": [
+    0.62,
+    0.91,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 0.35,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 110,
+   "attack_ability_id": "arrow_shot",
+   "camp": 0,
+   "crit_chance": 0.15,
+   "default_attack_anim": "Release",
+   "defense": 5,
+   "display_name": "Lyriel",
+   "elite": false,
+   "id": "archer",
+   "max_hp": 120,
+   "max_mp": 40,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "arrow_shot": "Release",
+    "frost_magic": "Release",
+    "god_pele": "Release",
+    "god_ullr": "Release"
+   },
+   "portrait": "archer",
+   "ranged": true,
+   "speed": 112,
+   "status_resist": 0.0,
+   "visual": {
+    "blurb": "Energy bow. Tap to shoot, hold to charge a piercing shot. Fragile, deadly at range.",
+    "display_name": "Lyriel",
+    "key": "archer",
+    "max_hp": 120.0,
+    "model": "archer",
+    "model_scale": 1.02,
+    "move_speed": 6.1,
+    "role": "Elf Archer"
+   },
+   "visual_key": "archer"
+  },
+  "druid": {
+   "ability_ids": [
+    "ice_hammer_slam",
+    "frost_magic",
+    "druid_dash",
+    "god_ymir"
+   ],
+   "accent": [
+    0.25,
+    0.85,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 0.35,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 95,
+   "attack_ability_id": "ice_hammer_slam",
+   "camp": 0,
+   "crit_chance": 0.08,
+   "default_attack_anim": "CrossRendRelease",
+   "defense": 12,
+   "display_name": "The Druid",
+   "elite": false,
+   "id": "druid",
+   "max_hp": 160,
+   "max_mp": 50,
+   "model_scale_mult": 1.0,
+   "model_tint": [
+    0.35,
+    0.85,
+    1.0,
+    1
+   ],
+   "model_tint_amount": 0.6,
+   "move_anims": {
+    "druid_dash": "Dodge",
+    "frost_magic": "BloodRush",
+    "god_ymir": "BloodRush",
+    "ice_hammer_slam": "CrossRendRelease"
+   },
+   "portrait": "battle_druid",
+   "ranged": false,
+   "speed": 88,
+   "status_resist": 0.2,
+   "visual": {
+    "blurb": "Huge ice hammer: hold to charge a slam that chills. Q casts frost magic. His runes glow as power builds.",
+    "display_name": "The Druid",
+    "max_hp": 160.0,
+    "model": "orc",
+    "model_scale": 2.015,
+    "move_speed": 6.8,
+    "placeholder_tint": [
+     0.25,
+     0.85,
+     1.0
+    ],
+    "role": "Ice Hammer Druid"
+   },
+   "visual_key": "druid"
+  },
+  "orc": {
+   "ability_ids": [
+    "dagger_combo",
+    "cross_rend",
+    "blood_rush",
+    "god_sekhmet"
+   ],
+   "accent": [
+    1.0,
+    0.35,
+    0.3,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 0.35,
+   "ai_focus_threat": 0.0,
+   "ai_support_bias": 1.0,
+   "attack": 105,
+   "attack_ability_id": "dagger_combo",
+   "camp": 0,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Combo1",
+   "defense": 15,
+   "display_name": "Varga",
+   "elite": false,
+   "id": "orc",
+   "max_hp": 160,
+   "max_mp": 30,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "blood_rush": "BloodRush",
+    "cross_rend": "CrossRendRelease",
+    "dagger_combo": "Combo1",
+    "god_sekhmet": "CrossRendRelease"
+   },
+   "portrait": "orc",
+   "ranged": false,
+   "speed": 100,
+   "status_resist": 0.1,
+   "visual": {
+    "blurb": "Dual daggers. Fast 3-hit combo ending in a spinning cleave. Tough, deadly up close.",
+    "display_name": "Varga",
+    "max_hp": 160.0,
+    "model": "orc",
+    "model_scale": 2.015,
+    "move_speed": 6.6,
+    "role": "Orc Brawler"
+   },
+   "visual_key": "orc"
+  }
+ },
+ "rules": {
+  "ability_delay": 1.15,
+  "ai_aoe_bonus": 0.3,
+  "ai_basic_penalty": 0.8,
+  "ai_defend_chance": 0.1,
+  "ai_focus_scale": 1.0,
+  "ai_heal_need_scale": 1.6,
+  "ai_heal_threshold": 0.4,
+  "ai_heal_urgency": 1.3,
+  "ai_kill_bonus": 1.0,
+  "ai_noise": 0.25,
+  "ai_support_base": 0.6,
+  "aoe_multiplier": 0.7,
+  "aoe_radius_threshold": 3.5,
+  "attack_delay": 1.0,
+  "burn_dps_scale": 0.3,
+  "chill_speed_mult": 0.7,
+  "cooldown_seconds_per_turn": 5.0,
+  "crit_multiplier": 1.5,
+  "defend_delay": 0.6,
+  "defend_mp_restore": 4,
+  "defend_reduction": 0.5,
+  "defense_k": 100.0,
+  "difficulty_id": "normal",
+  "haste_default_mult": 1.3,
+  "instant_cooldown_threshold": 4.0,
+  "item_delay": 0.8,
+  "max_hits": 3,
+  "min_damage": 1,
+  "mp_aoe": 3,
+  "mp_charge": 3,
+  "mp_extra_hit": 2,
+  "mp_per_cooldown_turn": 2,
+  "music_song": "boss",
+  "preview_count": 8,
+  "run_base": 0.45,
+  "run_max": 0.95,
+  "run_min": 0.1,
+  "run_speed_weight": 0.35,
+  "seconds_per_turn": 2.0,
+  "tick_base": 1000.0,
+  "variance": 0.1
+ },
+ "source": "Godot battle-screen 328bb26 (data/battle/*.tres, data/abilities/*.tres, enemy_def.gd, hero_def.gd)"
+}
