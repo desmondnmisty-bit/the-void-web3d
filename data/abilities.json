@@ -1,0 +1,151 @@
+{
+ "source": "Godot data/abilities/*.tres",
+ "abilities": {
+  "arrow_shot": {
+   "id": "arrow_shot",
+   "display_name": "Energy Shot",
+   "description": "Tap to shoot, hold to charge a piercing shot.",
+   "icon": "➹",
+   "sfx": "release",
+   "cooldown": 0.22,
+   "damage": 16.0,
+   "charge_damage": 30.0,
+   "full_damage": 70.0,
+   "charge_time": 0.8
+  },
+  "blood_rush": {
+   "id": "blood_rush",
+   "display_name": "Blood Rush",
+   "description": "+30% move, +25% attack speed, 10% lifesteal for 6 seconds.",
+   "icon": "🩸",
+   "sfx": "roar",
+   "cooldown": 18.0,
+   "duration": 6.0,
+   "effect": {
+    "move_mul": 1.3,
+    "lifesteal": 0.1
+   }
+  },
+  "cross_rend": {
+   "id": "cross_rend",
+   "display_name": "Cross Rend",
+   "description": "Hold to charge a crossing slash.",
+   "icon": "✕",
+   "sfx": "swing",
+   "cooldown": 0.45,
+   "damage": 15.0,
+   "charge_damage": 25.0,
+   "charge_time": 1.2,
+   "radius": 3.5
+  },
+  "dagger_combo": {
+   "id": "dagger_combo",
+   "display_name": "Dual Dagger Combo",
+   "description": "Fast 3-hit combo ending in a spinning cleave.",
+   "icon": "⚔",
+   "sfx": "swing",
+   "cooldown": 0.3,
+   "damage": 22.0,
+   "effect": {
+    "finisher_damage": 44.0,
+    "finisher_cooldown": 0.55,
+    "window": 0.9
+   }
+  },
+  "druid_dash": {
+   "id": "druid_dash",
+   "display_name": "Druid Dash",
+   "description": "A short frost dash. No stamina cost.",
+   "icon": "⇢",
+   "sfx": "dodge",
+   "cooldown": 0.8,
+   "duration": 0.16
+  },
+  "frost_magic": {
+   "id": "frost_magic",
+   "display_name": "Frost Magic",
+   "description": "Rune-bound frost burst. No cooldown.",
+   "icon": "❄",
+   "sfx": "magic",
+   "cooldown": 0.0,
+   "damage": 48.0,
+   "radius": 5.0,
+   "effect": {
+    "chill": 3.0
+   }
+  },
+  "god_pele": {
+   "id": "god_pele",
+   "display_name": "Lava Vortex",
+   "description": "Erupts a lava vortex ahead of you that keeps burning everything inside.",
+   "sfx": "sting_pele",
+   "cooldown": 20.0,
+   "damage": 40.0,
+   "radius": 4.2,
+   "effect": {
+    "distance": 5.5,
+    "dps": 22.0,
+    "zone_time": 5.0,
+    "ignite": 3.0
+   }
+  },
+  "god_sekhmet": {
+   "id": "god_sekhmet",
+   "display_name": "Sun-Wrath Feast",
+   "description": "The fire-eye's solar gaze: a beam that heals you for part of the damage it deals.",
+   "sfx": "sting_sekhmet",
+   "cooldown": 20.0,
+   "damage": 70.0,
+   "effect": {
+    "length": 18.0,
+    "width": 2.4,
+    "dps": 70.0,
+    "beam_time": 1.0,
+    "heal_share": 0.25
+   }
+  },
+  "god_ullr": {
+   "id": "god_ullr",
+   "display_name": "Heart-Crystal Volley",
+   "description": "A fan of piercing heart-crystal shots that land as heavy hits.",
+   "sfx": "sting_ullr",
+   "cooldown": 16.0,
+   "damage": 40.0,
+   "effect": {
+    "shots": 7,
+    "spread": 0.9,
+    "speed": 40.0,
+    "range": 22.0
+   }
+  },
+  "god_ymir": {
+   "id": "god_ymir",
+   "display_name": "Throne of Rime",
+   "description": "Frost nova: freezes nearby enemies and wraps you in a frost shield.",
+   "sfx": "sting_ymir",
+   "cooldown": 22.0,
+   "damage": 45.0,
+   "radius": 7.0,
+   "effect": {
+    "freeze": 2.5,
+    "shield": 40.0,
+    "shield_time": 6.0
+   }
+  },
+  "ice_hammer_slam": {
+   "id": "ice_hammer_slam",
+   "display_name": "Ice Hammer Slam",
+   "description": "Hold to charge a slam that chills. Full charge grows the radius.",
+   "icon": "⚒",
+   "sfx": "slam",
+   "damage": 42.0,
+   "charge_damage": 53.0,
+   "full_damage": 95.0,
+   "charge_time": 0.9,
+   "radius": 3.8,
+   "effect": {
+    "chill": 3.0
+   }
+  }
+ }
+}

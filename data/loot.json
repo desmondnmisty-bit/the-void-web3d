@@ -1,0 +1,228 @@
+{
+ "source": "Godot data/loot/*.tres",
+ "rarities": [
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Epic",
+  "Legendary"
+ ],
+ "tables": {
+  "boss_drops": {
+   "id": "boss_drops",
+   "dropChance": 1.0,
+   "rolls": 2,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 20,
+     "max": 40,
+     "weight": 70.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "hunters_eye",
+     "min": 1,
+     "max": 1,
+     "weight": 15.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "blood_charm",
+     "min": 1,
+     "max": 1,
+     "weight": 10.0,
+     "rarity": 3
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 50,
+     "max": 80,
+     "weight": 5.0,
+     "rarity": 3
+    }
+   ]
+  },
+  "elite_drops": {
+   "id": "elite_drops",
+   "dropChance": 0.5,
+   "rolls": 1,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 5,
+     "max": 10,
+     "weight": 70.0,
+     "rarity": 1
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 8,
+     "max": 15,
+     "weight": 30.0,
+     "rarity": 2
+    }
+   ]
+  },
+  "enemy_drops": {
+   "id": "enemy_drops",
+   "dropChance": 0.2,
+   "rolls": 1,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 1,
+     "max": 3,
+     "weight": 80.0,
+     "rarity": 0
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 4,
+     "max": 6,
+     "weight": 20.0,
+     "rarity": 1
+    }
+   ]
+  },
+  "gold_chest": {
+   "id": "gold_chest",
+   "dropChance": 1.0,
+   "rolls": 2,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 12,
+     "max": 22,
+     "weight": 60.0,
+     "rarity": 1
+    },
+    {
+     "kind": "item",
+     "item": "hunters_eye",
+     "min": 1,
+     "max": 1,
+     "weight": 20.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "blood_charm",
+     "min": 1,
+     "max": 1,
+     "weight": 12.0,
+     "rarity": 3
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 30,
+     "max": 45,
+     "weight": 8.0,
+     "rarity": 2
+    }
+   ]
+  },
+  "ice_chest": {
+   "id": "ice_chest",
+   "dropChance": 1.0,
+   "rolls": 2,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 12,
+     "max": 22,
+     "weight": 55.0,
+     "rarity": 1
+    },
+    {
+     "kind": "item",
+     "item": "frostweave_mantle",
+     "min": 1,
+     "max": 1,
+     "weight": 18.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "hunters_eye",
+     "min": 1,
+     "max": 1,
+     "weight": 17.0,
+     "rarity": 2
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 28,
+     "max": 40,
+     "weight": 10.0,
+     "rarity": 2
+    }
+   ]
+  },
+  "void_chest": {
+   "id": "void_chest",
+   "dropChance": 1.0,
+   "rolls": 2,
+   "nothingWeight": 0.0,
+   "entries": [
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 25,
+     "max": 40,
+     "weight": 45.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "rune_of_haste",
+     "min": 1,
+     "max": 1,
+     "weight": 20.0,
+     "rarity": 3
+    },
+    {
+     "kind": "item",
+     "item": "void_shroud",
+     "min": 1,
+     "max": 1,
+     "weight": 15.0,
+     "rarity": 4
+    },
+    {
+     "kind": "item",
+     "item": "blood_charm",
+     "min": 1,
+     "max": 1,
+     "weight": 12.0,
+     "rarity": 3
+    },
+    {
+     "kind": "shards",
+     "item": "",
+     "min": 50,
+     "max": 80,
+     "weight": 8.0,
+     "rarity": 3
+    }
+   ]
+  }
+ }
+}
