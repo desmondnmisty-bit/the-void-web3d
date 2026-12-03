@@ -16,7 +16,7 @@
   let coachShown = LS('tvCoachSeen5') === '1', coachT = 0, autoT = 0, autoHeld = false;
   const DEAD = 12, AIM_DEAD = 20, LOOK_SENS = 1.6, PINCH_K = 0.012;
   const stats = { shots: 0, looks: 0, pinches: 0, magic: 0, dash: 0, swap: 0, use: 0, holds: 0 };
-  window.TVtouch = { get auto() { return autoOn; }, get shots() { return stats.shots; }, set shots(v) { stats.shots = v; }, stats, get active() { return active; } };
+  window.TVtouch = { get auto() { return autoOn; }, set auto(v) { autoOn = !!v; if (!autoOn) stopAuto(); syncAuto(); }, get shots() { return stats.shots; }, set shots(v) { stats.shots = v; }, stats, get active() { return active; } };
 
   const root = document.createElement('div');
   root.id = 'tc';
@@ -167,11 +167,11 @@
   lz.addEventListener('pointercancel', endLook);
 
   // ---- ATK: tap / hold / drag to aim ----
-  function autoAim() {
+  function autoAim(rng) {
     const v = P(), i = I(), tv = window.TV;
     if (!v || !i || !tv) return false;
     const p = v.root.position;
-    let best = null, bd = 20 * 20;
+    let best = null, bd = (rng || 20) * (rng || 20);
     const consider = (e) => { const dx = e.root.position.x - p.x, dz = e.root.position.z - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = [dx, dz]; } };
     for (const e of tv.enemies) if (e.alive) consider(e);
     if (tv.boss && tv.boss.alive && !tv.boss.intangible) consider(tv.boss);
@@ -295,7 +295,7 @@
     if (autoOn && !atk && !hold) {
       const t = performance.now();
       if (autoHeld) { i.R.down = false; i.Ne(); autoHeld = false; }
-      else if (t - autoT > (v.hero === 'orc' ? 260 : v.hero === 'druid' ? 520 : 380) && autoAim()) {
+      else if (t - autoT > (v.hero === 'archer' ? 380 : 260) && autoAim(v.hero === 'archer' ? 20 : 4.5)) {
         autoT = t; i.R.down = true; i.Me(); autoHeld = true; stats.shots++;
       }
     }

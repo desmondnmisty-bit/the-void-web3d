@@ -27,7 +27,7 @@ const gameSleep = async (pg, secs, ms = 300000) => { const t = await pg.evaluate
 const ctx = await __nc(await b.newContext({ viewport: { width: 1280, height: 720 } }));
 const pg = await ctx.newPage(); watch(pg, 'desk');
 await pg.goto(Q('nocold=1')); await loaded(pg);
-ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => /9\.1[2345]\.\d/.test(TVx.version) && !!TVx.druidSlam && !document.body.classList.contains('touch')));
+ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => /9\.1[2345678]\.\d/.test(TVx.version) && !!TVx.druidSlam && !document.body.classList.contains('touch')));
 ok('touch controls hidden on desktop', await pg.evaluate(() => getComputedStyle(document.getElementById('tc')).display === 'none'));
 // variability
 const v = await pg.evaluate(() => {

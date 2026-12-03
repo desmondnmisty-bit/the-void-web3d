@@ -66,3 +66,10 @@ body.touch.vm-god #vmGod{display:flex}
   .vmCard{min-height:48px;padding:5px 8px}
   #vmShop h2{font-size:18px}
 }
+
+/* v9.18 win panel (Godot win_panel.gd) */
+#win .tvVictory { letter-spacing: .5em; font-size: 15px; color: #ff6fbf; margin-bottom: 6px; text-align: center; }
+#win .tvStats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0 6px; }
+#win .tvStat { background: rgba(13,13,15,.85); border: 1px solid rgba(190,195,205,.3); padding: 8px 14px; min-width: 130px; text-align: left; }
+#win .tvStat small { display: block; font-size: 12px; letter-spacing: .15em; color: #aeb4c0; }
+#win .tvStat b { display: block; font-size: 22px; font-weight: 400; color: #e8ecf4; }

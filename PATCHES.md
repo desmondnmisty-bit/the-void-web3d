@@ -173,3 +173,9 @@ that owns its own WebGL canvas, so the game's minified bundle is untouched. `sit
 - **Balance** (`node tools/battle_sim.mjs 1000`, auto-party vs data-driven AI, Normal): patrol 90.8% (band 85-95), ambush 71.1% (65-80), pack 49.3% (45-60), colossus 25.6% (20-35), titan 37.4% (28-45), harpwarden 30.2% (22-40), queen 27.7% (18-36); Easy > Normal > Hard (6.27 / 3.14 / 1.72 of 7). RNG is mulberry32, not Godot's, so single fights differ but the bands hold.
 - **Build**: `node tools/build_battle.mjs` (esbuild, `--dev` unminified). **Tests**: `node tools/battle_test.mjs` (standalone + full game, `--quick`, `--game`). Version stamp is now v9.15.0 (`void912-p8.js`, `index.html` meta); the older suites accept 9.12-9.15.
 - No story text was added. No Tripo/Meshy credits.
+
+## v9.16-v9.18 (Dec 3, 2026)
+- v9.16 void916-variants.js + patch_variants.py (2 anchors in index-dls-p2.js: ranged cast gate/cooldown params, keepAway kite branch); models ice_sprite/ice_warrior/treehouse (tools/optimize_variants.mjs).
+- v9.17 void917-voices.js (TVvoice, exposed as TVx.voice): god voice bed, crate mutter, stings, music duck.
+- v9.18 void918-ui.js (TVui): pause Auto-attack switch, win panel; touch-p5.js: TVtouch.auto setter, autoAim(range), 260 ms melee/druid interval; CSS in void912-p5.css.
+- Deployed as pages repo commit 78a0ae0.

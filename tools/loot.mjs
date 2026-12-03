@@ -28,7 +28,7 @@ await sleep(1500);
 
 // ---- 1. data + version
 const d = await pg.evaluate(() => { const Z = TVx.loot; return { ver: TVx.version, ready: Z.ready, abil: Object.keys(Z.abilities).length, tables: Object.keys(Z.tables).sort(), ymirCd: Z.abilities.god_ymir && Z.abilities.god_ymir.cooldown, gCd: TVx.gods.ymir.cd, druid: window.TVdruidCfg && window.TVdruidCfg.minHammerDamage, hammer: Z.abilities.ice_hammer_slam.damage }; });
-ok('v9.14 loads; 11 abilities + 6 loot tables read from data/*.json', /9\.1[45]/.test(d.ver) && d.ready && d.abil === 11 && d.tables.length === 6, d);
+ok('v9.14 loads; 11 abilities + 6 loot tables read from data/*.json', /9\.1[45678]/.test(d.ver) && d.ready && d.abil === 11 && d.tables.length === 6, d);
 ok("Ymir's signature cooldown and the Druid hammer come from the data files", d.ymirCd === d.gCd && d.druid === d.hammer, d);
 
 // ---- 2. rolls
