@@ -601,6 +601,10 @@
     }
   }
   requestAnimationFrame(frame);
+  // UiKit.spaced(display_name.to_upper()): "LYRIEL" -> "L Y R I E L" (desktop layout only, like hero919.css)
+  const spaceNames = () => { if (!matchMedia('(min-width: 1000px) and (min-height: 640px)').matches) return;
+    for (const h of document.querySelectorAll('#heroSelect .hero[data-hero] h3')) { if (h.dataset.spaced) continue; h.dataset.name = h.textContent; h.textContent = h.textContent.toUpperCase().split('').join(' '); h.dataset.spaced = '1'; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spaceNames); else spaceNames();
   window.TVheroPreview = { cfg: CFG, state: P, build };
 })();
 
