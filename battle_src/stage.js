@@ -230,7 +230,7 @@ export class Stage {
     // Arena._build_environment post: glow (intensity 0.45, strength 1, bloom 0.08, HDR threshold 1.15, additive) -> ACES -> sRGB -> BCS
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.cam));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.6); // arena.gd glow_hdr_threshold 1.15, scaled with the web light energies (K_AMB / K_DIR) and measured on the Frost Spirit halo this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.6); // arena.gd glow_intensity 0.45 / glow_hdr_threshold 1.15, threshold scaled with the web light energies (K_AMB / K_DIR) and measured on the Frost Spirit halo; Godot's smooth glow_hdr_scale + glow_bloom 0.08 formula overshot every realm (tested) this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(BCS));
     this.actors = new THREE.Group(); this.scene.add(this.actors);
     this.arenaGroup = new THREE.Group(); this.scene.add(this.arenaGroup);
@@ -299,7 +299,9 @@ export class Stage {
       uniforms: { top: { value: new THREE.Color(D.skyTop) }, bot: { value: new THREE.Color(D.skyBot) }, acc: { value: new THREE.Color(D.accent) }, fogC: { value: new THREE.Color(D.fog) }, skyFog: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 acc; varying vec3 vD; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
-        'uniform vec3 fogC; uniform float skyFog; void main(){ vec3 d = normalize(vD); float y = d.y * .5 + .5; vec3 c = mix(bot, top, smoothstep(.35, .9, y)); c += acc * .12 * exp(-abs(d.y) * 9.); float s = step(.997, h(floor(d.xz / max(d.y, .05) * 120.))) * smoothstep(.55, .9, y); c += vec3(s * .6); gl_FragColor = vec4(mix(c, fogC, skyFog), 1.); }' }));
+        'uniform vec3 fogC; uniform float skyFog; void main(){ vec3 d = normalize(vD); float y = d.y * .5 + .5; vec3 c = mix(bot, top, smoothstep(.35, .9, y)); c += acc * .006 * exp(-abs(d.y) * 9.); float s = step(.997, h(floor(d.xz / max(d.y, .05) * 120.))) * smoothstep(.55, .9, y); c += vec3(s * .6); gl_FragColor = vec4(mix(c, fogC, skyFog), 1.); }' }));
+    // accent haze: sky_gradient.gdshader has accent * 0.12, but Godot's Compatibility output shows ~1/20 of it (measured on the Void battle,
+    // godot_probe/sky_probe.gd: accent on vs black = +7 B at the band top), so the web uses the rendered strength.
     sky.renderOrder = -10; g.add(sky);
     // reflected light = the sky (Godot's default reflection source is the background); diffuse ambient stays the colour light.
     // The env map is the un-fogged sky; the sky itself then takes fog_sky_affect 0.35.
@@ -321,8 +323,8 @@ export class Stage {
     // Arena._build_floor albedo / roughness as-is (Frost uses no emission at all). Emission recalibrated with the new
     // lights + glow + ACES + BCS: Void floor (63,21,157) vs Godot god1_09 (66,9,172); Inferno (250,175,86) vs Godot 41 (237,171,108)
     const fm = key === 'void' ? new THREE.MeshStandardMaterial({ color: 0x22183a, emissive: 0x2a0d55, emissiveIntensity: 2, roughness: 1, metalness: 0 })
-      : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc060, emissiveIntensity: 1.5, roughness: 0.85, metalness: 0 }); })()
-      : new THREE.MeshStandardMaterial({ map: tex('art/floor_ice.jpg', 5), color: 0x55657c, roughness: 0.8, metalness: 0 });
+      : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffeab0, emissiveIntensity: 7, roughness: 0.85, metalness: 0 }); })()
+      : new THREE.MeshStandardMaterial({ map: tex('art/floor_ice.jpg', 5), color: 0x50728f, roughness: 0.8, metalness: 0 }); // Godot 55657c, recalibrated to battle_01 under the measured bloom (same method as the Void / Inferno floors)
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.2, 96), fm); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
     if (key !== 'void') {
       const ot = tex(key === 'inferno' ? 'art/floor_lava.jpg' : 'art/floor_ice_outer.jpg', 10);
