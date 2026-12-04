@@ -26,6 +26,8 @@ async function settle(pg) {
   const t1 = Date.now();
   while (!(await pg.evaluate(() => TV.state === 'play' && !TV.cine && TV.enemies.some((e) => e.alive)))) {
     if (Date.now() - t1 > 240000) throw new Error('settle timeout');
+    // v9.19 overworld: the run opens with the walk to Arena I (no enemies yet), so warp onto the objective
+    await pg.evaluate(() => { if (TV.state === 'play' && !TV.cine && window.TVw && TVw.state && TVw.state.target && !TV.enemies.some((e) => e.alive)) TVw.dbg.warp(TVw.state.target); });
     await pg.evaluate(() => { if (TV.cine) { TV.cine.skip = true; const c = document.querySelector('#dlgChoices > *'); c && c.click(); } if (document.getElementById('pick').classList.contains('show')) document.querySelector('#pickOpts .opt')?.click(); });
     await sleep(400);
   }
