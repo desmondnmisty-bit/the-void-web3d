@@ -9,7 +9,7 @@ const errors = [];
 function watch(pg, tag) {
   pg.on('pageerror', (e) => errors.push(`[${tag}] pageerror: ${e.message}`));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] console.error: ${m.text()}`); });
-  pg.on('requestfailed', (r) => errors.push(`[${tag}] requestfailed: ${r.url()} ${r.failure() && r.failure().errorText}`));
+  pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push(`[${tag}] requestfailed: ${r.url()} ${r.failure() && r.failure().errorText}`); });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function loaded(pg) { await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 }); }

@@ -7,7 +7,7 @@ const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; win
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const res = []; const ok = (n, p, i = '') => { res.push({ n, p: !!p }); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + (typeof i === 'string' ? i : JSON.stringify(i)) : '')); };
 const errors = [];
-const watch = (pg, tag) => { pg.on('pageerror', (e) => errors.push(`[${tag}] ${e.message}`)); pg.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] console: ${m.text()}`); }); pg.on('requestfailed', (r) => errors.push(`[${tag}] failed ${r.url()}`)); };
+const watch = (pg, tag) => { pg.on('pageerror', (e) => errors.push(`[${tag}] ${e.message}`)); pg.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] console: ${m.text()}`); }); pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push(`[${tag}] failed ${r.url()}`); }); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const loaded = (pg) => pg.waitForFunction(() => window.TVx && TVx.camFollow && !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
 async function toPlay(pg, ms = 240000) {

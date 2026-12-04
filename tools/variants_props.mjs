@@ -6,7 +6,7 @@ const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args
 const errors = []; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; const ok = (n, p, i = '') => { results.push(p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
 const pg = await (await b.newContext({ viewport: { width: 1024, height: 576 } })).newPage();
-pg.on('pageerror', (e) => errors.push('pageerror ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); pg.on('requestfailed', (r) => errors.push('requestfailed ' + r.url()));
+pg.on('pageerror', (e) => errors.push('pageerror ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push('requestfailed ' + r.url()); });
 await pg.goto(BASE + '?nocold=1'); await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 }); await sleep(1500);
 const c = await pg.evaluate(() => {
   const L = { crateN: 0 }; const seq = [];

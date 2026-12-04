@@ -15,7 +15,7 @@ await ctx.addInitScript(() => { setInterval(() => { try { const h = TVfx.hero();
 const pg = await ctx.newPage();
 pg.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 pg.on('console', (m) => { if (m.type() === 'error' || /TVx loot/.test(m.text())) errors.push(m.type() + ': ' + m.text()); });
-pg.on('requestfailed', (r) => errors.push('requestfailed: ' + r.url()));
+pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push('requestfailed: ' + r.url()); });
 await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1');
 await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
 const t0 = Date.now();

@@ -1,38 +1,86 @@
 import { chromium } from 'playwright-core';
+import { mkdirSync } from 'fs';
 const BASE = process.env.BASE || 'https://desmondnmisty-bit.github.io/the-void-web3d/';
-const OUT = '/workspace/void_web_parity/shots/live/';
+const OUT = process.env.OUT || '/workspace/web_parity_void_1203/shots/live/';
+mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--no-sandbox'] });
 const errors = [], sleep = ms => new Promise(r => setTimeout(r, ms));
+const ignoreNet = (u) => /posthog\.com|google-analytics|googletagmanager/i.test(u);
 const watch = (pg, tag) => {
   pg.on('pageerror', e => errors.push(`[${tag}] pageerror: ${e.message}`));
   pg.on('console', m => { if (m.type()==='error') errors.push(`[${tag}] console.error: ${m.text()}`); });
-  pg.on('requestfailed', r => errors.push(`[${tag}] requestfailed: ${r.url()}`));
-  pg.on('response', r => { if (r.status()>=400) errors.push(`[${tag}] HTTP ${r.status()} ${r.url()}`); });
+  pg.on('requestfailed', r => { if (!ignoreNet(r.url())) errors.push(`[${tag}] requestfailed: ${r.url()}`); });
+  pg.on('response', r => { if (r.status()>=400 && !ignoreNet(r.url())) errors.push(`[${tag}] HTTP ${r.status()} ${r.url()}`); });
 };
-// main game
-let ctx = await b.newContext({ viewport: { width: 1024, height: 576 } });
-let pg = await ctx.newPage(); watch(pg, 'main');
+const posthogOnce = async (pg) => pg.evaluate(() => {
+  const html = document.documentElement.innerHTML;
+  const key = (html.match(/phc_[A-Za-z0-9]+/g) || []);
+  const uniq = [...new Set(key)];
+  const inits = (html.match(/posthog\.init\(/g) || []).length;
+  const has = !!(window.posthog && typeof posthog.init === 'function');
+  return { keys: uniq, keyCount: key.length, inits, hasStub: has, game: window.posthog && posthog.get_property && posthog.get_property('game') };
+});
+
+// ---- title (1280x720, like Godot) ----
+let ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
+let pg = await ctx.newPage(); watch(pg, 'title');
 await pg.goto(BASE + '?nocold=1', { waitUntil: 'load' });
 await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
-await sleep(3000);
-console.log('menu shown', await pg.evaluate(() => document.getElementById('menu').classList.contains('show')), 'version', await pg.evaluate(() => window.TVx && TVx.version));
+await sleep(2500);
+const title = await pg.evaluate(() => {
+  const menu = document.getElementById('menu');
+  const btns = [...document.querySelectorAll('#menu .menu-btns button')].map((e) => ({ act: e.dataset.act, t: e.textContent.trim(), w: Math.round(e.getBoundingClientRect().width), y: Math.round(e.getBoundingClientRect().y) }));
+  const h1 = document.querySelector('#menu h1');
+  const h3 = document.querySelector('#menu h3');
+  const logo = document.querySelector('#menu .dlsLogo');
+  const credit = document.querySelector('#menu .dlsCredit');
+  const best = document.getElementById('bestTxt');
+  const box = (el) => el ? { y: +el.getBoundingClientRect().y.toFixed(1), h: +el.getBoundingClientRect().height.toFixed(1), t: (el.innerText||'').slice(0,80) } : null;
+  return {
+    shown: menu.classList.contains('show'),
+    version: (window.TVx && TVx.version) || document.querySelector('meta[name=void-build]')?.content,
+    btns, acts: btns.map((b) => b.act),
+    h1: box(h1), h3: box(h3), logo: box(logo), credit: box(credit), best: box(best),
+    hasInferno: !!document.querySelector('#menu [data-act=inferno]'),
+    hasBattle: !!document.querySelector('#menu [data-act=battle]'),
+  };
+});
+const phTitle = await posthogOnce(pg);
+console.log('TITLE', JSON.stringify({ ...title, posthog: phTitle }));
 await pg.screenshot({ path: OUT + 'menu.png' });
-// start play
-const btns = await pg.evaluate(() => [...document.querySelectorAll('#menu button, #menu .btn, #menu [data-act]')].map(e => e.textContent.trim() + '|' + (e.dataset.act||'')));
-console.log('menu buttons', btns);
 await ctx.close();
-// battle
+
+// ---- battle + Druid (frost_ambush, seed 7, like the parity pair) ----
 ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
 pg = await ctx.newPage(); watch(pg, 'battle');
-await pg.goto(BASE + 'battle/index.html?encounter=frost_titan&seed=11', { waitUntil: 'load' });
-await pg.waitForFunction(() => window.TVbattle && TVbattle.screen && TVbattle.screen() && TVbattle.screen().phase === 1, null, { timeout: 120000 });
-await sleep(3000);
+await pg.goto(BASE + 'battle/index.html?encounter=frost_ambush&seed=7', { waitUntil: 'load' });
+await pg.waitForFunction(() => window.TVbattle && TVbattle.screen && TVbattle.screen() && TVbattle.screen().phase === 1 && [...TVbattle.screen().stage.views.values()].every((v) => v.ready), null, { timeout: 180000 });
+await sleep(1800);
+const battle = await pg.evaluate(() => {
+  const s = TVbattle.screen();
+  const views = [...s.stage.views.values()].map((v) => ({ name: v.battler.display_name, id: v.battler.id, model: v.battler.visual && v.battler.visual.model, tint: v.battler.visual && v.battler.visual.placeholder_tint, head: +v.headHeight.toFixed(3) }));
+  const druid = views.find((v) => /druid/i.test(v.name + v.id));
+  return { phase: s.phase, encounter: s.encounterId, views, druid, errors: window.__tvErrors || [] };
+});
+const phBattle = await posthogOnce(pg);
+console.log('BATTLE', JSON.stringify({ ...battle, posthog: phBattle }));
 await pg.screenshot({ path: OUT + 'battle_cmd.png' });
-console.log('battle phase', await pg.evaluate(() => TVbattle.screen().phase));
-// play a few turns via keyboard
-for (let i=0;i<4;i++){ await pg.keyboard.press('1'); await sleep(300); await pg.keyboard.press('Enter'); await sleep(2500); }
-await pg.screenshot({ path: OUT + 'battle_after.png' });
-console.log('after phase', await pg.evaluate(() => TVbattle.screen().phase));
 await ctx.close();
-console.log('ERRORS', errors.length); errors.forEach(e => console.log(e));
+
+const fails = [];
+if (!title.shown) fails.push('title menu not shown');
+if (title.hasInferno) fails.push('Play Inferno button still on the live title');
+if (!title.hasBattle) fails.push('Battle button missing on the live title');
+if (title.h1 && Math.abs(title.h1.y - 188) > 3) fails.push('title y ' + title.h1.y + ' (want 188)');
+if (title.logo && Math.abs(title.logo.y - 51) > 3) fails.push('logo y ' + title.logo.y + ' (want 51)');
+if (title.btns.length !== 5) fails.push('expected 5 title buttons, got ' + title.btns.length);
+if (!/9\.19/.test(String(title.version))) fails.push('live version is not v9.19: ' + title.version);
+if (phTitle.keyCount !== 1 || phTitle.inits !== 1) fails.push('title PostHog snippet not present once: ' + JSON.stringify(phTitle));
+if (phBattle.keyCount !== 1 || phBattle.inits !== 1) fails.push('battle PostHog snippet not present once: ' + JSON.stringify(phBattle));
+if (!battle.druid || battle.druid.model !== 'druid') fails.push('battle Druid is not druid.glb: ' + JSON.stringify(battle.druid));
+if (errors.length) fails.push(...errors);
+console.log('FAILS', fails.length);
+fails.forEach((e) => console.log('FAIL', e));
+if (!fails.length) console.log('LIVE CHECK PASS');
 await b.close();
+process.exit(fails.length ? 1 : 0);

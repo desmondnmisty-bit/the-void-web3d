@@ -12,7 +12,7 @@ const errors = [];
 const watch = (pg, tag) => {
   pg.on('pageerror', (e) => errors.push(`[${tag}] pageerror: ${e.message}`));
   pg.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !/favicon|404 \(File not found\)/.test(t)) errors.push(`[${tag}] console.error: ${t}`); if (m.type() === 'warning' && /\[battle\]|THREE/.test(t)) errors.push(`[${tag}] warn: ${t}`); });
-  pg.on('requestfailed', (r) => { if (!/favicon/.test(r.url())) errors.push(`[${tag}] requestfailed: ${r.url()}`); });
+  pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push(`[${tag}] requestfailed: ${r.url()}`); });
   pg.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push(`[${tag}] HTTP ${r.status()} ${r.url()}`); });
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

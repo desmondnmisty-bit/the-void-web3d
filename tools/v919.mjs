@@ -10,7 +10,7 @@ const errors = [];
 function watch(pg, tag) {
   pg.on('pageerror', (e) => errors.push(`[${tag}] pageerror: ${e.message}`));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] console.error: ${m.text()}`); if (m.type() === 'warning' && /failed/.test(m.text())) errors.push(`[${tag}] warn: ${m.text()}`); });
-  pg.on('requestfailed', (r) => errors.push(`[${tag}] requestfailed: ${r.url()} ${r.failure() && r.failure().errorText}`));
+  pg.on('requestfailed', (r) => { if (!/favicon|posthog\.com/.test(r.url())) errors.push(`[${tag}] requestfailed: ${r.url()} ${r.failure() && r.failure().errorText}`); });
   pg.on('response', (r) => { if (r.status() >= 400) errors.push(`[${tag}] HTTP ${r.status()} ${r.url()}`); });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -113,7 +113,7 @@ if (PART === 'all' || PART === 'enemies') {
     }, k);
     ok(`${k}: procedural rig runs (Godot ModelRig) and chases`, s.rig && s.moved > 0 && s.state !== 'spawn', JSON.stringify(s));
     if (STEPPERS.includes(k)) ok(`${k}: positional footsteps fire`, s.steps > 0, String(s.steps));
-    await pg.screenshot({ path: `${OUT}enemy_${k}.png` });
+    await pg.screenshot({ path: `${OUT}enemy_${k}.png`, timeout: 120000 });
   }
   await ctx.close();
 }
