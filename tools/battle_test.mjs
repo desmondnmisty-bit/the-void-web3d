@@ -198,7 +198,7 @@ if (!QUICK || GAME) {
   await sleep(500);
   ok('Battle button opens the encounter picker (14 encounters: 7 + the 2 kit fights + the 5 Void Draw gods)', await pg.evaluate(() => TVbattle.screen().hud.pickerOpen() && TVbattle.screen().hud.pickList.querySelectorAll('button').length === 15));
   await pg.screenshot({ path: OUT + 'picker.png' });
-  await pg.evaluate(() => TVbattle.screen().hud.pickList.querySelectorAll('button')[4].click()); // frost_titan
+  await pg.evaluate(() => TVbattle.screen().hud.pickList.querySelectorAll('button')[6].click()); // frost_titan (after the 2 kit fights)
   await pg.waitForFunction(() => TVbattle.screen().phase === 1, null, { timeout: 90000 });
   ok('picker starts the chosen fight', await pg.evaluate(() => TVbattle.screen().encounterId === 'frost_titan'));
   ok('overworld paused while the battle is open', await pg.evaluate(() => TVfx.L.paused === true));
