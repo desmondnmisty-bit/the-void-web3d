@@ -138,49 +138,40 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   await toPlay(mp);
   await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 });
   const L = await mp.evaluate(() => {
-    const ids = ['tcAtk', 'tcHold', 'tcMagic', 'tcDash', 'tcUse', 'tcSwap', 'tcPause', 'tcAuto'];
+    const ids = ['tcAtk', 'tcMagic', 'tcDash', 'tcUse', 'tcPause', 'tcAuto']; // v9.19 Godot TouchControls (GOD / cycle only with a god power)
     const r = Object.fromEntries(ids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [id, { x: b.left, y: b.top, w: b.width, h: b.height, vis: getComputedStyle(document.getElementById(id)).display !== 'none' }]; }));
     const W = innerWidth, H = innerHeight;
     const inside = Object.values(r).every((b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= W && b.y + b.h <= H);
     let overlap = 0; const pairs = []; const vals = Object.entries(r).filter(([k]) => k !== 'tcPause');
     for (let a = 0; a < vals.length; a++) for (let c = a + 1; c < vals.length; c++) { const A = vals[a][1], B = vals[c][1]; const box = vals[a][0] === 'tcAuto' || vals[c][0] === 'tcAuto'; const hitc = box ? (A.x < B.x + B.w - 2 && B.x < A.x + A.w - 2 && A.y < B.y + B.h - 2 && B.y < A.y + A.h - 2) : Math.hypot(A.x + A.w / 2 - B.x - B.w / 2, A.y + A.h / 2 - B.y - B.h / 2) < A.w / 2 + B.w / 2 - 2; if (hitc) { overlap++; pairs.push(vals[a][0] + '/' + vals[c][0]); } }
-    return { r, inside, overlap, pairs, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight, W, H, rotate: getComputedStyle(document.getElementById('rotate') || document.body).display, vp: document.querySelector('meta[name=viewport]').content, labels: ['tcHold', 'tcMagic', 'tcUse', 'tcSwap'].map((id) => document.getElementById(id).textContent) };
+    return { r, inside, overlap, pairs, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight, W, H, rotate: getComputedStyle(document.getElementById('rotate') || document.body).display, vp: document.querySelector('meta[name=viewport]').content, labels: ['tcAtk', 'tcDash', 'tcUse', 'tcMagic', 'tcPause'].map((id) => document.getElementById(id).textContent.trim()), hidden: ['tcHold', 'tcSwap', 'tcCycle'].map((id) => getComputedStyle(document.getElementById(id)).display) };
   });
   ok(`[${tag}] all buttons visible inside the screen, no overlapping buttons, no page scroll, no rotate wall`, L.inside && L.overlap === 0 && L.scrollW <= L.W && L.scrollH <= L.H && L.rotate === 'none' && /user-scalable=no/.test(L.vp), { inside: L.inside, overlap: L.overlap, pairs: L.pairs, scroll: [L.scrollW, L.scrollH], labels: L.labels });
-  ok(`[${tag}] buttons: ATK, HOLD-to-charge (HAMMER), MAGIC, DASH, E/Y, SWAP, pause`, JSON.stringify(L.labels) === JSON.stringify(['HAMMER', 'MAGIC', 'E/Y', 'SWAP']) && Object.values(L.r).every((b) => b.vis));
+  ok(`[${tag}] Godot buttons: SHOOT, DODGE, USE, RUSH (Druid), II; no HOLD; GOD + cycle hidden without a god power`, JSON.stringify(L.labels) === JSON.stringify(['SHOOT', 'DODGE', 'USE', 'RUSH', 'II']) && Object.values(L.r).every((b) => b.vis) && L.hidden.every((d) => d === 'none'), { labels: L.labels, hidden: L.hidden });
   // multitouch: joystick + look drag at once via CDP touch events
   const cdp = await mc.newCDPSession(mp);
   const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
   const W = vp.width, H = vp.height;
-  const m0 = [W * 0.2, H * 0.75, 1], l0 = [W * 0.7, H * 0.35, 2];
+  const ab = L.r.tcAtk, m0 = [W * 0.2, H * 0.75, 1], l0 = [ab.x + ab.w / 2, ab.y + ab.h / 2, 2];
   await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); const pos0 = await mp.evaluate(() => TVdbg.player().root.position.clone());
-  const yaw0 = await mp.evaluate(() => TVx.cam.yaw);
   await tp('touchStart', [m0]); await tp('touchStart', [m0, l0]);
-  for (let k = 1; k <= 8; k++) { await tp('touchMove', [[m0[0], m0[1] - 9 * k, 1], [l0[0] - 14 * k, l0[1], 2]]); await sleep(40); }
+  for (let k = 1; k <= 8; k++) { await tp('touchMove', [[m0[0], m0[1] - 9 * k, 1], [l0[0] - 6 * k, l0[1] - 6 * k, 2]]); await sleep(40); }
   await gameSleep(mp, 0.5);
-  const mt = await mp.evaluate(() => ({ mv: TVdbg.inp().R.mv, yaw: TVx.cam.yaw, manual: TVx.cam.touchManual, looks: TVtouch.stats.looks, ta: TVdbg.inp().R.ta }));
-  await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 0 : 5}_phone_${tag}_move_look.png` });
+  const mt = await mp.evaluate(() => ({ mv: TVdbg.inp().R.mv, ta: TVdbg.inp().R.ta, down: TVdbg.inp().R.down }));
+  await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 0 : 5}_phone_${tag}_move_aim.png` });
   await tp('touchEnd', []);
   const pos1 = await mp.evaluate(() => TVdbg.player().root.position.clone());
   const moved = Math.hypot(pos1.x - pos0.x, pos1.z - pos0.z);
-  ok(`[${tag}] multitouch: left stick moves while right drag orbits / aims at the same time`, mt.mv && moved > 0.5 && Math.abs(mt.yaw - yaw0) > 0.05 && mt.manual && mt.looks > 0, { moved: +moved.toFixed(2), dyaw: +(mt.yaw - yaw0).toFixed(3) });
-  // pinch zoom
-  await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); const d0 = await mp.evaluate(() => TVx.cam.dist);
-  const c = [W * 0.72, H * 0.4];
-  await tp('touchStart', [[c[0] - 20, c[1], 3], [c[0] + 20, c[1], 4]]);
-  for (let k = 1; k <= 8; k++) { await tp('touchMove', [[c[0] - 20 - 8 * k, c[1], 3], [c[0] + 20 + 8 * k, c[1], 4]]); await sleep(30); }
-  await tp('touchEnd', []);
-  const d1 = await mp.evaluate(() => TVx.cam.dist);
-  ok(`[${tag}] pinch out zooms in (arm shortens, clamped ≥ 1.4)`, d1 < d0 && d1 >= 1.4, { d0, d1 });
+  ok(`[${tag}] multitouch (Godot): left stick moves while SHOOT is held and dragged to aim`, mt.mv && moved > 0.5 && mt.down && mt.ta, { moved: +moved.toFixed(2), ta: mt.ta });
   // hold-to-charge hammer
-  const hb = L.r.tcHold, hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2;
+  const hb = L.r.tcAtk, hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2; // Godot: hold SHOOT = charge
   await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); await mp.evaluate(() => { const h = TVdbg.player(); h.atkCD = 0; h.druidBusy = 0; h.dodgeT = 0; });
   await tp('touchStart', [[hx, hy, 5]]); await gameSleep(mp, 0.5);
   const hc = await mp.evaluate(() => ({ charging: TVdbg.player().charging, charge: TVdbg.player().charge }));
   await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 1 : 6}_phone_${tag}_hammer_charge.png` });
   await tp('touchEnd', []); await sleep(200);
   const hs = await mp.evaluate(() => TVx.druidStats.slams);
-  ok(`[${tag}] HAMMER: hold charges, release slams`, hc.charging && hc.charge > 0 && hs >= 1, { hc, slams: hs });
+  ok(`[${tag}] hold SHOOT charges the hammer, release slams`, hc.charging && hc.charge > 0 && hs >= 1, { hc, slams: hs });
   // magic, dash, swap, use, pause buttons
   const tapAt = async (id) => { const r = await mp.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, id); await tp('touchStart', [[r[0], r[1], 9]]); await tp('touchEnd', []); await sleep(120); };
   await gameSleep(mp, 1.2);
@@ -188,11 +179,11 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   await tapAt('tcMagic'); await gameSleep(mp, 0.3); await tapAt('tcDash');
   const bs = await mp.evaluate(() => ({ magic: TVtouch.stats.magic, casts: TVx.druidStats.casts, dash: TVtouch.stats.dash, dashes: TVx.druidStats.dashes }));
   ok(`[${tag}] MAGIC casts the frost bolt, DASH dashes`, bs.casts >= 1 && bs.dashes >= 1, bs);
-  await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); await tapAt('tcSwap'); await tapAt('tcUse');
+  await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); await mp.evaluate(() => { const P = TVx.powers; if (!P.owned.includes('ymir')) P.owned.push('ymir'); P.selected = 'ymir'; P.cd.ymir = 0; }); await sleep(300); await tapAt('tcSwap'); await tapAt('tcUse');
   await tapAt('tcPause');
   const pz = await mp.evaluate(() => ({ paused: TV.paused, swap: TVtouch.stats.swap, use: TVtouch.stats.use }));
   await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 2 : 7}_phone_${tag}_pause_settings.png` });
-  ok(`[${tag}] SWAP, E/Y and pause respond`, pz.paused && pz.swap >= 1 && pz.use >= 1, pz);
+  ok(`[${tag}] GOD, USE and pause respond`, pz.paused && pz.swap >= 1 && pz.use >= 1, pz);
   await mc.close();
 }
 ok('no console errors / page errors / failed requests', errors.length === 0, errors.slice(0, 8).join(' | '));
