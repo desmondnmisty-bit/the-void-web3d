@@ -4,7 +4,7 @@
    UiKit.title 84 "T H E   V O I D" (SILVER_HI, pink shadow 0.55, outline 18), subtitle
    15 PINK_HI spaced, 14 px gap, buttons 280x48 sep 8, best-realm line 14 SILVER.
    Godot dump (title_rects.gd, 1280x720): column (357,51) 565x618, buttons x=499.
-   The web-only Play Inferno button is left in place (row 42, pending Misty's call). */
+*/
 #menu.screen {
   padding: 0;
   gap: 0;
