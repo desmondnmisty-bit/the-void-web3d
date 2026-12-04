@@ -52,8 +52,8 @@ ok('ice_sprite / ice_warrior / treehouse preloaded', await pg.evaluate(() => TVf
 const w = await pg.evaluate(() => ({ f0: TVtripo.waves('frost', 0, [['spirit','spirit','amethyst'],['spirit','spirit','amethyst','spirit']]), f1: TVtripo.waves('frost', 1, [['spirit','amethyst','spirit','spirit'],['spirit','spirit','amethyst','spirit','amethyst'],['spirit','amethyst','spirit','minion']]), i0: TVtripo.waves('inferno', 0, [['scorpion','scorpion','amethyst']]) }));
 console.log(JSON.stringify(w));
 ok('Arena I waves = Godot [[t,t,m],[t,s,m,t,warrior]]', JSON.stringify(w.f0) === JSON.stringify([['spirit','spirit','amethyst'],['spirit','sprite','amethyst','spirit','ice_warrior']]));
-ok('Arena II waves = Godot [[t,m,s,t,warrior],[t,s,m,t,m],[s,m,t,minion]]', JSON.stringify(w.f1) === JSON.stringify([['spirit','amethyst','sprite','spirit','ice_warrior'],['spirit','sprite','amethyst','spirit','amethyst'],['sprite','amethyst','spirit','minion']]).replace('"ice_warrior"],["spirit","sprite"','"ice_warrior"],["spirit","sprite"'));
-ok('Inferno waves unchanged', JSON.stringify(w.i0) === JSON.stringify([['scorpion','scorpion','amethyst']]));
+ok('Arena II waves = Godot [[t,m,s,t,warrior],[t,s,m,t,m,spider],[s,m,t,minion]] (VariantDef.WAVE_EXTRAS)', JSON.stringify(w.f1) === JSON.stringify([['spirit','amethyst','sprite','spirit','ice_warrior'],['spirit','sprite','amethyst','spirit','amethyst','frostreach_spider'],['sprite','amethyst','spirit','minion']]).replace('"ice_warrior"],["spirit","sprite"','"ice_warrior"],["spirit","sprite"'));
+ok('Inferno Arena I wave 1 = Godot (+ winged_demoness)', JSON.stringify(w.i0) === JSON.stringify([['scorpion','scorpion','amethyst','winged_demoness']]));
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
 await sleep(700); await pg.click('.hero[data-hero=archer]');
 const seen = new Set(); const ds = []; let spriteInfo = null, minDist = 1e9, maxDist = 0, samples = 0, shot = false;
