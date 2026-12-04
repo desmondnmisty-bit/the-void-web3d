@@ -4505,10 +4505,10 @@ uniform vec3 fogC; uniform float skyFog; void main(){ vec3 d = normalize(vD); fl
 .bnRBtns .bnBtn{width:calc(var(--u,1)*210px)!important;flex:0 0 auto!important;justify-content:center;min-height:calc(var(--u,1)*34px)!important;font-size:calc(var(--u,1)*15px)!important}
 .bnPick{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u,1)*8px);background:rgba(0,0,0,.92)}
 .bnPick.on{display:flex}
-.bnPick h2{font-size:calc(var(--u,1)*28px);letter-spacing:.3em;margin:0 0 calc(var(--u,1)*4px);color:${ze.silverHi}}
+.bnPick h2{font-size:calc(var(--u,1)*28px);font-weight:400;text-shadow:none;letter-spacing:.3em;margin:0 0 calc(var(--u,1)*4px);color:${ze.silverHi}}
 .bnPick .bnPL{display:grid;grid-template-columns:repeat(2,calc(var(--u,1)*300px));gap:calc(var(--u,1)*8px)}
 .bn .bnPick button.bnBtn{width:100%!important;flex:none!important;min-height:calc(var(--u,1)*42px)!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:calc(var(--u,1)*4px) calc(var(--u,1)*14px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bn .bnPick button.bnBtn small{display:block;font-size:calc(var(--u,1)*11px);color:${ze.silver};letter-spacing:.04em;font-family:Georgia,serif}
+.bn .bnPick button.bnBtn small{display:block;font-size:calc(var(--u,1)*11px);color:${ze.silver};letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (pointer:coarse){.bn button.bnBtn{min-height:calc(var(--u,1)*34px)}}
 /* ---- v9.19: Godot battle_screen.tscn layout 1:1 (rects measured from Godot at 1280 x 720; --u = canvas_items scale) */
 .bn{font-family:var(--tvSerif,"Cinzel"),"Cinzel",Georgia,serif}
