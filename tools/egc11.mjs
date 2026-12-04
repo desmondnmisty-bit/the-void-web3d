@@ -179,7 +179,7 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   await tapAt('tcMagic'); await gameSleep(mp, 0.3); await tapAt('tcDash');
   const bs = await mp.evaluate(() => ({ magic: TVtouch.stats.magic, casts: TVx.druidStats.casts, dash: TVtouch.stats.dash, dashes: TVx.druidStats.dashes }));
   ok(`[${tag}] MAGIC casts the frost bolt, DASH dashes`, bs.casts >= 1 && bs.dashes >= 1, bs);
-  await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); await mp.evaluate(() => { const P = TVx.powers; if (!P.owned.includes('ymir')) P.owned.push('ymir'); P.selected = 'ymir'; P.cd.ymir = 0; }); await sleep(300); await tapAt('tcSwap'); await tapAt('tcUse');
+  await toPlay(mp); await mp.waitForFunction(() => document.body.classList.contains('tc-on'), null, { timeout: 60000 }); await mp.evaluate(() => { const P = TVx.powers; if (!P.owned.includes('ymir')) P.owned.push('ymir'); P.selected = 'ymir'; P.cd.ymir = 0; }); await mp.waitForFunction(() => document.body.classList.contains('tc-god') && document.getElementById('tcSwap').getBoundingClientRect().width > 0, null, { timeout: 30000 }).catch(() => {}); await sleep(300); await tapAt('tcSwap'); await tapAt('tcUse');
   await tapAt('tcPause');
   const pz = await mp.evaluate(() => ({ paused: TV.paused, swap: TVtouch.stats.swap, use: TVtouch.stats.use }));
   await mp.screenshot({ path: OUT + `v912_3${tag === 'portrait' ? 2 : 7}_phone_${tag}_pause_settings.png` });
