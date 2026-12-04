@@ -1,0 +1,39 @@
+/* v9.19: Godot TouchControls (touch_controls.gd) on the 1280x720 canvas_items scale (--gs). Bottom-right buttons are
+   placed by Godot's offsets from the bottom-right corner: SHOOT 124 @ (-150,-150), DODGE 76 @ (-262,-110),
+   USE 64 @ (-120,-250), RUSH 70 @ (-250,-210) (Orc / Druid), GOD 70 @ (-370,-150) + cycle 48 @ (-350,-230);
+   AUTO switch 168 x 48 and pause 56 x 56 pinned top-right at y 18; floating stick 128 / knob 56 on the left half. */
+#tc .tc-btn, #tc #tcAtk, #tc #tcUse, #tc #tcSwap, #tc #tcAuto, #tc #tcPause { box-sizing: border-box; opacity: 1; animation: none; transform: none;
+  font: 400 calc(13px * var(--gs, 1))/1 var(--tvSerif, Georgia), serif; letter-spacing: 0; color: #f4f4f8; text-shadow: none; box-shadow: none;
+  background: rgba(5, 5, 8, 0.55); border: 2px solid rgba(192, 192, 200, 0.6); border-radius: 50%; gap: 0; }
+#tc .tc-btn.hit, #tc .tc-btn.on, #tc #tcAtk.on { background: rgba(255, 0, 128, 0.9); border-color: #ff4da6; color: #050506; transform: none; }
+#tc #tcAtk { right: calc(26px * var(--gs, 1)); bottom: calc(26px * var(--gs, 1)); width: calc(124px * var(--gs, 1)); height: calc(124px * var(--gs, 1));
+  background: rgba(255, 0, 128, 0.75); border-color: #ff4da6; }
+#tcAtk svg { display: none; }
+#tc #tcDash { right: calc(186px * var(--gs, 1)); bottom: calc(34px * var(--gs, 1)); width: calc(76px * var(--gs, 1)); height: calc(76px * var(--gs, 1)); }
+#tc #tcUse { right: calc(56px * var(--gs, 1)); bottom: calc(186px * var(--gs, 1)); width: calc(64px * var(--gs, 1)); height: calc(64px * var(--gs, 1)); }
+#tc #tcUse.ready { border-color: rgba(192, 192, 200, 0.6); background: rgba(5, 5, 8, 0.55); animation: none; }
+#tc #tcMagic { right: calc(180px * var(--gs, 1)); bottom: calc(140px * var(--gs, 1)); width: calc(70px * var(--gs, 1)); height: calc(70px * var(--gs, 1)); }
+#tc #tcMagic.cd { background: rgba(5, 5, 8, 0.55); }
+body.tc-druid #tc #tcMagic { border-color: rgba(192, 192, 200, 0.6); color: #f4f4f8; }
+#tc #tcSwap { right: calc(300px * var(--gs, 1)); bottom: calc(80px * var(--gs, 1)); width: calc(70px * var(--gs, 1)); height: calc(70px * var(--gs, 1));
+  background: var(--tcGodBg, rgba(5, 5, 8, 0.55)); border-color: var(--tcGod, rgba(192, 192, 200, 0.6)); display: none; }
+#tc #tcCycle { right: calc(302px * var(--gs, 1)); bottom: calc(182px * var(--gs, 1)); width: calc(48px * var(--gs, 1)); height: calc(48px * var(--gs, 1)); display: none; }
+body.tc-god #tc #tcSwap, body.tc-god #tc #tcCycle { display: flex; }
+#tc #tcHold, #tcStickHome, #tcCoach { display: none !important; }
+#tcLook { pointer-events: none; }
+#tc #tcAuto { top: calc(18px * var(--gs, 1)); right: calc(96px * var(--gs, 1)); bottom: auto; width: calc(168px * var(--gs, 1)); height: calc(48px * var(--gs, 1));
+  border-radius: 2px; border: 1px solid rgba(192, 192, 200, 0.45); background: rgba(5, 5, 8, 0.7); font-size: calc(14px * var(--gs, 1));
+  flex-direction: row; justify-content: space-between; padding: 0 calc(12px * var(--gs, 1)) 0 calc(16px * var(--gs, 1)); }
+#tc #tcAuto.lit { color: #ff4da6; background: rgba(5, 5, 8, 0.7); border-color: rgba(192, 192, 200, 0.45); }
+#tcAuto i { display: block; width: calc(38px * var(--gs, 1)); height: calc(20px * var(--gs, 1)); border-radius: 999px; background: rgba(192, 192, 200, 0.35); position: relative; }
+#tcAuto i::after { content: ''; position: absolute; top: 2px; left: 2px; width: calc(20px * var(--gs, 1) - 4px); height: calc(20px * var(--gs, 1) - 4px); border-radius: 50%; background: #f4f4f8; }
+#tcAuto.lit i { background: #ff0080; }
+#tcAuto.lit i::after { left: auto; right: 2px; }
+#tc #tcPause { top: calc(18px * var(--gs, 1)); right: calc(18px * var(--gs, 1)); bottom: auto; width: calc(56px * var(--gs, 1)); height: calc(56px * var(--gs, 1)); border-radius: 50%; }
+#tcStick { width: calc(128px * var(--gs, 1)); height: calc(128px * var(--gs, 1)); background: rgba(5, 5, 8, 0.35); border: 2px solid rgba(192, 192, 200, 0.5); }
+#tcStick i { width: calc(56px * var(--gs, 1)); height: calc(56px * var(--gs, 1)); margin: calc(-28px * var(--gs, 1)) 0 0 calc(-28px * var(--gs, 1)); background: rgba(255, 0, 128, 0.6); border: 2px solid rgba(255, 77, 166, 0.8); box-shadow: none; box-sizing: border-box; }
+/* DialogueBox: UiKit.button("Skip ▸▸", 140) pinned top-right at (-164, 12) on every device */
+#tcSkip { top: calc(12px * var(--gs, 1)); right: calc(24px * var(--gs, 1)); min-width: calc(140px * var(--gs, 1)); min-height: calc(48px * var(--gs, 1)); box-sizing: border-box; padding: calc(10px * var(--gs, 1)) calc(28px * var(--gs, 1));
+  font: 400 calc(20px * var(--gs, 1))/1 var(--tvSerif, Georgia), serif; letter-spacing: 0; text-align: center; color: #f4f4f8; background: rgba(10, 10, 13, 0.88); border: 1px solid rgba(192, 192, 200, 0.35); border-radius: 2px; cursor: pointer; }
+#tcSkip:hover { background: rgba(46, 0, 23, 0.95); border: 2px solid #ff0080; color: #fff; }
+body.tc-cut #tcSkip { display: block; }

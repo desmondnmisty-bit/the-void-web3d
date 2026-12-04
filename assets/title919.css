@@ -1,0 +1,168 @@
+/* v9.19 title menu = Godot title_menu.gd + UiKit, laid out on the 1280x720 canvas and
+   scaled by --gs = min(w/1280, h/720) (canvas_items / expand, set by hud919.js).
+   Column sep 10: logo 96 px tall (texture 480x312, KEEP_ASPECT_CENTERED), credit 15 SILVER,
+   UiKit.title 84 "T H E   V O I D" (SILVER_HI, pink shadow 0.55, outline 18), subtitle
+   15 PINK_HI spaced, 14 px gap, buttons 280x48 sep 8, best-realm line 14 SILVER.
+   Godot dump (title_rects.gd, 1280x720): column (357,51) 565x618, buttons x=499.
+*/
+#menu.screen {
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  /* GradientTexture2D 64x64 FILL_RADIAL, fill_from (0.5, 0.45), fill_to (1.1, 1.1)
+     = radius 0.884 in UV, then stretched over the 1280x720 overlay. */
+  background: radial-gradient(ellipse 88.4% 88.4% at 50% 45%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.85) 100%);
+}
+#menu .titleCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  max-width: none;
+  min-width: 0;
+  zoom: var(--gs, 1);
+  text-align: center;
+}
+#menu .dlsLogo {
+  display: block;
+  height: 96px;
+  width: auto;
+  max-height: 96px;
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+  filter: none;
+}
+#menu .dlsCredit {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0;
+  color: #c0c0c8;
+  text-transform: none;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+}
+#menu h1 {
+  position: relative;
+  margin: 0;
+  font-size: 84px;
+  font-weight: 400;
+  line-height: 114px;
+  letter-spacing: 0;
+  color: transparent;
+  white-space: pre;
+  overflow-wrap: normal;
+  text-transform: none;
+  overflow: visible;
+  text-shadow: none;
+  /* UiKit.title: font_shadow Color(PINK, 0.55), offset 0, shadow_outline_size 18.
+     Rendered outline is ~7 px of PINK@0.55 with rounded joins (measured on the Godot shot).
+     ::before = that outline (stroke + slight blur to round miters); ::after = SILVER_HI fill. */
+}
+#menu h1::before,
+#menu h1::after {
+  content: attr(data-spaced);
+  position: absolute;
+  inset: 0;
+  white-space: pre;
+  pointer-events: none;
+  text-shadow: none;
+}
+#menu h1::before {
+  color: rgba(255, 0, 128, 0.55);
+  -webkit-text-stroke: 12px rgba(255, 0, 128, 0.55);
+  paint-order: stroke fill;
+  filter: blur(1.6px);
+}
+#menu h1::after {
+  color: #f4f4f8;
+  -webkit-text-stroke: 0;
+}
+#menu h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0;
+  color: #ff4da6;
+  white-space: pre;
+  overflow-wrap: normal;
+  text-transform: none;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+}
+#menu .titleGap { width: 100%; height: 14px; flex: 0 0 14px; }
+#menu.screen .menu-btns,
+#menu .menu-btns {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  grid-template-columns: none !important;
+  gap: 8px !important;
+  width: 280px !important;
+  min-width: 280px !important;
+  margin: 0;
+}
+#menu.screen .menu-btns button,
+#menu .menu-btns button {
+  box-sizing: border-box;
+  width: 280px !important;
+  min-width: 280px !important;
+  max-width: 280px;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0;
+  padding: 10px 28px !important;
+  border: 1px solid rgba(192, 192, 200, 0.35);
+  border-radius: 2px;
+  background: rgba(10, 10, 13, 0.88);
+  color: #f4f4f8;
+  font-family: inherit;
+  font-size: 20px !important;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-shadow: none;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+}
+#menu .menu-btns button:hover {
+  background: rgba(46, 0, 23, 0.95);
+  border: 2px solid #ff0080;
+  padding: 9px 27px !important;
+  color: #fff;
+}
+#menu .menu-btns button:focus,
+#menu .menu-btns button:focus-visible {
+  outline: none;
+  background: transparent;
+  border: 2px solid #ff4da6;
+  padding: 9px 27px !important;
+  color: #fff;
+}
+#menu .menu-btns button:active,
+#menu .menu-btns button:hover:active {
+  background: #ff0080;
+  border: 2px solid #ff4da6;
+  padding: 9px 27px !important;
+  color: #050506;
+}
+#menu .best,
+#menu #bestTxt {
+  margin: 0;
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: #c0c0c8;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+}

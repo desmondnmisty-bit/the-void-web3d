@@ -71,7 +71,6 @@ body.touch.tc-cut #tcSkip{display:block}
 @keyframes tcPulse{50%{box-shadow:0 0 22px var(--dls-pink,#ff0080)}}
 @media (prefers-reduced-motion:reduce){#tcUse.ready,#tcAtk.fresh{animation:none}}
 /* portrait: HUD shop button + god line move under the pause button, controls sit in the lower third */
-body.touch.tc-portrait #vmHud{top:calc(64px + var(--tcST))}
 body.touch.tc-portrait #tcCoach div{top:auto;bottom:calc(var(--tcA)*2.6 + var(--tcSB))}
 
 /* hero select: The Druid (first-clear reward) */
@@ -86,5 +85,3 @@ body.touch.tc-portrait #tcCoach div{top:auto;bottom:calc(var(--tcA)*2.6 + var(--
 #tc #tcHold span{font-size:.82em;letter-spacing:.3px}
 
 /* v9.12 portrait fix: stage line wraps on narrow phones, so tighten it and push the Choice/buff list below two lines */
-body.touch.tc-portrait #stage{letter-spacing:1px;max-width:calc(100vw - 190px);line-height:1.3}
-body.touch.tc-portrait #buffs{top:calc(92px + var(--tcST))}

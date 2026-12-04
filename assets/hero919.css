@@ -1,0 +1,22 @@
+/* v9.19 Hero Select = Godot hero_select.gd + UiKit (desktop sizes; small screens keep the responsive rules).
+   Scrim 0.7, centred column sep 18: title 44 px (SILVER_HI, pink shadow 0.55, outline 18), HBox sep 28 of 300x440 card
+   Buttons (normal bg (0.04,0.04,0.05,0.88) / SILVER 0.35 1 px / radius 2; hover (0.18,0,0.09,0.95) / PINK 2 px),
+   inner VBox inset 12 sep 6: art 270, name 24 spaced caps, role 13 PINK_HI, blurb 14 SILVER; Back 200 px. */
+/* Scaled like Godot canvas_items/expand: --gs = min(w/1280, h/720) (set by hud919.js). */
+  #heroSelect { background: rgba(0, 0, 0, 0.7); justify-content: center; gap: calc(18px * var(--gs, 1)); padding: 0; }
+  #heroSelect h2 { margin: 0; font-size: 44px; line-height: 1.15; letter-spacing: 0; color: #f4f4f8;
+    text-shadow: 0 0 2px rgba(255, 0, 128, .55), 0 0 6px rgba(255, 0, 128, .55), 0 0 12px rgba(255, 0, 128, .55), 0 0 18px rgba(255, 0, 128, .55); }
+  #heroSelect .heroes { flex-wrap: nowrap; gap: 28px; width: auto; margin: 0; }
+  #heroSelect .hero { flex: 0 0 300px; width: 300px; min-height: 440px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 6px;
+    background: rgba(10, 10, 13, 0.88); border: 1px solid rgba(192, 192, 200, 0.35); border-radius: 2px; transform: none; box-shadow: none; }
+  #heroSelect .hero:hover, #heroSelect .hero:focus-visible { background: rgba(46, 0, 23, 0.95); border: 2px solid #ff0080; padding: 11px; transform: none; box-shadow: none; }
+  #heroSelect .hero img, #heroSelect .hero .heroPreview { height: 270px !important; max-height: 270px; aspect-ratio: auto; margin: 0; flex: 0 0 270px; }
+  #heroSelect .hero h3 { margin: 0; white-space: pre; font-size: 24px; font-weight: 400; letter-spacing: 0; color: #f4f4f8; text-transform: none; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  #heroSelect .hero .heroRole { margin: 0; opacity: 1; font-size: 13px; letter-spacing: 0; color: #ff4da6; text-transform: uppercase; }
+  #heroSelect .hero p, #heroSelect .hero .heroLock { margin: 0; font-size: 14px; line-height: 1.3; color: #c0c0c8; }
+  #heroSelect .hero .heroLock { color: #ff4da6; font-size: 13px; }
+  #heroSelect .hero.locked[data-hero=druid] { filter: url(#tvGodotLockMod); cursor: default; }
+  #heroSelect > button[data-act=back] { width: 200px; min-width: 200px; margin: 0; font-size: 20px; padding: 10px 28px; background: rgba(10, 10, 13, 0.88);
+    border: 1px solid rgba(192, 192, 200, 0.35); border-radius: 2px; color: #f4f4f8; text-transform: uppercase; letter-spacing: 0; font-family: inherit; min-height: 48px; }
+  #heroSelect > button[data-act=back]:hover { background: rgba(46, 0, 23, 0.95); border: 2px solid #ff0080; padding: 9px 27px; color: #fff; }
+  #heroSelect > * { zoom: var(--gs, 1); }

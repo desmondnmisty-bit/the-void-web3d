@@ -5,7 +5,7 @@
 // Colossus and is no longer used as a god. No new dialogue. No Tripo credits.
 (() => {
   'use strict';
-  function stamp() { if (window.TVx) TVx.version = 'v9.18.0'; }
+  function stamp() { if (window.TVx) TVx.version = 'v9.19.0'; }
   function boot() {
     if (!window.TVx || !window.TVfx) return setTimeout(boot, 30);
     stamp();

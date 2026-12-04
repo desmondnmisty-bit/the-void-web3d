@@ -26,6 +26,14 @@
     "lifesteal": 0.1
    }
   },
+  "claw_rake": {
+   "id": "claw_rake",
+   "display_name": "Claw Rake",
+   "description": "A raking swipe. Realm creatures use it as their basic attack.",
+   "sfx": "hit",
+   "cooldown": 0.0,
+   "damage": 18.0
+  },
   "cross_rend": {
    "id": "cross_rend",
    "display_name": "Cross Rend",
@@ -37,6 +45,38 @@
    "charge_damage": 25.0,
    "charge_time": 1.2,
    "radius": 3.5
+  },
+  "crushing_blow": {
+   "id": "crushing_blow",
+   "display_name": "Crushing Blow",
+   "description": "A heavy overhead smash.",
+   "sfx": "hit_big",
+   "cooldown": 10.0,
+   "damage": 60.0
+  },
+  "crystal_nova": {
+   "id": "crystal_nova",
+   "display_name": "Crystal Nova",
+   "description": "Shards burst out and chill everyone in reach.",
+   "sfx": "shatter",
+   "cooldown": 18.0,
+   "damage": 30.0,
+   "radius": 5.0,
+   "effect": {
+    "chill": 3.0
+   }
+  },
+  "crystal_ward": {
+   "id": "crystal_ward",
+   "display_name": "Crystal Ward",
+   "description": "Amethyst facets grow over the caster and turn blows aside.",
+   "sfx": "shatter",
+   "cooldown": 14.0,
+   "duration": 6.0,
+   "effect": {
+    "shield": 80,
+    "shield_time": 6.0
+   }
   },
   "dagger_combo": {
    "id": "dagger_combo",
@@ -61,6 +101,36 @@
    "cooldown": 0.8,
    "duration": 0.16
   },
+  "ember_frenzy": {
+   "id": "ember_frenzy",
+   "display_name": "Ember Frenzy",
+   "description": "The caster whips itself into a faster, hungrier rhythm.",
+   "sfx": "roar",
+   "cooldown": 18.0,
+   "duration": 8.0,
+   "effect": {
+    "move_mul": 1.35
+   }
+  },
+  "ember_leech": {
+   "id": "ember_leech",
+   "display_name": "Ember Leech",
+   "description": "Hot, hungry strikes that heal the caster from what they deal.",
+   "sfx": "roar",
+   "cooldown": 18.0,
+   "duration": 8.0,
+   "effect": {
+    "lifesteal": 0.35
+   }
+  },
+  "frost_bite": {
+   "id": "frost_bite",
+   "display_name": "Frost Bite",
+   "description": "A freezing nip from a frost creature.",
+   "sfx": "frost_hit",
+   "cooldown": 0.0,
+   "damage": 15.0
+  },
   "frost_magic": {
    "id": "frost_magic",
    "display_name": "Frost Magic",
@@ -72,6 +142,39 @@
    "radius": 5.0,
    "effect": {
     "chill": 3.0
+   }
+  },
+  "frost_touch": {
+   "id": "frost_touch",
+   "display_name": "Frost Touch",
+   "description": "A numbing touch that chills its target.",
+   "sfx": "frost_hit",
+   "cooldown": 8.0,
+   "damage": 20.0,
+   "effect": {
+    "chill": 3.0
+   }
+  },
+  "frost_ward": {
+   "id": "frost_ward",
+   "display_name": "Frost Ward",
+   "description": "Ice plates itself over the caster and soaks up damage.",
+   "sfx": "shatter",
+   "cooldown": 12.0,
+   "duration": 6.0,
+   "effect": {
+    "shield": 70,
+    "shield_time": 6.0
+   }
+  },
+  "glacial_mend": {
+   "id": "glacial_mend",
+   "display_name": "Glacial Mend",
+   "description": "Meltwater knits the most wounded ally back together.",
+   "sfx": "magic",
+   "cooldown": 14.0,
+   "effect": {
+    "heal": 90
    }
   },
   "god_pele": {
@@ -132,6 +235,40 @@
     "shield_time": 6.0
    }
   },
+  "gor_abyssal_verdict": {
+   "id": "gor_abyssal_verdict",
+   "display_name": "Abyssal Verdict",
+   "description": "Signature: both fists into the floor; the whole party is thrown down.",
+   "sfx": "slam",
+   "cooldown": 20.0,
+   "damage": 56.0,
+   "radius": 5.0,
+   "effect": {
+    "special": true
+   }
+  },
+  "gor_gaol_hammer": {
+   "id": "gor_gaol_hammer",
+   "display_name": "Gaol-Hammer",
+   "description": "A jailer's overhead blow that rings the target senseless (stun).",
+   "sfx": "slam",
+   "cooldown": 12.0,
+   "damage": 54.0,
+   "effect": {
+    "stun": 2.0
+   }
+  },
+  "gor_rune_carapace": {
+   "id": "gor_rune_carapace",
+   "display_name": "Rune Carapace",
+   "description": "Its runes flare and lock into plate: +35 defence for three turns.",
+   "sfx": "shatter",
+   "cooldown": 14.0,
+   "effect": {
+    "armor": 35,
+    "armor_time": 6.0
+   }
+  },
   "ice_hammer_slam": {
    "id": "ice_hammer_slam",
    "display_name": "Ice Hammer Slam",
@@ -145,6 +282,319 @@
    "radius": 3.8,
    "effect": {
     "chill": 3.0
+   }
+  },
+  "ilv_cinder_rain": {
+   "id": "ilv_cinder_rain",
+   "display_name": "Cinder Rain",
+   "description": "Signature: from high above, a rain of cinders burns the whole party.",
+   "sfx": "magic",
+   "cooldown": 18.0,
+   "damage": 30.0,
+   "radius": 6.0,
+   "effect": {
+    "ignite": 6.0,
+    "dps": 18.0,
+    "special": true
+   }
+  },
+  "ilv_ember_dart": {
+   "id": "ilv_ember_dart",
+   "display_name": "Ember Dart",
+   "description": "A flicked coal from her cupped hands. Her basic attack, from range.",
+   "sfx": "fire_hit",
+   "cooldown": 0.0,
+   "damage": 17.0
+  },
+  "ilv_ember_volley": {
+   "id": "ilv_ember_volley",
+   "display_name": "Ember Volley",
+   "description": "Three embers thrown while she hovers; the last one sets its target burning.",
+   "sfx": "release",
+   "cooldown": 6.0,
+   "damage": 12.0,
+   "effect": {
+    "shots": 3,
+    "ignite": 4.0,
+    "dps": 14.0
+   }
+  },
+  "ilv_thermal_rise": {
+   "id": "ilv_thermal_rise",
+   "display_name": "Thermal Rise",
+   "description": "She rides the heat off the lava and moves faster for three turns.",
+   "sfx": "wingbeat",
+   "cooldown": 14.0,
+   "duration": 6.0,
+   "effect": {
+    "move_mul": 1.35
+   }
+  },
+  "krg_avalanche_sweep": {
+   "id": "krg_avalanche_sweep",
+   "display_name": "Avalanche Sweep",
+   "description": "A wide sweep of rock and ice that chills the whole party.",
+   "sfx": "shatter",
+   "cooldown": 10.0,
+   "damage": 26.0,
+   "radius": 5.0,
+   "effect": {
+    "chill": 4.0
+   }
+  },
+  "krg_rime_bulwark": {
+   "id": "krg_rime_bulwark",
+   "display_name": "Rime Bulwark",
+   "description": "Blue rime grows over its shoulders: +30 defence for three turns.",
+   "sfx": "shatter",
+   "cooldown": 16.0,
+   "effect": {
+    "armor": 30,
+    "armor_time": 6.0
+   }
+  },
+  "krg_skullbreaker": {
+   "id": "krg_skullbreaker",
+   "display_name": "Skullbreaker",
+   "description": "A basalt fist straight down on one head (stun).",
+   "sfx": "slam",
+   "cooldown": 12.0,
+   "damage": 45.0,
+   "effect": {
+    "stun": 2.0
+   }
+  },
+  "krg_tectonic_maw": {
+   "id": "krg_tectonic_maw",
+   "display_name": "Tectonic Maw",
+   "description": "Signature: the floor splits like a mouth and slams shut; the party is stunned.",
+   "sfx": "slam",
+   "cooldown": 25.0,
+   "damage": 30.0,
+   "radius": 7.0,
+   "effect": {
+    "stun": 2.0,
+    "special": true
+   }
+  },
+  "lion_pounce": {
+   "id": "lion_pounce",
+   "display_name": "Lion Pounce",
+   "description": "A leaping pounce that lands hard on a single target.",
+   "sfx": "hit_big",
+   "cooldown": 8.0,
+   "damage": 40.0
+  },
+  "mol_caldera_eruption": {
+   "id": "mol_caldera_eruption",
+   "display_name": "Caldera Eruption",
+   "description": "Signature: the ground under the party erupts; long, deep burns.",
+   "sfx": "slam",
+   "cooldown": 22.0,
+   "damage": 40.0,
+   "radius": 7.0,
+   "effect": {
+    "ignite": 6.0,
+    "dps": 15.0,
+    "special": true
+   }
+  },
+  "mol_forge_mend": {
+   "id": "mol_forge_mend",
+   "display_name": "Forge Mend",
+   "description": "Fresh lava fills its cracks and closes its wounds.",
+   "sfx": "magic",
+   "cooldown": 18.0,
+   "effect": {
+    "heal": 80
+   }
+  },
+  "mol_furnace_heart": {
+   "id": "mol_furnace_heart",
+   "display_name": "Furnace Heart",
+   "description": "Molten Core special: its heart opens and drinks heat from every blow it lands.",
+   "sfx": "roar",
+   "cooldown": 20.0,
+   "duration": 8.0,
+   "effect": {
+    "lifesteal": 0.35,
+    "special": true
+   }
+  },
+  "mol_magma_fist": {
+   "id": "mol_magma_fist",
+   "display_name": "Magma Fist",
+   "description": "A molten fist that leaves the target burning.",
+   "sfx": "fire_hit",
+   "cooldown": 8.0,
+   "damage": 40.0,
+   "effect": {
+    "ignite": 4.0,
+    "dps": 14.0
+   }
+  },
+  "mol_slag_tide": {
+   "id": "mol_slag_tide",
+   "display_name": "Slag Tide",
+   "description": "A wave of slag across the floor; everyone it touches burns.",
+   "sfx": "fire_hit",
+   "cooldown": 12.0,
+   "damage": 26.0,
+   "radius": 5.0,
+   "effect": {
+    "ignite": 4.0,
+    "dps": 10.0
+   }
+  },
+  "nyx_ashfall_dive": {
+   "id": "nyx_ashfall_dive",
+   "display_name": "Ashfall Dive",
+   "description": "Signature: she climbs into the ash-clouds and drops on one target.",
+   "sfx": "hit_big",
+   "cooldown": 16.0,
+   "damage": 64.0,
+   "effect": {
+    "special": true
+   }
+  },
+  "nyx_skyward_veil": {
+   "id": "nyx_skyward_veil",
+   "display_name": "Skyward Veil",
+   "description": "She beats up out of reach; the next blow at her finds only ash.",
+   "sfx": "wingbeat",
+   "cooldown": 12.0,
+   "duration": 2.0
+  },
+  "nyx_twin_talon": {
+   "id": "nyx_twin_talon",
+   "display_name": "Twin-Talon Lunge",
+   "description": "Two raking lunges, in and out before the target can turn.",
+   "sfx": "swing",
+   "cooldown": 6.0,
+   "damage": 21.0,
+   "effect": {
+    "shots": 2
+   }
+  },
+  "orv_abyssal_ward": {
+   "id": "orv_abyssal_ward",
+   "display_name": "Abyssal Ward",
+   "description": "The seals on its hide light up and drink the next blows (shield 90).",
+   "sfx": "shatter",
+   "cooldown": 18.0,
+   "effect": {
+    "shield": 90,
+    "shield_time": 6.0
+   }
+  },
+  "orv_seal_brand": {
+   "id": "orv_seal_brand",
+   "display_name": "Seal Brand",
+   "description": "A rune burned into the target: it can only Attack on its next turn (seal).",
+   "sfx": "magic",
+   "cooldown": 10.0,
+   "damage": 32.0,
+   "effect": {
+    "seal": 2.0
+   }
+  },
+  "orv_seven_seals": {
+   "id": "orv_seven_seals",
+   "display_name": "Seven Seals",
+   "description": "Signature: seven runes close around the party; everyone it seals can only Attack.",
+   "sfx": "harp",
+   "cooldown": 25.0,
+   "damage": 22.0,
+   "radius": 7.0,
+   "effect": {
+    "seal": 2.0,
+    "special": true
+   }
+  },
+  "orv_unsealed_verdict": {
+   "id": "orv_unsealed_verdict",
+   "display_name": "Unsealed Verdict",
+   "description": "Last-seal special: everything the seals held back, on the whole party.",
+   "sfx": "slam",
+   "cooldown": 20.0,
+   "damage": 40.0,
+   "radius": 7.0,
+   "effect": {
+    "special": true
+   }
+  },
+  "orv_warden_slam": {
+   "id": "orv_warden_slam",
+   "display_name": "Warden Slam",
+   "description": "The full weight of the Warden, wings and all, on one target.",
+   "sfx": "slam",
+   "cooldown": 8.0,
+   "damage": 48.0
+  },
+  "tail_strike": {
+   "id": "tail_strike",
+   "display_name": "Tail Strike",
+   "description": "A stinging strike that sets its target ablaze.",
+   "sfx": "fire_hit",
+   "cooldown": 8.0,
+   "damage": 24.0,
+   "effect": {
+    "ignite": 3.0,
+    "dps": 14.0
+   }
+  },
+  "vae_ascend": {
+   "id": "vae_ascend",
+   "display_name": "Ascend",
+   "description": "It climbs above the ash-clouds; the next blow misses.",
+   "sfx": "wingbeat",
+   "cooldown": 12.0,
+   "duration": 2.0
+  },
+  "vae_black_sky": {
+   "id": "vae_black_sky",
+   "display_name": "Black Sky Barrage",
+   "description": "Skyrender special: three dives in a row on one target.",
+   "sfx": "hit_big",
+   "cooldown": 20.0,
+   "damage": 24.0,
+   "effect": {
+    "shots": 3,
+    "special": true
+   }
+  },
+  "vae_plummeting_dark": {
+   "id": "vae_plummeting_dark",
+   "display_name": "Plummeting Dark",
+   "description": "Signature: you hear its wings once, then it lands on you.",
+   "sfx": "hit_big",
+   "cooldown": 20.0,
+   "damage": 78.0,
+   "effect": {
+    "special": true
+   }
+  },
+  "vae_raking_descent": {
+   "id": "vae_raking_descent",
+   "display_name": "Raking Descent",
+   "description": "Two passes from above, claws first.",
+   "sfx": "swing",
+   "cooldown": 6.0,
+   "damage": 20.0,
+   "effect": {
+    "shots": 2
+   }
+  },
+  "vae_wingstorm": {
+   "id": "vae_wingstorm",
+   "display_name": "Wingstorm",
+   "description": "One beat of its wings drives freezing ash across the party.",
+   "sfx": "wingbeat",
+   "cooldown": 12.0,
+   "damage": 22.0,
+   "radius": 5.0,
+   "effect": {
+    "chill": 2.0
    }
   }
  }

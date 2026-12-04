@@ -1,0 +1,42 @@
+/* v9.19 in-run HUD = Godot hud.gd (desktop sizes; phones keep the touch layout rules).
+   Top-left VBox at (24,20) sep 4: HP 320x22 (0.85,0.05,0.25) + centred 15 px text, stamina 320x7 (0.75,0.75,0.8),
+   charge 320x5 VOID_PURPLE, stage 17 px SILVER_HI, Blood Rush 15 px (1,0.35,0.35), god power 15 px (god glow), buffs 15 px
+   SILVER (340 px). ProgressBar background (0,0,0,0.6) / SILVER 0.25 1 px / radius 2, flat fills.
+   Boss box centre-top y 62 sep 3: name 20 px spaced, bar 620x18 fill = colour.lerp(PINK,0.35), ticks at 60/25 % (2 px,
+   +-3 px, SILVER_HI 0.85), phase 13 px PINK_HI. Shards box top-right (-24,84): Shop · Tab 160 px, Found Loot, shards 24 px. */
+/* Laid out on Godot's 1280x720 virtual canvas and scaled by --gs = min(w/1280, h/720) (canvas_items / expand). */
+  body #hud:not(.hidden) { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 24px; box-sizing: border-box; }
+  body #hud .bars { position: static; width: 320px; display: flex; flex-direction: column; gap: 4px; order: 0; }
+  body #hud .bars > div { margin: 0; width: 320px; box-sizing: border-box; background: rgba(0, 0, 0, .6); border: 1px solid rgba(192, 192, 200, .25); border-radius: 2px; overflow: hidden; }
+  body #hud .bars .hp { height: 22px; } body #hud .bars .st { height: 7px; } body #hud .bars .ch { height: 5px; }
+  body #hud .bars i { transition: none; box-shadow: none; }
+  body #hpFill { background: #d90d40; } body #stFill { background: #bfbfcc; } body #chFill { background: #8b00ff; }
+  body #hpTxt { top: 0; right: 0; left: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #f4f4f8; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  body #hud #stage { position: static; order: 1; font-size: 17px; letter-spacing: 0; color: #f4f4f8; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); max-width: none; }
+  body #hud #vgRush { position: static; order: 2; white-space: pre; font: 15px/1.3 inherit; font-family: inherit; color: #ff5959; background: none; border: none; padding: 0; box-shadow: none; letter-spacing: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  body #hud #vgRush::after { display: none; }
+  body #hud #vmSig { position: static; order: 3; font: 15px/1.3 inherit; font-family: inherit; letter-spacing: 0; background: none; border: none; padding: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  body #hud #buffs { position: static; order: 4; width: 340px; max-width: 340px; font-size: 15px; line-height: 1.3; color: #c0c0c8; white-space: pre-line; }
+  body #bossbar { top: 62px; width: 620px; display: flex; flex-direction: column; gap: 3px; }
+  body #bossName { margin: 0; font-size: 20px; letter-spacing: 0; white-space: pre; color: #f4f4f8; text-shadow: 0 2px 0 rgba(0, 0, 0, .9); }
+  body #bossbar .bb { height: 18px; box-sizing: border-box; background: rgba(0, 0, 0, .6); border: 1px solid rgba(192, 192, 200, .25); border-radius: 2px; overflow: visible; }
+  body #bossFill { background: var(--tvBossFill, #ff0080) !important; box-shadow: none !important; transition: none; }
+  body #bossbar .bb b { top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: rgba(244, 244, 248, .85); }
+  body #bossPhase { font-size: 13px; color: #ff4da6; text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  body #hud:not(.hidden) { transform-origin: 0 0; transform: scale(var(--gs, 1)); inset: 0 auto auto 0; width: calc(100vw / var(--gs, 1)); height: calc(100vh / var(--gs, 1)); }
+  body #hud #prompt { position: absolute; left: 0; right: 0; bottom: 140px; font-size: 20px; letter-spacing: 0; color: #f4f4f8; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+  body #bossbar { transform-origin: 50% 0; transform: translateX(-50%) scale(var(--gs, 1)); top: calc(62px * var(--gs, 1)); }
+  body #vmHud { transform-origin: 100% 0; transform: scale(var(--gs, 1)); top: calc(84px * var(--gs, 1)); right: calc(24px * var(--gs, 1)); gap: 4px; }
+  body #vmShopBtn, body #vfLootBtn { min-width: 160px; min-height: 48px; padding: 10px 28px; font-family: var(--tvSerif, Georgia), serif; font-size: 20px; font-weight: 400; line-height: 1; letter-spacing: 0; text-transform: uppercase; white-space: pre;
+    color: #f4f4f8; background: rgba(10, 10, 13, .88); border: 1px solid rgba(192, 192, 200, .35); border-radius: 2px; box-shadow: none; }
+  body #vmShopBtn:hover, body #vfLootBtn:hover { background: rgba(46, 0, 23, .95); border: 2px solid #ff0080; padding: 9px 27px; color: #fff; }
+  body #vmShards { font-size: 24px; color: #b873ff; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+/* hud.gd banner: VBox centred, raised 120 px; sub (15, PINK_HI, upper case) over title (UiKit.title 58, spaced letters,
+   shadow = accent @ 0.7, outline 18); in 0.35 s with scale 1.08 -> 1 over 0.6 s (cubic out), hold 1.8 s, out 0.5 s. */
+#banner { left: 50%; right: auto; top: calc(50vh - 120px * var(--gs, 1)); width: max-content; max-width: calc(100vw / var(--gs, 1));
+  transform: translate(-50%, -50%) scale(calc(var(--gs, 1) * 1.08)); transform-origin: 50% 50%; display: flex; flex-direction: column; gap: 4px;
+  transition: opacity 0.5s linear, transform 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+#banner.on { transform: translate(-50%, -50%) scale(var(--gs, 1)); transition: opacity 0.35s linear, transform 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+#banner span { font-size: 58px; line-height: 1.25; letter-spacing: var(--bsp, 14px); margin-right: calc(-1 * var(--bsp, 14px)); white-space: pre; overflow-wrap: normal; color: #f4f4f8;
+  text-shadow: 0 0 9px color-mix(in srgb, var(--bc, #ff0080) 70%, transparent), 0 0 18px color-mix(in srgb, var(--bc, #ff0080) 70%, transparent); }
+#banner small { order: -1; margin: 0; font-size: 15px; line-height: 1.25; letter-spacing: 0; color: #ff4da6; text-transform: uppercase; white-space: pre; }

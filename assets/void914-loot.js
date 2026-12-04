@@ -68,6 +68,7 @@
       toast(`Found ${it.name} · ${tag}`, css);
       try { FX().banner(it.name, tag, css); } catch (_) {}
       Z.found = { kind, item, name: it.name, rarity, tag, text: `Found ${it.name} · ${tag}` };
+      if (it.kind === 'relic' && window.TVfound) TVfound.picked(item); // Hud: show Found Loot + open the inventory on it
     } else if (kind === 'shards' && item && it) {
       toast(`${it.name} already owned · +${ICON} ${amount}`, css);
       Z.found = { kind, item, amount, rarity, tag, text: `${it.name} already owned · +${ICON} ${amount}` };
@@ -104,7 +105,24 @@
     ring.rotation.x = -Math.PI / 2;
     return { gem: o, ring };
   }
+  // v9.19 Godot LootPickup._build_model: relics with ItemDef.model_path show their own model standing on the floor,
+  // a soft additive floor disc and a light in the glint colour; the label sits at max(0.7, scale x 1.15).
+  function relicPickup(d, it, pos) {
+    const f = FX(), T = f.T, glint = new T.Color(it.glint || RCOL[d.rarity]);
+    const grp = new T.Mesh(new T.Cyl(0, 0, 0.001, 3), new T.Basic({ visible: false })); grp.position.set(pos.x, 0, pos.z);
+    const vis = new T.G(); vis.position.y = it.height; grp.add(vis);
+    const rig = f.model(it.model, it.scale); rig.root.position.y = it.lift; vis.add(rig.root);
+    if (T.PL) { const l = new T.PL(glint, 2.2 * (8 / 1.55), 2.8, 1.5); l.position.y = 0.45; vis.add(l); }
+    const disc = new T.Mesh(new T.Cyl(0.38, 0.38, 0.03, 24), new T.Basic({ color: glint, transparent: true, opacity: 0.45, blending: 2, depthWrite: false }));
+    disc.position.y = 0.02; disc.castShadow = false; grp.add(disc);
+    f.scene.add(grp);
+    const css = '#' + glint.getHexString();
+    const p = { drop: d, grp, gem: vis, base: it.height, label: Math.max(0.7, it.scale * 1.15), t: Math.random() * 6, collected: false, tag: tagEl(Z.label(d), css) };
+    Z.pickups.push(p); return p;
+  }
   Z.spawnPickup = function (d, pos) {
+    const it = d.kind === 'item' && X().items[d.item];
+    if (it && it.model && FX().T.G) return relicPickup(d, it, pos);
     const f = FX(), v = gem(d.rarity), grp = new f.T.Mesh(new f.T.Cyl(0, 0, 0.001, 3), new f.T.Basic({ visible: false }));
     grp.position.set(pos.x, 0, pos.z); v.gem.position.y = 0.9; v.ring.position.y = 0.06;
     grp.add(v.gem); grp.add(v.ring); f.scene.add(grp);
@@ -156,8 +174,8 @@
     const h = f.hero(), hp = h && h.root.position, play = f.L.state === 'play' && !f.L.paused;
     for (const p of Z.pickups) {
       if (p.collected) continue;
-      p.t += dt; p.gem.position.y = 0.9 + Math.sin(p.t * CFG.bobSpeed) * CFG.bob; p.gem.rotation.y += CFG.spin * dt;
-      project(p.tag, p.grp.position, 1.55);
+      p.t += dt; p.gem.position.y = (p.base != null ? p.base : 0.9) + Math.sin(p.t * CFG.bobSpeed) * CFG.bob; p.gem.rotation.y += CFG.spin * dt;
+      project(p.tag, p.grp.position, p.label != null ? p.gem.position.y + p.label : 1.55);
       if (play && hp && h.alive && Math.hypot(hp.x - p.grp.position.x, hp.z - p.grp.position.z) < CFG.pickupRadius) Z.collect(p);
     }
     for (const c of Z.chests) {

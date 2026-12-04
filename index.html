@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>The Void by Dark Logic Studios</title><meta name="void-build" content="v9.18.0">
+<title>The Void by Dark Logic Studios</title><meta name="void-build" content="v9.19.0">
 <meta name="description" content="A dark-fantasy action game from Dark Logic Studios. Pry open the reliquaries, free the trapped gods and break the realm bosses of Frostreach and Inferno, then face the Void Draw. Playable in your browser on desktop or phone.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dark Logic Studios">
@@ -15,39 +15,61 @@
 <meta name="twitter:description" content="A dark-fantasy action game from Dark Logic Studios. Pry open the reliquaries, free the trapped gods and break the realm bosses of Frostreach and Inferno, then face the Void Draw. Playable in your browser on desktop or phone.">
 <meta name="twitter:image" content="https://desmondnmisty-bit.github.io/THE_VOID/og.jpg">
   <script src="./assets/void916-variants.js?v=917"></script>
-  <script type="module" crossorigin src="./assets/index-dls-p2.js?v=917"></script>
+  <script src="./assets/fnl919.js?v=919"></script>
+  <script src="./data/scenery919.js?v=919"></script>
+  <script src="./assets/void919-void.js?v=919"></script>
+  <script type="module" crossorigin src="./assets/index-dls-p2.js?v=919"></script>
   <link rel="icon" href="data:,">
 <link rel="stylesheet" crossorigin href="./assets/index-dls-p2.css?v=914">
   <link rel="stylesheet" href="./assets/dls-p2.css?v=914">
   <link rel="stylesheet" href="./assets/void912-p5.css?v=918">
-<link rel="stylesheet" href="./assets/touch-p5.css?v=918">
-  <script type="module" src="./assets/void912-p5.js?v=914"></script>
-  <script type="module" src="./assets/void912-p6.js?v=914"></script>
+<link rel="stylesheet" href="./assets/touch-p5.css?v=919">
+<link rel="stylesheet" href="./assets/touch919.css?v=919">
+  <script type="module" src="./assets/void912-p5.js?v=919"></script>
+  <script type="module" src="./assets/void912-p6.js?v=919"></script>
   <script type="module" src="./assets/void912-p7.js?v=914"></script>
-  <script type="module" src="./assets/void912-p8.js?v=914"></script>
-  <script type="module" src="./assets/void913-world.js?v=914"></script>
-  <script type="module" src="./assets/void914-loot.js?v=914"></script>
-  <script type="module" src="./assets/void915-battle.js?v=915"></script>
+  <script type="module" src="./assets/void912-p8.js?v=919"></script>
+  <script type="module" src="./assets/void913-world.js?v=919"></script>
+  <script type="module" src="./assets/void914-loot.js?v=919"></script>
+  <script type="module" src="./assets/void915-battle.js?v=919"></script>
   <script type="module" src="./assets/void917-voices.js?v=917"></script>
   <script type="module" src="./assets/void918-ui.js?v=918"></script>
-<script type="module" src="./assets/touch-p5.js?v=918"></script>
-  <script src="./assets/art-p3.js?v=914"></script>
+  <script src="./assets/hud919.js?v=919"></script>
+<script type="module" src="./assets/touch-p5.js?v=919"></script>
+<script type="module" src="./assets/touch919.js?v=919"></script>
+  <script src="./assets/art-p3.js?v=919"></script>
   <script src="./assets/coldopen-p3.js?v=914"></script>
+<link rel="stylesheet" href="./assets/fonts919.css?v=919">
+<link rel="stylesheet" href="./assets/hero919.css?v=919">
+<link rel="stylesheet" href="./assets/hud919.css?v=919">
+<link rel="stylesheet" href="./assets/title919.css?v=919">
+  <!-- PostHog product analytics (project 790126) -->
+  <script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session opted_in_capturing opted_out_capturing get_explicit_consent_status is_identified getFeatureFlag getFeatureFlagPayload setFeatureFlagOnOverride setFeatureFlagOffOverride clearFeatureFlagOverrides onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify alias setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id captureException getGroups get_session_id get_session_replay_url setSessionIsReplayEnabled sessionPersistence startSessionRecording stopSessionRecording sessionRecordingStarted captureTrace".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_oHiGUP3K7KdJciSoGwK443UymqP9BDPFvLyiZrc5zQWa', {
+        api_host: 'https://us.i.posthog.com',
+        defaults: '2026-08-30',
+        person_profiles: 'identified_only'
+    });
+    posthog.register({ game: 'the-void' });
+  </script>
 </head>
 <body>
 <div id="app"></div>
 <div id="fade"></div>
 <div id="loading" class="screen show"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><div class="dlsCredit">Brought to you by Dark Logic Studios</div><h1>THE VOID</h1><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">Loading…</p></div>
-<div id="menu" class="screen"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><div class="dlsCredit">Brought to you by Dark Logic Studios</div><h1>THE VOID</h1><h3>PHASE 1 · SOPHISTICATED BRUTALITY</h3>
-  <div class="menu-btns"><button data-act="play">Play</button><button data-act="inferno">Play Inferno</button><button data-act="howto">How to Play</button><button data-act="mute" id="muteBtn">Sound: On</button><button data-act="quit">Quit</button></div>
-  <p class="best" id="bestTxt"></p></div>
+<div id="menu" class="screen"><div class="titleCol"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><div class="dlsCredit">Brought to you by Dark Logic Studios</div><h1 data-spaced="T H E   V O I D">T H E   V O I D</h1><h3>P H A S E   1   ·   S O P H I S T I C A T E D   B R U T A L I T Y</h3>
+  <div class="titleGap" aria-hidden="true"></div>
+  <div class="menu-btns"><button data-act="play">Play</button><button data-act="howto">How to Play</button><button data-act="mute" id="muteBtn">Sound: On</button><button data-act="quit">Quit</button></div>
+  <p class="best" id="bestTxt"></p></div></div>
 <div id="howto" class="screen panel"><h2>Survive the Void.</h2><ul>
   <li><b>Move</b> WASD · <b>Aim</b> mouse</li><li class="tc-only"><b>Phone</b> Left thumb: move stick. Right side: drag to look and aim, pinch to zoom. <b>ATK</b> (big pink button): tap to hit the nearest enemy, drag to aim. <b>HOLD</b>: hold to charge (Archer bow, Orc Cross Rend, Druid ice hammer), release to strike. <b>MAGIC</b> (Druid frost bolt; Orc Blood Rush), <b>DASH</b>, <b>E/Y</b> to interact, <b>SWAP</b> for a freed god's power. AUTO fires for you. Pause is top-right. Works upright or sideways.</li><li><b>Attack</b> left click. Archer: tap to shoot, hold until the bow glows for a charged, piercing shot. Orc: click for a 3-hit dagger combo; the third hit is a spinning cleave. Hold attack to charge <b>Cross Rend</b>, an X-shaped cleave that hits harder the longer you charge and staggers enemies. Press <b>Q</b> (phone: <b>RUSH</b>) for <b>Blood Rush</b>: 6s of faster movement and attacks that heal you (18s cooldown).</li>
   <li><b>Dodge</b> Space (costs stamina, brief invulnerability)</li><li><b>The Druid</b> (unlocked by clearing Frostreach then Inferno in one run): hold attack to charge the ice hammer slam (chills; his runes glow as power builds), <b>Q</b> casts a frost magic bolt, Space dashes. · <b>Camera</b> close-up over the shoulder: right-drag to orbit, hold right button + mouse wheel to zoom. Pause menu: <b>Camera</b> (Close-up / Classic) and <b>Auto-follow</b> (On / Off).</li><li><b>Interact</b> E (crates, totems, portals) · <b>Mute</b> M · <b>Pause</b> Esc or P</li>
   <li><b>Void Market</b> Tab, gamepad D-pad Down, or the <b>Shop · Tab</b> button (top-right). Spend Void Shards from kills, crates and bosses. · <b>God Avatar Swap</b> R (gamepad LB, phone SWAP) once a freed god grants one; G switches.</li>
-  <li><b>Play Inferno</b> on the title menu skips Frostreach and drops you straight into Inferno (for testing).</li><li>Clear <b>Frostreach</b>, then <b>Inferno</b>. Each realm: two arenas, a crate (pick 1 of 2 essences), a God-Merge shop, then a random realm boss.</li>
+  <li>Clear <b>Frostreach</b>, then <b>Inferno</b>. Each realm: two arenas, a crate (pick 1 of 2 essences), a God-Merge shop, then a random realm boss.</li>
   <li>Bosses shift phase at 60% and 25% HP. Beat both realm bosses to face the <b>Void Draw</b>: the two fused together. Fall, and you rise again.</li>
   <li>Glowing ground markings are incoming attacks. Move out, or dodge through.</li></ul><button data-act="back">Back</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tvGodotLockMod" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.62 0 0  0 0 0 1 0"/></filter></svg>
 <div id="heroSelect" class="screen"><h2>Choose your hero</h2><div class="heroes">
   <div class="hero" data-hero="archer"><img src="./portraits/archer.jpg"><h3>Lyriel</h3><small class="heroRole">Elf Archer</small><p>Energy bow. Tap to shoot, hold to charge a piercing shot. Fragile, deadly at range.</p></div>
   <div class="hero" data-hero="orc"><img src="./portraits/orc.jpg"><h3>Varga</h3><small class="heroRole">Orc Brawler</small><p>Dual daggers. Fast 3-hit combo ending in a spinning cleave. Tough, deadly up close.</p></div>
