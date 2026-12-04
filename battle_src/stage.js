@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Rig, loadGLB } from './rig.js';
+import { Rng } from './core.js';
 
 const BASE = new URL('../', import.meta.url);
 const BATTLE_ONLY = new Set(['frostfire_colossus', 'frostfire_titan', 'infernal_harpwarden', 'neon_abyss_queen', 'ice_sprite', 'ice_warrior', 'frostfire_titan_clips']);
@@ -181,6 +182,19 @@ const REALMS = {
   inferno: { bg: 0x2a0904, fog: 0x3d0f05, fogD: 0.017, hemi: [0xffb080, 0x4a1208, 1.0], sun: [0xffc9a0, 2.2], floor: 'art/floor_lava.jpg', outer: 'art/floor_lava.jpg', rim: 0xff8a30, pillar: 0x2b1411, pillarEm: 0x6a1a05, tree: 'f_charred_tree', snow: 0xffa040, accent: 0xff7a2a },
 };
 
+// Godot RealmDef.get_def + Arena data (scenery_def.gd BACKDROPS/ARENA_SCATTER, variant_def.gd PROPS). Light colours are the
+// RealmDef ones; hemi/sun intensities use the real-time web arena's three.js calibration.
+const GARENA = {
+  frost: { skyTop: 0x1a3d66, skyBot: 0x040a14, fog: 0x10243c, fogD: 0.016, hemi: [0x9fd3ff, 0x1c3566, 1.05], sun: 0xd4eaff, sunI: 1.8, rim: 0x5fb8ff, accent: 0x5fd0ff, exposure: 0.9, weather: 0xdff4ff, weatherK: 1.3,
+    backdrops: [['ice_canyon', 16, 31.5, 2.4], ['ice_cliff', 14, 33, 4.4], ['ice_palace', 20, 36, 0.4], ['waterfall_cliff', 16, 34, 1.4], ['ice_formation', 12, 34, 3.4], ['frostreach_building', 17, 34, 5.4]],
+    scatter: [['f_rune_stone', 3.5, 6, [0.9, 2.9, 4.9, 6.0], 11], ['f_ice_rock', 2.5, 8, [1.9, 3.9, 5.5, 0.9], 23], ['f_pine_a', 7, 8, [0.9, 1.9, 2.9, 3.9, 4.9, 5.5, 6.0], 37], ['f_pine_b', 6, 8, [6.0, 5.5, 4.9, 3.9, 2.9, 1.9, 0.9], 41], ['frostreach_boulder', 2.8, 5, [0.2, 1.7, 3.1, 4.7, 5.9], 97]] },
+  inferno: { skyTop: 0x4a1406, skyBot: 0x0a0201, fog: 0x2a0c04, fogD: 0.018, hemi: [0xffa070, 0x4a1208, 1.0], sun: 0xffb27a, sunI: 2.2, rim: 0xff4a10, accent: 0xff5a14, exposure: 1.05, weather: 0xff7a2a, weatherK: 1.8,
+    backdrops: [['fire_cliff', 14, 33, 2.2], ['lava_palace', 20, 36, 5.6], ['lava_lake', 8, 34, 3.1], ['emberclock_cathedral', 18, 32, 4.0], ['dancing_flames', 3.0, 22.5, 0.3, false], ['dancing_flames', 3.4, 23.0, 1.9, false], ['dancing_flames', 2.8, 22.0, 3.5, false], ['dancing_flames', 3.2, 23.5, 5.2, false], ['wall_spike', 3, 23, 1.1, false], ['emberclaw_prop', 3, 24.5, 5.8, false], ['inferno_maw', 7, 33, 0.85]],
+    scatter: [['f_lava_rock', 3, 10, [0.2, 1.5, 4.6, 5.0, 6.1], 53], ['f_charred_tree', 6, 8, [6.1, 5.0, 4.6, 1.7, 0.2], 67], ['f_obsidian_spike', 3.5, 8, [0.9, 2.6, 3.5, 5.5], 71], ['inferno_boulder', 3, 5, [0.5, 1.3, 2.9, 4.2, 5.6], 83], ['inferno_tree', 6, 5, [0.1, 2.0, 3.8, 4.9, 5.9], 89]] },
+  void: { skyTop: 0x2a0d55, skyBot: 0x030108, fog: 0x12062a, fogD: 0.016, hemi: [0xb48cff, 0x0a0518, 0.6], sun: 0xd2b8ff, sunI: 2.0, rim: 0x9a5cff, accent: 0x9a5cff, exposure: 1.0, weather: 0xa066ff, weatherK: 1.5,
+    backdrops: [['treehouse', 17, 36, 4.25, true], ['void_chest', 1.5, 17.6, 4.712, false]], scatter: [] },
+};
+
 export class Stage {
   constructor(host) {
     this.host = host;
@@ -239,44 +253,98 @@ export class Stage {
   }
 
   // ---- backdrop
+  // v9.19: the battle backdrop is Godot's own Arena (BattleStage.build -> Arena.build(realm)): RealmDef sky/fog/lights,
+  // floor r20 + rim torus, 8 pillars on ring 14.5 (PCG seed 1914) with spinning gems and flickering omni lights on the
+  // even ones, her Soft backdrops + seeded scatter, SceneryDef / VariantDef props, Void shards (seed 2026) and weather.
+  // Materials use the same three.js calibration as the real-time arena (art-p3.js / the bundle) so both web views
+  // read like the Godot render.
   async buildArena(realm) {
     if (this.realm === realm) return; this.realm = realm;
-    const R = REALMS[realm] || REALMS.frost;
+    const D = GARENA[realm] || GARENA.frost, key = GARENA[realm] ? realm : 'frost';
     while (this.arenaGroup.children.length) { const o = this.arenaGroup.children.pop(); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
-    this.scene.background = new THREE.Color(R.bg); this.scene.fog = new THREE.FogExp2(R.fog, R.fogD);
     const g = this.arenaGroup, tl = new THREE.TextureLoader();
     const tex = (p, rep) => { if (!p) return null; const t = tl.load(artUrl(p)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-    const outer = new THREE.Mesh(new THREE.CircleGeometry(95, 48), new THREE.MeshStandardMaterial({ map: tex(R.outer, 14), roughness: realm === 'void' ? 0.35 : 0.85, metalness: realm === 'void' ? 0.4 : 0.05, color: realm === 'void' ? R.ground : realm === 'frost' ? 0x8fa8d6 : 0xaa6a50 })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.04; outer.receiveShadow = true; g.add(outer);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(21, 64), new THREE.MeshStandardMaterial({ map: tex(R.floor, 5), color: realm === 'void' ? R.ground : 0xffffff, roughness: realm === 'frost' || realm === 'void' ? 0.35 : 0.6, metalness: realm === 'frost' ? 0.25 : realm === 'void' ? 0.4 : 0.1, emissive: realm === 'inferno' ? 0x7a2208 : realm === 'void' ? 0x2a0d55 : 0x0a2a5a, emissiveMap: realm === 'inferno' ? tex(R.floor, 5) : null, emissiveIntensity: realm === 'inferno' ? 0.55 : 0.25 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(21, 0.16, 8, 96), new THREE.MeshBasicMaterial({ color: R.rim, toneMapped: false })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.1; g.add(rim);
-    const pm = new THREE.MeshStandardMaterial({ color: R.pillar, emissive: R.pillarEm, emissiveIntensity: 0.9, roughness: 0.5, metalness: realm === 'frost' ? 0.2 : 0.1 });
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + 0.2, r = 17 + (i % 2) * 2.5, h = 9 + (i % 3) * 1.6;
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.7, h, 7), pm); p.position.set(Math.cos(a) * r, h / 2 - 0.2, Math.sin(a) * r);
-      p.rotation.z = Math.cos(a) * 0.12; p.rotation.x = -Math.sin(a) * 0.12; g.add(p);
-    }
-    const hemi = new THREE.HemisphereLight(R.hemi[0], R.hemi[1], R.hemi[2]); g.add(hemi);
-    const sun = new THREE.DirectionalLight(R.sun[0], R.sun[1]); sun.position.set(-6, 14, 9); sun.castShadow = true;
-    sun.shadow.mapSize.set(1536, 1536); const sc = sun.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 10; sc.bottom = -10; sc.near = 1; sc.far = 40; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+    this.crystals = []; this.flicker = []; this.shards = [];
+    // environment: sky_gradient.gdshader, fog, ambient + sun + rim (Arena._build_environment)
+    this.renderer.toneMappingExposure = D.exposure;
+    this.scene.background = null; this.scene.fog = new THREE.FogExp2(D.fog, D.fogD);
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: new THREE.Color(D.skyTop) }, bot: { value: new THREE.Color(D.skyBot) }, acc: { value: new THREE.Color(D.accent) } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 acc; varying vec3 vD; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
+        'void main(){ vec3 d = normalize(vD); float y = d.y * .5 + .5; vec3 c = mix(bot, top, smoothstep(.35, .9, y)); c += acc * .12 * exp(-abs(d.y) * 9.); float s = step(.997, h(floor(d.xz / max(d.y, .05) * 120.))) * smoothstep(.55, .9, y); c += vec3(s * .6); gl_FragColor = vec4(c, 1.); }' }));
+    sky.renderOrder = -10; g.add(sky);
+    g.add(new THREE.HemisphereLight(D.hemi[0], D.hemi[1], D.hemi[2]));
+    const sun = new THREE.DirectionalLight(D.sun, D.sunI), dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-52 * Math.PI / 180, -35 * Math.PI / 180, 0, 'YXZ'));
+    sun.position.copy(dir.clone().multiplyScalar(-20)); sun.castShadow = true;
+    sun.shadow.mapSize.set(1536, 1536); const sc = sun.shadow.camera; sc.left = -14; sc.right = 14; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 60; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     g.add(sun); g.add(sun.target);
-    const rimL = new THREE.PointLight(R.accent, realm === 'frost' ? 60 : 120, 28, 1.6); rimL.position.set(0, 4, -8); g.add(rimL);
-    const rimL2 = new THREE.PointLight(R.accent, realm === 'frost' ? 30 : 70, 24, 1.6); rimL2.position.set(0, 3, 9); g.add(rimL2);
-    // drifting snow / embers
-    const N = 260, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 36; pos[i * 3 + 1] = Math.random() * 12; pos[i * 3 + 2] = (Math.random() - 0.5) * 30; }
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.ambient = new THREE.Points(geo, new THREE.PointsMaterial({ size: realm === 'frost' ? 0.14 : 0.1, color: R.snow, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, map: dotTexture(), toneMapped: false })); this.ambient.userData.up = realm === 'inferno'; this.ambient.frustumCulled = false; g.add(this.ambient);
-    // existing forest props (non-blocking)
-    loadGLB(new URL(`models/${R.tree}.glb`, BASE).href).then((gltf) => {
-      if (this.realm !== realm) return;
-      const box = new THREE.Box3().setFromObject(gltf.scene), hgt = Math.max(0.1, box.max.y - box.min.y);
-      for (let i = 0; i < 9; i++) {
-        const t = SkeletonUtils.clone(gltf.scene), a = (i / 9) * Math.PI * 2 + 0.55, r = 23 + (i * 7 % 5), s = (5.5 + (i % 3)) / hgt;
-        t.scale.setScalar(s); t.position.set(Math.cos(a) * r, -box.min.y * s, Math.sin(a) * r); t.rotation.y = i * 1.7; t.traverse((o) => { if (o.isMesh) { o.castShadow = false; } }); g.add(t);
+    const rimL = new THREE.DirectionalLight(D.rim, 0.5), rdir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-20 * Math.PI / 180, 150 * Math.PI / 180, 0, 'YXZ'));
+    rimL.position.copy(rdir.clone().multiplyScalar(-20)); g.add(rimL); g.add(rimL.target);
+    // floor (Arena._build_floor)
+    const fm = key === 'void' ? new THREE.MeshStandardMaterial({ color: 0x22183a, emissive: 0x560ac8, emissiveIntensity: 1, roughness: 1, metalness: 0 })
+      : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc060, emissiveIntensity: 14, roughness: 0.85 /* Godot emission #5a2408 x tex + glow; calibrated: floor mean (242,186,133) vs Godot (246,185,120) */, metalness: 0 }); })()
+      : new THREE.MeshStandardMaterial({ map: tex('art/floor_ice.jpg', 5), color: 0x9fb0c4, emissive: 0x0a1622, emissiveIntensity: 0.8, roughness: 0.8, metalness: 0 });
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.2, 96), fm); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
+    if (key !== 'void') {
+      const ot = tex(key === 'inferno' ? 'art/floor_lava.jpg' : 'art/floor_ice_outer.jpg', 10);
+      const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: ot, roughness: 0.9, color: key === 'inferno' ? 0x8a6a5a : 0xb8c8d8 }));
+      outer.rotation.x = -Math.PI / 2; outer.position.y = -0.12; outer.receiveShadow = true; g.add(outer);
+    }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(20, 0.35, 12, 96), new THREE.MeshStandardMaterial({ color: key === 'frost' ? 0xcfe7ff : 0x3a2a26, emissive: D.accent, emissiveIntensity: 1.2, roughness: 0.4 }));
+    rim.rotation.x = Math.PI / 2; rim.scale.set(1, 1, 0.6); g.add(rim);
+    // pillars (Arena._build_pillars, RandomNumberGenerator seed 1914)
+    const stone = key === 'frost' ? new THREE.MeshPhysicalMaterial({ color: 0x2f5f8c, roughness: 0.2, metalness: 0.1, clearcoat: 1, emissive: 0x08284a, emissiveIntensity: 0.4 })
+      : key === 'inferno' ? new THREE.MeshStandardMaterial({ color: 0x2a1c18, roughness: 0.9 }) : new THREE.MeshStandardMaterial({ color: 0x1a1040, roughness: 0.3, metalness: 0.6 });
+    const gemM = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: D.accent, emissiveIntensity: key === 'void' ? 0.8 : 1.6 });
+    const rng = new Rng(1914);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + Math.PI / 8, x = Math.cos(a) * 14.5, z = Math.sin(a) * 14.5, h = rng.range(4.5, 7.5);
+      const p = new THREE.Mesh(key === 'frost' ? new THREE.CylinderGeometry(0.4, 1.0, h, 6) : new THREE.CylinderGeometry(0.9, 1.1, h, 8), stone);
+      p.position.set(x, h / 2, z); p.castShadow = true; p.receiveShadow = true; g.add(p);
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 3), gemM); gem.position.set(x, h + 0.6, z); g.add(gem); this.crystals.push(gem);
+      if (i % 2 === 0) { const l = new THREE.PointLight(D.accent, 10, 14, 1.8); l.position.set(x, h + 0.6, z); g.add(l); this.flicker.push(l); }
+    }
+    // backdrops (Arena._build_backdrops)
+    const model = (k) => loadGLB(new URL(`models/${k}.glb`, BASE).href).then((gl) => (this.realm === realm ? gl : null)).catch(() => null);
+    const prep = (m) => m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+    const backdrop = async (k, height, radius, angle, pushOut = true) => {
+      const gl = await model(k); if (!gl) return; const m = SkeletonUtils.clone(gl.scene), box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+      const s = height / Math.max(size.y, 0.001); const r = pushOut ? Math.max(radius, 30 + Math.max(size.x, size.z) * s * 0.5) : radius;
+      m.scale.setScalar(s); m.position.set(Math.cos(angle) * r, -box.min.y * s, Math.sin(angle) * r); m.rotation.y = -angle - Math.PI * 0.5; prep(m); g.add(m);
+    };
+    const scatter = async (k, height, count, angles, seed) => {
+      const gl = await model(k); if (!gl) return; const box = new THREE.Box3().setFromObject(gl.scene), size = box.getSize(new THREE.Vector3()), sz = Math.max(size.y, 0.001), halfW = Math.max(size.x, size.z) * 0.5 / sz, r2 = new Rng(seed);
+      for (let i = 0; i < count; i++) {
+        const m = SkeletonUtils.clone(gl.scene), jit = 0.85 + r2.randf() * 0.3, s = height / sz * jit, a = angles[i % angles.length] + (r2.randf() - 0.5) * 0.45, r = Math.max(30 + r2.randf() * 6, 30 + halfW * height * jit);
+        m.scale.setScalar(s); m.position.set(Math.cos(a) * r, -box.min.y * s, Math.sin(a) * r); m.rotation.y = r2.randf() * Math.PI * 2; prep(m); g.add(m);
       }
-    }).catch(() => {});
+    };
+    const jobs = [];
+    for (const b of D.backdrops) jobs.push(backdrop(...b));
+    for (const c of D.scatter) jobs.push(scatter(...c));
+    if (key === 'void') {
+      const sm = new THREE.MeshStandardMaterial({ color: 0x1a0a30, roughness: 0.7, emissive: 0x3a1080, emissiveIntensity: 0.4 }), r3 = new Rng(2026);
+      for (let i = 0; i < 26; i++) {
+        const a = r3.randf() * Math.PI * 2, r = r3.range(36, 90), size = r3.range(2, 6), m = new THREE.Mesh(new THREE.SphereGeometry(size, 5, 2), sm);
+        const y = r3.range(5, 30); m.position.set(Math.cos(a) * r, y, Math.sin(a) * r); m.rotation.set(r3.randf() * Math.PI * 2, r3.randf() * Math.PI * 2, 0); g.add(m); this.shards.push({ m, spin: r3.range(0.1, 0.4) });
+      }
+    }
+    // weather (Arena._build_weather): 700 soft quads in a 60 x 7 x 60 box
+    const N = 700, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), vel = new Float32Array(N * 3);
+    const vmin = key === 'void' ? 0.1 : key === 'inferno' ? 0.5 : 0.6, vmax = key === 'void' ? 0.4 : key === 'inferno' ? 1.5 : 1.4;
+    for (let i = 0; i < N; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 60; pos[i * 3 + 1] = Math.random() * 7; pos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+      const sp = vmin + Math.random() * (vmax - vmin), d = key === 'void' ? new THREE.Vector3().randomDirection() : key === 'inferno' ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0.2, -1, 0).normalize();
+      vel[i * 3] = d.x * sp; vel[i * 3 + 1] = d.y * sp; vel[i * 3 + 2] = d.z * sp;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const wc = new THREE.Color(D.weather).multiplyScalar(D.weatherK);
+    this.ambient = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.14, color: wc, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: dotTexture(), toneMapped: false }));
+    this.ambient.userData = { vel, grav: key === 'void' ? 0 : key === 'inferno' ? 0.6 : -0.6 }; this.ambient.frustumCulled = false; g.add(this.ambient);
+    await Promise.all(jobs);
   }
+
 
   // ---- bodies
   setSize(w, h) {
@@ -349,8 +417,13 @@ export class Stage {
     this.camera.update(dt);
     for (const m of this.markers) if (m.visible) { m.userData.ring.rotation.z += dt * 1.4; if (m.userData.arrow) m.userData.arrow.position.y = (m.userData.head || 2.4) + Math.sin(this.clock * 5) * 0.18; }
     if (this.activeRing.visible) this.activeRing.userData.ring.rotation.z += dt * 0.7;
-    if (this.ambient) { const p = this.ambient.geometry.attributes.position, up = this.ambient.userData.up;
-      for (let i = 0; i < p.count; i++) { let y = p.getY(i) + (up ? 0.9 : -0.8) * dt, x = p.getX(i) + Math.sin(this.clock * 0.7 + i) * 0.3 * dt; if (y < 0) y = 12; if (y > 12) y = 0; p.setXYZ(i, x, y, p.getZ(i)); } p.needsUpdate = true; }
+    if (this.crystals) for (const c of this.crystals) c.rotation.y += dt * 0.8;
+    if (this.shards) for (const sh of this.shards) { sh.m.rotation.y += dt * sh.spin; sh.m.rotation.x += dt * sh.spin * 0.5; }
+    if (this.flicker) this.flicker.forEach((l, i) => { l.intensity = 10 * (0.8 + 0.2 * Math.sin(this.clock * 5 + i) * Math.sin(this.clock * 2.3 + i * 2)); });
+    if (this.ambient) { const p = this.ambient.geometry.attributes.position, u = this.ambient.userData, v = u.vel;
+      for (let i = 0; i < p.count; i++) { v[i * 3 + 1] += u.grav * dt; let x = p.getX(i) + v[i * 3] * dt, y = p.getY(i) + v[i * 3 + 1] * dt, z = p.getZ(i) + v[i * 3 + 2] * dt;
+        if (y < 0 || y > 7 || Math.abs(x) > 30 || Math.abs(z) > 30) { x = (Math.random() - 0.5) * 60; y = u.grav > 0 ? 0 : u.grav < 0 ? 7 : Math.random() * 7; z = (Math.random() - 0.5) * 60; v[i * 3 + 1] = Math.sign(v[i * 3 + 1] || 1) * Math.abs(v[i * 3 + 1]) * 0.3; }
+        p.setXYZ(i, x, y, z); } p.needsUpdate = true; }
     this._updateFx(dt);
   }
   render() { this.renderer.render(this.scene, this.cam); }

@@ -53,7 +53,7 @@ await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
 await sleep(700); await pg.click('.hero[data-hero=archer]');
 await until(pg, () => TV.state === 'play' && !TV.cine && TV.enemies.length > 0 && document.body.classList.contains('vm-play'), 600000);
 const hud = await pg.evaluate(() => ({ btn: document.getElementById('vmShopBtn')?.textContent, vis: getComputedStyle(document.getElementById('vmHud')).display, shards: document.getElementById('vmShards').textContent }));
-ok('HUD Shop button visible with label "Shop · Tab"', hud.btn === 'Shop · Tab' && hud.vis !== 'none', JSON.stringify(hud));
+ok('HUD Shop button visible with label "Shop  ·  Tab" (Godot hud.gd)', hud.btn === 'Shop  ·  Tab' && hud.vis !== 'none', JSON.stringify(hud));
 
 // ---------------------------------------------------------------- 3. frost atmosphere
 await until(pg, () => TVx.atmo.combat === true, 300000);
@@ -197,7 +197,7 @@ const box = await mp.locator('#vmShopBtn').boundingBox();
 await mp.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await sleep(500);
 const mopen = await mp.evaluate(() => TVx.isOpen());
 await mp.screenshot({ path: OUT + 'v912_13_phone_shop.png' });
-ok('touch: "Shop · Tab" button visible and tapping it opens the market', mb.txt === 'Shop · Tab' && mb.vis !== 'none' && mopen, JSON.stringify(mb));
+ok('touch: "Shop · Tab" button visible and tapping it opens the market', mb.txt === 'Shop  ·  Tab' && mb.vis !== 'none' && mopen, JSON.stringify(mb));
 await mctx.close();
 
 ok('no console errors / page errors / failed requests', errors.length === 0, errors.join(' | '));
