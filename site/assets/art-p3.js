@@ -22,7 +22,16 @@ window.TVart={
    // background buildings, well outside the play radius (20), no colliders
    /* v9.10.2 Soft: BLD flat billboards removed; Soft 3D backdrops cover these spots */
    
-  }})},
+  }
+  /* v9.19 Godot Arena._build_floor(): the Void floor is a plain disc (albedo #22183a, emission #2a0d55, roughness 1, no
+     texture) with no outer ground (realm.outer_texture is empty); every realm's rim torus is ring 20 / tube 0.35, squashed
+     to 0.6 high, emission = accent x 1.2. */
+  if(e==='void'){floorMat.map&&floorMat.map.dispose();floorMat.emissiveMap&&floorMat.emissiveMap.dispose();floorMat.map=null;floorMat.emissiveMap=null;floorMat.color.setHex(0x22183a);floorMat.emissive.setHex(0x2a0d55);Object.defineProperty(floorMat,'emissiveIntensity',{configurable:true,get:()=>1,set(){}}); /* Godot's floor does not pulse */floorMat.roughness=1;floorMat.metalness=0;floorMat.needsUpdate=true;
+}
+  P.children.slice().forEach(o=>{const g=o.geometry;if(!o.isMesh||!g||!g.parameters)return;
+   if(e==='void'&&g.type==='RingGeometry'&&g.parameters.innerRadius>=19.9)o.visible=false;
+   if(g.type==='TorusGeometry'&&Math.abs(g.parameters.radius-20)<.01&&!o.userData.gd919){o.userData.gd919=1;const G=g.constructor;o.geometry=new G(20,.35,12,96);g.dispose();o.scale.set(1,1,.6);o.position.y=0;o.material.emissiveIntensity=1.2;o.material.needsUpdate=true}});
+ })},
  boss(b,id){const f={colossus:['boss_colossus.png',8,0],golem:['boss_magma_golem.png',7.5,0],magma_golem:['boss_magma_golem.png',7.5,0],enchantress:['boss_enchantress.png',6,1.2]}[id];if(!f)return;ready.then(()=>{const s=sprite(f[0],f[1],f[1]/2+f[2]-.3);if(!s)return;b.root.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)o.visible=false});b.root.add(s);b.artSprite=s;
    const fl=b.flash;if(fl)b.flash=function(c,k){try{s.material.color.setRGB(c?1.8:1,c?1.8:1,c?1.8:1)}catch(e){}return fl.apply(this,arguments)}})},
  enemy(a){if(a.type!=='scorpion')return;/* v6: spirit uses water_ice_sprite mesh, no billboard */ready.then(()=>{const sp=a.type==='spirit',f=pick(['scorpion_lava_a.png','scorpion_lava_b.png']);
