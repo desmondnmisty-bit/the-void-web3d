@@ -5,6 +5,29 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Rig, loadGLB } from './rig.js';
 import { Rng } from './core.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+
+// Godot 4 exponential fog: amount = 1 - exp(-density * distance) (three's FogExp2 squares the product)
+THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth )', '1.0 - exp( - fogDensity * vFogDepth )');
+// Godot tonemap.glsl tonemap_aces (exposure bias 1.8, normalised by the white point; Arena sets tonemap_white 6)
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+float godotAcesW( float w ) { const float A = 0.0245786; const float B = 0.000090537; const float C = 0.983729; const float D = 0.432951; const float E = 0.238081; return ( w * ( w + A ) - B ) / ( w * ( C * w + D ) + E ); }
+vec3 CustomToneMapping( vec3 color ) {
+	const float bias = 1.8; const float A = 0.0245786; const float B = 0.000090537; const float C = 0.983729; const float D = 0.432951; const float E = 0.238081;
+	color *= toneMappingExposure;
+	vec3 c = bias * vec3( dot( color, vec3( 0.59719, 0.35458, 0.04823 ) ), dot( color, vec3( 0.07600, 0.90834, 0.01566 ) ), dot( color, vec3( 0.02840, 0.13383, 0.83777 ) ) );
+	vec3 t = ( c * ( c + A ) - B ) / ( c * ( C * c + D ) + E );
+	t = vec3( dot( t, vec3( 1.60475, -0.53108, -0.07367 ) ), dot( t, vec3( -0.10208, 1.10813, -0.00605 ) ), dot( t, vec3( -0.00327, -0.07276, 1.07602 ) ) );
+	return clamp( t / godotAcesW( 6.0 * bias ), 0.0, 1.0 );
+}`);
+// Godot Environment adjustment (tonemap.glsl apply_bcs after the sRGB conversion): contrast then saturation, 1.08 / 1.08
+const BCS = { uniforms: { tDiffuse: { value: null }, contrast: { value: 1.08 }, saturation: { value: 1.08 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float contrast; uniform float saturation; varying vec2 vUv; void main(){ vec4 t = texture2D(tDiffuse, vUv); vec3 c = mix(vec3(0.5), t.rgb, contrast); c = mix(vec3(dot(vec3(1.0), c) * 0.33333), c, saturation); gl_FragColor = vec4(c, t.a); }' };
 
 const BASE = new URL('../', import.meta.url);
 const BATTLE_ONLY = new Set(['frostfire_colossus', 'frostfire_titan', 'infernal_harpwarden', 'neon_abyss_queen', 'ice_sprite', 'ice_warrior', 'frostfire_titan_clips']);
@@ -185,13 +208,13 @@ const REALMS = {
 // Godot RealmDef.get_def + Arena data (scenery_def.gd BACKDROPS/ARENA_SCATTER, variant_def.gd PROPS). Light colours are the
 // RealmDef ones; hemi/sun intensities use the real-time web arena's three.js calibration.
 const GARENA = {
-  frost: { skyTop: 0x1a3d66, skyBot: 0x040a14, fog: 0x10243c, fogD: 0.016, hemi: [0x9fd3ff, 0x1c3566, 1.05], sun: 0xd4eaff, sunI: 1.8, rim: 0x5fb8ff, accent: 0x5fd0ff, exposure: 0.9, weather: 0xdff4ff, weatherK: 1.3,
+  frost: { amb: 0x9fd3ff, sunE: 1.05, skyTop: 0x1a3d66, skyBot: 0x040a14, fog: 0x10243c, fogD: 0.010, hemi: [0x9fd3ff, 0x1c3566, 1.05], sun: 0xd4eaff, sunI: 1.8, rim: 0x5fb8ff, accent: 0x5fd0ff, exposure: 0.9, weather: 0xdff4ff, weatherK: 1.3,
     backdrops: [['ice_canyon', 16, 31.5, 2.4], ['ice_cliff', 14, 33, 4.4], ['ice_palace', 20, 36, 0.4], ['waterfall_cliff', 16, 34, 1.4], ['ice_formation', 12, 34, 3.4], ['frostreach_building', 17, 34, 5.4]],
     scatter: [['f_rune_stone', 3.5, 6, [0.9, 2.9, 4.9, 6.0], 11], ['f_ice_rock', 2.5, 8, [1.9, 3.9, 5.5, 0.9], 23], ['f_pine_a', 7, 8, [0.9, 1.9, 2.9, 3.9, 4.9, 5.5, 6.0], 37], ['f_pine_b', 6, 8, [6.0, 5.5, 4.9, 3.9, 2.9, 1.9, 0.9], 41], ['frostreach_boulder', 2.8, 5, [0.2, 1.7, 3.1, 4.7, 5.9], 97]] },
-  inferno: { skyTop: 0x4a1406, skyBot: 0x0a0201, fog: 0x2a0c04, fogD: 0.018, hemi: [0xffa070, 0x4a1208, 1.0], sun: 0xffb27a, sunI: 2.2, rim: 0xff4a10, accent: 0xff5a14, exposure: 1.05, weather: 0xff7a2a, weatherK: 1.8,
+  inferno: { amb: 0xffa070, sunE: 1.6, skyTop: 0x4a1406, skyBot: 0x0a0201, fog: 0x2a0c04, fogD: 0.012, hemi: [0xffa070, 0x4a1208, 1.0], sun: 0xffb27a, sunI: 2.2, rim: 0xff4a10, accent: 0xff5a14, exposure: 1.05, weather: 0xff7a2a, weatherK: 1.8,
     backdrops: [['fire_cliff', 14, 33, 2.2], ['lava_palace', 20, 36, 5.6], ['lava_lake', 8, 34, 3.1], ['emberclock_cathedral', 18, 32, 4.0], ['dancing_flames', 3.0, 22.5, 0.3, false], ['dancing_flames', 3.4, 23.0, 1.9, false], ['dancing_flames', 2.8, 22.0, 3.5, false], ['dancing_flames', 3.2, 23.5, 5.2, false], ['wall_spike', 3, 23, 1.1, false], ['emberclaw_prop', 3, 24.5, 5.8, false], ['inferno_maw', 7, 33, 0.85]],
     scatter: [['f_lava_rock', 3, 10, [0.2, 1.5, 4.6, 5.0, 6.1], 53], ['f_charred_tree', 6, 8, [6.1, 5.0, 4.6, 1.7, 0.2], 67], ['f_obsidian_spike', 3.5, 8, [0.9, 2.6, 3.5, 5.5], 71], ['inferno_boulder', 3, 5, [0.5, 1.3, 2.9, 4.2, 5.6], 83], ['inferno_tree', 6, 5, [0.1, 2.0, 3.8, 4.9, 5.9], 89]] },
-  void: { skyTop: 0x2a0d55, skyBot: 0x030108, fog: 0x12062a, fogD: 0.016, hemi: [0xb48cff, 0x0a0518, 0.6], sun: 0xd2b8ff, sunI: 2.0, rim: 0x9a5cff, accent: 0x9a5cff, exposure: 1.0, weather: 0xa066ff, weatherK: 1.5,
+  void: { amb: 0xb48cff, sunE: 1.5, skyTop: 0x2a0d55, skyBot: 0x030108, fog: 0x12062a, fogD: 0.012, hemi: [0xb48cff, 0x0a0518, 0.6], sun: 0xd2b8ff, sunI: 2.0, rim: 0x9a5cff, accent: 0x9a5cff, exposure: 1.0, weather: 0xa066ff, weatherK: 1.5,
     backdrops: [['treehouse', 17, 36, 4.25, true], ['void_chest', 1.5, 17.6, 4.712, false]], scatter: [] },
 };
 
@@ -200,11 +223,17 @@ export class Stage {
     this.host = host;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.CustomToneMapping; this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.canvas = this.renderer.domElement; this.canvas.className = 'bnCanvas'; host.appendChild(this.canvas);
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 400); this.camera = new BattleCamera(this.cam);
+    // Arena._build_environment post: glow (intensity 0.45, strength 1, bloom 0.08, HDR threshold 1.15, additive) -> ACES -> sRGB -> BCS
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.cam));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.15); this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(BCS));
     this.actors = new THREE.Group(); this.scene.add(this.actors);
     this.arenaGroup = new THREE.Group(); this.scene.add(this.arenaGroup);
     this.views = new Map(); this.partyViews = []; this.enemyViews = []; this.realm = '';
@@ -269,22 +298,33 @@ export class Stage {
     this.renderer.toneMappingExposure = D.exposure;
     this.scene.background = null; this.scene.fog = new THREE.FogExp2(D.fog, D.fogD);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: new THREE.Color(D.skyTop) }, bot: { value: new THREE.Color(D.skyBot) }, acc: { value: new THREE.Color(D.accent) } },
+      uniforms: { top: { value: new THREE.Color(D.skyTop) }, bot: { value: new THREE.Color(D.skyBot) }, acc: { value: new THREE.Color(D.accent) }, fogC: { value: new THREE.Color(D.fog) }, skyFog: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 acc; varying vec3 vD; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
-        'void main(){ vec3 d = normalize(vD); float y = d.y * .5 + .5; vec3 c = mix(bot, top, smoothstep(.35, .9, y)); c += acc * .12 * exp(-abs(d.y) * 9.); float s = step(.997, h(floor(d.xz / max(d.y, .05) * 120.))) * smoothstep(.55, .9, y); c += vec3(s * .6); gl_FragColor = vec4(c, 1.); }' }));
+        'uniform vec3 fogC; uniform float skyFog; void main(){ vec3 d = normalize(vD); float y = d.y * .5 + .5; vec3 c = mix(bot, top, smoothstep(.35, .9, y)); c += acc * .12 * exp(-abs(d.y) * 9.); float s = step(.997, h(floor(d.xz / max(d.y, .05) * 120.))) * smoothstep(.55, .9, y); c += vec3(s * .6); gl_FragColor = vec4(mix(c, fogC, skyFog), 1.); }' }));
     sky.renderOrder = -10; g.add(sky);
-    g.add(new THREE.HemisphereLight(D.hemi[0], D.hemi[1], D.hemi[2]));
-    const sun = new THREE.DirectionalLight(D.sun, D.sunI), dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-52 * Math.PI / 180, -35 * Math.PI / 180, 0, 'YXZ'));
+    // reflected light = the sky (Godot's default reflection source is the background); diffuse ambient stays the colour light.
+    // The env map is the un-fogged sky; the sky itself then takes fog_sky_affect 0.35.
+    { const es = new THREE.Scene(); es.add(sky.clone()); if (this.envRT) this.envRT.dispose(); this.envRT = this.pmrem.fromScene(es, 0, 0.1, 400); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = 1; }
+    sky.material.uniforms.skyFog.value = 0.35;
+    // Godot light units: a light of energy E lights albedo by E x N.L (Godot scales energy by PI and its Lambert divides
+    // by PI); three's Lambert divides by PI with no scale, so intensity = E x PI. Ambient: colour x 0.35 (AMBIENT_SOURCE_COLOR).
+    // One global Godot(Compatibility) -> three scale on top, measured once on the Frost battle against battle_shots
+    // battle_01 and reused unchanged for Void and Inferno: ambient x2.5, directional x1.6.
+    const K_AMB = 2.5, K_DIR = 1.6;
+    g.add(new THREE.AmbientLight(D.amb, 0.35 * Math.PI * K_AMB));
+    const sun = new THREE.DirectionalLight(D.sun, D.sunE * Math.PI * K_DIR), dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-52 * Math.PI / 180, -35 * Math.PI / 180, 0, 'YXZ'));
     sun.position.copy(dir.clone().multiplyScalar(-20)); sun.castShadow = true;
     sun.shadow.mapSize.set(1536, 1536); const sc = sun.shadow.camera; sc.left = -14; sc.right = 14; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 60; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     g.add(sun); g.add(sun.target);
-    const rimL = new THREE.DirectionalLight(D.rim, 0.5), rdir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-20 * Math.PI / 180, 150 * Math.PI / 180, 0, 'YXZ'));
+    const rimL = new THREE.DirectionalLight(D.rim, 0.5 * Math.PI * K_DIR), rdir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(-20 * Math.PI / 180, 150 * Math.PI / 180, 0, 'YXZ'));
     rimL.position.copy(rdir.clone().multiplyScalar(-20)); g.add(rimL); g.add(rimL.target);
     // floor (Arena._build_floor)
-    const fm = key === 'void' ? new THREE.MeshStandardMaterial({ color: 0x22183a, emissive: 0x560ac8, emissiveIntensity: 1, roughness: 1, metalness: 0 })
-      : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc060, emissiveIntensity: 14, roughness: 0.85 /* Godot emission #5a2408 x tex + glow; calibrated: floor mean (242,186,133) vs Godot (246,185,120) */, metalness: 0 }); })()
-      : (() => { const t = tex('art/floor_ice.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, color: 0x55657c, emissiveMap: t, emissive: 0x4090e0, emissiveIntensity: 1, roughness: 0.8 /* Godot albedo #55657c lit by FrostAtmosphere; calibrated: floor mean (28,120,195) vs Godot (29,120,199) */, metalness: 0 }); })();
+    // Arena._build_floor albedo / roughness as-is (Frost uses no emission at all). Emission recalibrated with the new
+    // lights + glow + ACES + BCS: Void floor (63,21,157) vs Godot god1_09 (66,9,172); Inferno (250,175,86) vs Godot 41 (237,171,108)
+    const fm = key === 'void' ? new THREE.MeshStandardMaterial({ color: 0x22183a, emissive: 0x2a0d55, emissiveIntensity: 2, roughness: 1, metalness: 0 })
+      : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc060, emissiveIntensity: 1.5, roughness: 0.85, metalness: 0 }); })()
+      : new THREE.MeshStandardMaterial({ map: tex('art/floor_ice.jpg', 5), color: 0x55657c, roughness: 0.8, metalness: 0 });
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.2, 96), fm); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
     if (key !== 'void') {
       const ot = tex(key === 'inferno' ? 'art/floor_lava.jpg' : 'art/floor_ice_outer.jpg', 10);
@@ -349,7 +389,7 @@ export class Stage {
   // ---- bodies
   setSize(w, h) {
     this.w = Math.max(2, w); this.h = Math.max(2, h); this.aspect = this.w / this.h;
-    this.renderer.setSize(this.w, this.h, false); this.canvas.style.width = this.w + 'px'; this.canvas.style.height = this.h + 'px';
+    this.renderer.setSize(this.w, this.h, false); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(this.w, this.h); this.canvas.style.width = this.w + 'px'; this.canvas.style.height = this.h + 'px';
     this.cam.aspect = this.aspect; this.cam.updateProjectionMatrix();
     if (this.views.size) this.fitCamera(false);
   }
@@ -426,6 +466,6 @@ export class Stage {
         p.setXYZ(i, x, y, z); } p.needsUpdate = true; }
     this._updateFx(dt);
   }
-  render() { this.renderer.render(this.scene, this.cam); }
+  render() { this.composer.render(); }
   dispose() { this.clear(); this.renderer.dispose(); this.canvas.remove(); }
 }
