@@ -79,6 +79,53 @@ const STYLE = `
 .bn .bnPick button.bnBtn{width:100%!important;flex:none!important;min-height:calc(var(--u,1)*42px)!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:calc(var(--u,1)*4px) calc(var(--u,1)*14px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bn .bnPick button.bnBtn small{display:block;font-size:calc(var(--u,1)*11px);color:${COL.silver};letter-spacing:.04em;font-family:Georgia,serif}
 @media (pointer:coarse){.bn button.bnBtn{min-height:calc(var(--u,1)*34px)}}
+/* ---- v9.19: Godot battle_screen.tscn layout 1:1 (rects measured from Godot at 1280 x 720; --u = canvas_items scale) */
+.bn{font-family:var(--tvSerif,"Cinzel"),"Cinzel",Georgia,serif}
+.bnTop{flex:0 0 calc(var(--u,1)*104px);grid-template-columns:minmax(calc(var(--u,1)*90px),1fr) auto minmax(calc(var(--u,1)*90px),1fr);column-gap:calc(var(--u,1)*12px);align-items:center;padding:calc(var(--u,1)*8px) calc(var(--u,1)*16px) calc(var(--u,1)*4px)}
+.bnBanner{height:calc(var(--u,1)*80px);max-height:calc(var(--u,1)*80px);display:flex;align-items:center;padding-right:0;letter-spacing:0;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.bnTurns{gap:calc(var(--u,1)*6px);align-items:stretch;justify-content:center;height:calc(var(--u,1)*92px)}
+.bnChip,.bnChip.cur{width:calc(var(--u,1)*80px);min-width:calc(var(--u,1)*80px);height:calc(var(--u,1)*92px);padding:calc(var(--u,1)*3px) calc(var(--u,1)*3px) calc(var(--u,1)*2px);border:0;border-radius:3px;box-shadow:inset 0 0 0 calc(var(--u,1)*2px) var(--bc);gap:calc(var(--u,1)*1px);justify-content:flex-start}
+.bnChip.cur{box-shadow:inset 0 0 0 calc(var(--u,1)*4px) var(--bc)}
+.bnChip img{width:calc(var(--u,1)*38px);height:calc(var(--u,1)*38px);border-radius:0;background:none;flex:0 0 auto}
+.bnChip.cur img{width:calc(var(--u,1)*47.2px);height:calc(var(--u,1)*48px)}
+.bnChip span{font-size:calc(var(--u,1)*10px);line-height:calc(var(--u,1)*13px);height:calc(var(--u,1)*26px);color:${COL.silverHi};text-shadow:0 2px 0 rgba(0,0,0,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:anywhere}
+.bnInfo{text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.bnBottom{padding:calc(var(--u,1)*6px) calc(var(--u,1)*12px)}
+.bnRow{grid-template-columns:minmax(calc(var(--u,1)*300px),1.1fr) minmax(calc(var(--u,1)*380px),1.4fr) calc(var(--u,1)*220px);gap:calc(var(--u,1)*10px);height:auto;align-items:stretch}
+.bnParty{gap:calc(var(--u,1)*4px)}
+.bnCard{flex:0 0 auto;padding:calc(var(--u,1)*4px) calc(var(--u,1)*12px);border:0;border-radius:3px;background:rgba(5,5,8,.82);box-shadow:inset 0 0 0 1px rgba(192,192,200,.35);gap:calc(var(--u,1)*2px);justify-content:flex-start}
+.bnCard.act{border:0;background:rgba(26,0,13,.92);box-shadow:inset 0 0 0 3px ${COL.pinkHi}}
+.bnCard.tgt{border:0;background:rgba(26,0,13,.92);box-shadow:inset 0 0 0 3px ${COL.gold}}
+.bnCard.down{opacity:.55}
+.bnNameRow{gap:calc(var(--u,1)*4px);align-items:center;height:calc(var(--u,1)*24px)}
+.bnName{font-size:calc(var(--u,1)*17px);line-height:calc(var(--u,1)*24px);text-shadow:0 2px 0 rgba(0,0,0,.8);flex:1 1 auto;min-width:0}
+.bnStat{font-size:calc(var(--u,1)*12px);line-height:calc(var(--u,1)*17px);min-width:calc(var(--u,1)*60px);max-width:none;text-align:right;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.bnBar{height:calc(var(--u,1)*18px);background:rgba(0,0,0,.7);border:1px solid rgba(191,191,199,.5);flex:0 0 auto}
+.bnBar.mp,.bnBar.sm{height:calc(var(--u,1)*14px)}
+.bnBar .gh{background:rgba(255,217,217,.9)}
+.bnBar b{font-family:inherit;font-size:calc(var(--u,1)*13px);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.9)}
+.bnBar.mp b,.bnBar.sm b{font-size:calc(var(--u,1)*11px)}
+.bnMid{padding:0;background:rgba(5,5,8,.9);border:1px solid rgba(255,0,128,.45);border-radius:2px}
+.bnEnemies{gap:calc(var(--u,1)*3px);display:flex;flex-direction:column}
+.bnEnemy{margin-bottom:0;padding:calc(var(--u,1)*2px) calc(var(--u,1)*8px);gap:calc(var(--u,1)*1px);background:rgba(5,5,8,.75);box-shadow:inset 0 0 0 1px var(--bc)}
+.bnEnemy .bnNameRow{height:calc(var(--u,1)*22px)}
+.bnEnemy .bnName{font-size:calc(var(--u,1)*16px);line-height:calc(var(--u,1)*22px)}
+.bnEnemy.sel{border:0;background:rgba(36,0,15,.95);box-shadow:inset 0 0 0 3px ${COL.gold}}
+/* CommandPanel (238 tall) is centred on its 212 px holder and overflows it, as in Godot */
+.bnCmd{align-self:center;margin:calc(var(--u,1)*-13px) 0;gap:calc(var(--u,1)*4px);padding:0;background:rgba(5,5,8,.9);border:1px solid rgba(255,0,128,.45);border-radius:2px}
+.bn button.bnBtn{flex:0 0 auto;height:calc(var(--u,1)*44px);min-height:calc(var(--u,1)*44px);padding:0 calc(var(--u,1)*28px);font-size:calc(var(--u,1)*17px);letter-spacing:0;white-space:pre;background:rgba(10,10,13,.88);border:0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(192,192,200,.35);color:${COL.silverHi}}
+.bn button.bnBtn:hover,.bn button.bnBtn.hot{border:0;background:rgba(46,0,23,.95);box-shadow:inset 0 0 0 2px ${COL.pink};color:#fff}
+.bn button.bnBtn:focus-visible,.bn button.bnBtn:focus{outline:0;box-shadow:inset 0 0 0 2px ${COL.pinkHi};color:#fff}
+.bn button.bnBtn:active{background:${COL.pink};box-shadow:inset 0 0 0 2px ${COL.pinkHi};color:#000}
+.bnSub,.bnSub.on{inset:0;padding:0;background:rgba(5,5,8,.9);border-radius:0;gap:0}
+.bnSub.on{display:block}
+.bnSubL{gap:calc(var(--u,1)*3px);overflow:hidden;height:100%}
+.bnSubT{font-size:calc(var(--u,1)*16px);line-height:calc(var(--u,1)*22px);color:${COL.silverHi};letter-spacing:0;white-space:pre;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.bnSubL .bnBtn{width:calc(var(--u,1)*230px)!important;height:calc(var(--u,1)*41px)!important;min-height:calc(var(--u,1)*41px)!important;font-size:calc(var(--u,1)*15px)!important}
+.bnSubD{display:none}
+.bnClip{display:block;overflow:hidden;white-space:pre;min-width:0;flex:1 1 auto}
+.bnHint{margin-top:calc(var(--u,1)*2px);height:calc(var(--u,1)*20px);font-size:calc(var(--u,1)*13px);color:rgba(204,204,214,.9);letter-spacing:0;white-space:pre;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+@media (pointer:coarse){.bn button.bnBtn{min-height:calc(var(--u,1)*44px)}}
 `;
 
 const STATUS_COL = { burn: [1, 0.55, 0.15], haste: [1, 0.4, 0.35], lifesteal: [1, 0.4, 0.35] };
@@ -108,9 +155,8 @@ export class Hud {
   /** HUD scaling: --u is the screen size relative to the 1024 x 576 design; every size in the stylesheet is a multiple of it. */
   layout() {
     const w = window.innerWidth, hh = window.innerHeight, coarse = matchMedia('(pointer:coarse)').matches;
-    let u = Math.min(w / 1024, hh / 576); u = Math.min(1.9, Math.max(coarse ? 0.72 : 0.6, u));
-    // never let the bars take more than ~58% of a short screen: the 3D band keeps at least 40%
-    while (u > 0.45 && (84 + 174 + 8 + 22) * u > hh * 0.6) u -= 0.02;
+    // Godot: stretch mode canvas_items / expand on the 1280 x 720 base, so every UI size is base px x this scale
+    void coarse; const u = Math.min(w / 1280, hh / 720);
     this.u = u; this.root.style.setProperty('--u', u.toFixed(3));
     const r = this.stageRect(); if (this.onLayout) this.onLayout(r);
     this._fitResult(); this._fitBanner();
@@ -134,7 +180,8 @@ export class Hud {
   }
   _card(b, enemy) {
     const c = el('div', 'bnCard' + (enemy ? ' bnEnemy' : '')); c.dataset.uid = b.uid;
-    const acc = b.def.accent, hpFill = enemy ? `linear-gradient(#ff2a4a,#d60f35)` : css(mix([acc[0] * 0.9 + 0.1, acc[1] * 0.35, acc[2] * 0.35], [1, 0, 0.5], 0.35));
+    if (enemy) c.style.setProperty('--bc', `rgba(${css(b.def.accent).slice(4, -1)},.6)`);
+    const acc = b.def.accent, hpFill = enemy ? css([0.9, 0.12, 0.25]) : css(mix([acc[0] * 0.9 + 0.1, acc[1] * 0.35, acc[2] * 0.35], [1, 0, 0.5], 0.35));
     const row = el('div', 'bnNameRow'); const name = el('span', 'bnName', b.display_name), stat = el('span', 'bnStat'); row.append(name, stat); c.appendChild(row);
     const hp = this._bar(enemy ? 'sm' : '', hpFill); c.appendChild(hp);
     let mp = null; if (!enemy) { mp = this._bar('mp', css([0.25, 0.5, 1])); c.appendChild(mp); }
@@ -165,7 +212,7 @@ export class Hud {
     this.turns.innerHTML = ''; if (!this.core) return;
     this.core.previewOrder(this.core.rules.preview_count).forEach((b, i) => {
       const acc = b.def.accent, chip = el('div', 'bnChip' + (i === 0 ? ' cur' : ''));
-      chip.style.background = css([acc[0] * 0.35, acc[1] * 0.35, acc[2] * 0.35]); chip.style.borderColor = i === 0 ? COL.gold : (b.is_enemy ? 'rgb(255,89,77)' : 'rgb(191,230,255)');
+      chip.style.background = css([acc[0] * 0.35, acc[1] * 0.35, acc[2] * 0.35]); chip.style.setProperty('--bc', i === 0 ? COL.gold : (b.is_enemy ? 'rgb(255,89,77)' : 'rgb(191,230,255)')); chip.style.background = `rgba(${css([acc[0] * 0.35, acc[1] * 0.35, acc[2] * 0.35]).slice(4, -1)},.92)`;
       const img = el('img'); img.alt = ''; img.src = artUrl(`portraits/${b.def.portrait ? (b.is_enemy || b.def.portrait.startsWith('battle_') ? 'battle/' : '') + b.def.portrait : 'orc'}.jpg`); img.onerror = () => { img.style.visibility = 'hidden'; };
       chip.append(img, el('span', '', b.display_name)); this.turns.appendChild(chip);
     });
@@ -175,7 +222,7 @@ export class Hud {
   say(text, color = COL.silverHi) { this.banner.textContent = text; this.banner.style.color = color; this.banner.style.opacity = 1; this.banner.style.transition = 'none'; this.bannerLeft = 1.3; this._fitBanner(); }
   _fitBanner() {
     const b = this.banner; if (!b.textContent) return; let px = 18 * this.u; const min = 11 * this.u; b.style.fontSize = px + 'px';
-    while (px > min && b.scrollHeight > 66 * this.u) { px -= 1; b.style.fontSize = px + 'px'; }
+    while (px > min && b.scrollHeight > 80 * this.u) { px -= 1; b.style.fontSize = px + 'px'; }
   }
   // BattleScreen._info_text() in the Info label (font 14, min 90 x 64, clip_text, not clickable): the third line
   // ("Reset   [R]") does not fit the 64 px box, so Godot shows the first two.
@@ -208,7 +255,7 @@ export class Hud {
   subOpen() { return this.sub.classList.contains('on'); }
   _openSub(title) { this.subL.innerHTML = ''; const t = el('div', 'bnSubT', title); this.subL.appendChild(t); this.subD.textContent = ''; this.subBtns = []; this.sub.classList.add('on'); this.enemyBox.style.visibility = 'hidden'; }
   _subBtn(text, ok, desc, cb) {
-    const b = el('button', 'bnBtn', text); b.type = 'button'; b.disabled = !ok; b.onclick = cb; b.onfocus = b.onmouseenter = () => { this.subD.textContent = desc; };
+    const b = el('button', 'bnBtn'); b.appendChild(el('span', 'bnClip', text)); b.type = 'button'; b.disabled = !ok; /* clip_text: cut at the 28 px content margin */ b.onclick = cb; b.onfocus = b.onmouseenter = () => { this.subD.textContent = desc; };
     this.subL.appendChild(b); this.subBtns.push(b); return b;
   }
   showAbilities(actor) {

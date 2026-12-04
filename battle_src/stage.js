@@ -17,7 +17,7 @@ const lerpExp = (rate, dt) => 1 - Math.exp(-dt * rate);
 export class BattleCamera {
   constructor(cam) {
     this.cam = cam;
-    Object.assign(this, { wideFov: 36, fitMargin: 1.0, fitMinDistance: 6, fitPad: 0.55, victoryMargin: 0.8, victorySide: 1.2, positionSpeed: 3.2, lookSpeed: 5, fovSpeed: 3, swayAmount: 0.05, swayRate: 0.55, shakeMagnitude: 0.45, shakeDecay: 2.6 });
+    Object.assign(this, { wideFov: 36, fitMargin: 0.88, fitMinDistance: 6, fitPad: 0.6, /* battle_camera.gd fit_margin / fit_pad */ victoryMargin: 0.8, victorySide: 1.2, positionSpeed: 3.2, lookSpeed: 5, fovSpeed: 3, swayAmount: 0.05, swayRate: 0.55, shakeMagnitude: 0.45, shakeDecay: 2.6 });
     this.widePos = new THREE.Vector3(0, 4.6, 11.8); this.wideLook = new THREE.Vector3(0, 0.7, 0.3);
     this.baseDir = this.widePos.clone().sub(this.wideLook).normalize();
     this.goalPos = this.widePos.clone(); this.goalLook = this.wideLook.clone(); this.goalFov = this.wideFov;
@@ -284,7 +284,7 @@ export class Stage {
     // floor (Arena._build_floor)
     const fm = key === 'void' ? new THREE.MeshStandardMaterial({ color: 0x22183a, emissive: 0x560ac8, emissiveIntensity: 1, roughness: 1, metalness: 0 })
       : key === 'inferno' ? (() => { const t = tex('art/floor_lava.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc060, emissiveIntensity: 14, roughness: 0.85 /* Godot emission #5a2408 x tex + glow; calibrated: floor mean (242,186,133) vs Godot (246,185,120) */, metalness: 0 }); })()
-      : new THREE.MeshStandardMaterial({ map: tex('art/floor_ice.jpg', 5), color: 0x9fb0c4, emissive: 0x0a1622, emissiveIntensity: 0.8, roughness: 0.8, metalness: 0 });
+      : (() => { const t = tex('art/floor_ice.jpg', 5); return new THREE.MeshStandardMaterial({ map: t, color: 0x55657c, emissiveMap: t, emissive: 0x4090e0, emissiveIntensity: 1, roughness: 0.8 /* Godot albedo #55657c lit by FrostAtmosphere; calibrated: floor mean (28,120,195) vs Godot (29,120,199) */, metalness: 0 }); })();
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.2, 96), fm); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
     if (key !== 'void') {
       const ot = tex(key === 'inferno' ? 'art/floor_lava.jpg' : 'art/floor_ice_outer.jpg', 10);
