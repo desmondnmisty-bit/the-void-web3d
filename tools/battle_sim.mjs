@@ -14,7 +14,8 @@ function winRate(id, runs, diff) {
   }
   return { rate: wins / runs, turns: turns / runs };
 }
-const bands = { frost_patrol: [0.85, 0.95], frost_ambush: [0.65, 0.80], inferno_pack: [0.45, 0.60], frost_colossus: [0.20, 0.35], frost_titan: [0.28, 0.45], inferno_harpwarden: [0.22, 0.40], abyss_queen: [0.18, 0.36] };
+const bands = { frost_patrol: [0.85, 0.95], frost_ambush: [0.65, 0.80], inferno_pack: [0.45, 0.60], frost_colossus: [0.20, 0.35], frost_titan: [0.28, 0.45], inferno_harpwarden: [0.22, 0.40], abyss_queen: [0.18, 0.36],
+  void_god: [0.14, 0.32], void_god_2: [0.14, 0.32], void_god_3: [0.14, 0.32], void_god_4: [0.14, 0.34], void_god_5: [0.14, 0.34], inferno_ashwing: [0.50, 0.68], inferno_rune_gaol: [0.45, 0.63] };
 const runs = +process.argv[2] || 300; let ok = true; const report = {};
 for (const [id, [lo, hi]] of Object.entries(bands)) {
   const { rate, turns } = winRate(id, runs, '');

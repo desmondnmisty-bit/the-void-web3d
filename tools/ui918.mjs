@@ -51,7 +51,7 @@ const ctx = await __nc(await b.newContext({ viewport: { width: 1024, height: 576
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'ui');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(1500);
-ok('TVui loaded, version 9.18', await pg.evaluate(() => !!window.TVui && /9\.18/.test(TVx.version)));
+ok('TVui loaded, version 9.18', await pg.evaluate(() => !!window.TVui && /9\.1[89]/.test(TVx.version)));
 await startRun(pg, 'archer');
 await pg.keyboard.press('Escape'); await sleep(500);
 const pa = await pg.evaluate(() => ({ shown: document.getElementById('pause').classList.contains('show'), txt: document.getElementById('tvAutoAtk') && document.getElementById('tvAutoAtk').textContent, order: [...document.querySelectorAll('#pause .menu-btns button')].map((b) => b.textContent) }));

@@ -8,7 +8,7 @@
 // Rewards: Void Shards through TVx.grant, rolled items through TVx.grantItem (owned / locked = consolation shards), same tables as chests.
 (() => {
   'use strict';
-  const URL_BUNDLE = new URL('../battle/battle.js', import.meta.url).href + '?v=915';
+  const URL_BUNDLE = new URL('../battle/battle.js', import.meta.url).href + '?v=919';
   const Q = new URLSearchParams(location.search);
   const FX = () => window.TVfx, W = () => window.TVw;
   let mod = null, loading = null, openNow = false;
@@ -19,7 +19,7 @@
     frost: { arena1: 'frost_patrol', arena2: 'frost_ambush', lair: 'frost_colossus', shrine: 'frost_titan' },
     inferno: { arena1: 'inferno_pack', arena2: 'inferno_pack', lair: 'inferno_harpwarden', shrine: 'abyss_queen' },
   };
-  const LABEL = { frost_patrol: 'Frost Patrol', frost_ambush: 'Frost Ambush', inferno_pack: 'Inferno Pack', frost_colossus: 'Frostfire Colossus', frost_titan: 'Frostfire Titan', inferno_harpwarden: 'Infernal Harpwarden', abyss_queen: 'Neon Abyss Queen' };
+  const LABEL = { frost_patrol: 'Frost Patrol', frost_ambush: 'Frost Ambush', inferno_pack: 'Inferno Pack', frost_colossus: 'Frostfire Colossus', frost_titan: 'Frostfire Titan', inferno_harpwarden: 'Infernal Harpwarden', abyss_queen: 'Neon Abyss Queen', inferno_ashwing: 'Ashwing Ambush', inferno_rune_gaol: 'The Rune-Gaol' };
 
   async function open(opts = {}) {
     if (openNow) return; openNow = true;

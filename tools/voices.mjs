@@ -46,7 +46,7 @@ const ctx = await __nc(await b.newContext({ viewport: { width: 1024, height: 576
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'voices');
 await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(1500);
-ok('TVvoice loaded, version 9.17', await pg.evaluate(() => !!window.TVvoice && /9\.1[78]/.test(TVx.version) && TVx.voice === TVvoice));
+ok('TVvoice loaded, version 9.17', await pg.evaluate(() => !!window.TVvoice && /9\.1[789]/.test(TVx.version) && TVx.voice === TVvoice));
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
 await sleep(700); await pg.click('.hero[data-hero=archer]');
 await until(pg, () => TV.state === 'play' && !TV.cine && TV.enemies.length > 0, 600000);

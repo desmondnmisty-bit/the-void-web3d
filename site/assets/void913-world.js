@@ -566,7 +566,7 @@ body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));ri
     document.body.classList.toggle('tvw-world', S.on);
     if (!S.on) return;
     S.lay = LAYOUT[e];
-    try { buildWorld(e, P); }
+    try { buildWorld(e, P); if (window.TVscenery) TVscenery.world(e, P, { addCircle, occ, far: S.far }); }
     catch (err) { console.warn('[TVw] overworld build failed, falling back to the ring arena', err); S.on = false; document.body.classList.remove('tvw-world'); }
   }
 

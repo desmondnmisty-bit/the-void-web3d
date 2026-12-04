@@ -89,6 +89,7 @@ export class ActorView {
     try {
       await rig.setup(modelUrl(v.model), (v.model_scale || 1) * (d.model_scale_mult || 1));
       if (b.is_enemy) {
+        rig.applyEnemyDef(v); // BattleActorView.setup -> ModelRig.apply_enemy_def
         if (v.clip_donor) await rig.borrowClips(modelUrl('frostfire_titan_clips'), v.clip_donor_clips || []);
         if (v.hybrid && rig.mixer) { rig.procAttackTime = v.windup || 0.6; rig.enableProcedural(true); }
         else if (v.procedural || !rig.mixer) { rig.procAttackTime = v.windup || 0.6; rig.enableProcedural(false); }
@@ -134,6 +135,12 @@ export class ActorView {
     return len;
   }
   flash(color, strength, duration) { if (this.rig) this.rig.flash(color, strength, duration); }
+  // Phase shift (Godot BattleActorView.play_phase): the BattlerDef phase clip (procedural Roar on static models), then a long pulse.
+  playPhase() {
+    const d = this.battler && this.battler.def, clip = d && d.phase_anim ? d.phase_anim : 'Roar';
+    if (this.rig) { if (this.rig.hasAnim(clip)) this.rig.play(clip, true, 0.08); else if (this.rig.hasAnim('Roar')) this.rig.play('Roar', true, 0.08); }
+    this.flash(this.accent, 0.9, 0.8);
+  }
   reactHit(heavy) {
     this.flash(new THREE.Color(1, 1, 1), heavy ? 1 : 0.85, 0.16);
     if (this.rig && !this.defeated) { const clip = this.rig.hasAnim('HitReact') ? 'HitReact' : 'Hit'; if (this.rig.hasAnim(clip)) this.rig.play(clip, true, 0.04); }
@@ -169,6 +176,8 @@ function dotTexture() {
 }
 const REALMS = {
   frost: { bg: 0x0a1d3d, fog: 0x0d2b57, fogD: 0.016, hemi: [0xaed4ff, 0x1c3566, 1.05], sun: [0xdbeaff, 2.4], floor: 'art/floor_ice.jpg', outer: 'art/floor_ice_outer.jpg', rim: 0xdff3ff, pillar: 0x1d63e0, pillarEm: 0x0a2f8a, tree: 'f_pine_a', snow: 0xffffff, accent: 0x6fc8ff },
+  // v9.19: the Void Draw realm (Godot BattleEncounter.realm "void" -> Arena.build("void"); palette = the bundle's void RealmDef)
+  void: { bg: 0x2a0d55, fog: 0x12062a, fogD: 0.016, hemi: [0xb48cff, 0x0a0518, 0.95], sun: [0xd2b8ff, 2.0], floor: '', outer: '', ground: 0x1c1430, rim: 0x9a5cff, pillar: 0x140a26, pillarEm: 0x4a1a9a, tree: 'f_obsidian_spike', snow: 0xb48cff, accent: 0x9a5cff },
   inferno: { bg: 0x2a0904, fog: 0x3d0f05, fogD: 0.017, hemi: [0xffb080, 0x4a1208, 1.0], sun: [0xffc9a0, 2.2], floor: 'art/floor_lava.jpg', outer: 'art/floor_lava.jpg', rim: 0xff8a30, pillar: 0x2b1411, pillarEm: 0x6a1a05, tree: 'f_charred_tree', snow: 0xffa040, accent: 0xff7a2a },
 };
 
@@ -236,9 +245,9 @@ export class Stage {
     while (this.arenaGroup.children.length) { const o = this.arenaGroup.children.pop(); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
     this.scene.background = new THREE.Color(R.bg); this.scene.fog = new THREE.FogExp2(R.fog, R.fogD);
     const g = this.arenaGroup, tl = new THREE.TextureLoader();
-    const tex = (p, rep) => { const t = tl.load(artUrl(p)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-    const outer = new THREE.Mesh(new THREE.CircleGeometry(95, 48), new THREE.MeshStandardMaterial({ map: tex(R.outer, 14), roughness: 0.85, metalness: 0.05, color: realm === 'frost' ? 0x8fa8d6 : 0xaa6a50 })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.04; outer.receiveShadow = true; g.add(outer);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(21, 64), new THREE.MeshStandardMaterial({ map: tex(R.floor, 5), roughness: realm === 'frost' ? 0.35 : 0.6, metalness: realm === 'frost' ? 0.25 : 0.1, emissive: realm === 'inferno' ? 0x7a2208 : 0x0a2a5a, emissiveMap: realm === 'inferno' ? tex(R.floor, 5) : null, emissiveIntensity: realm === 'inferno' ? 0.55 : 0.25 }));
+    const tex = (p, rep) => { if (!p) return null; const t = tl.load(artUrl(p)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const outer = new THREE.Mesh(new THREE.CircleGeometry(95, 48), new THREE.MeshStandardMaterial({ map: tex(R.outer, 14), roughness: realm === 'void' ? 0.35 : 0.85, metalness: realm === 'void' ? 0.4 : 0.05, color: realm === 'void' ? R.ground : realm === 'frost' ? 0x8fa8d6 : 0xaa6a50 })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.04; outer.receiveShadow = true; g.add(outer);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(21, 64), new THREE.MeshStandardMaterial({ map: tex(R.floor, 5), color: realm === 'void' ? R.ground : 0xffffff, roughness: realm === 'frost' || realm === 'void' ? 0.35 : 0.6, metalness: realm === 'frost' ? 0.25 : realm === 'void' ? 0.4 : 0.1, emissive: realm === 'inferno' ? 0x7a2208 : realm === 'void' ? 0x2a0d55 : 0x0a2a5a, emissiveMap: realm === 'inferno' ? tex(R.floor, 5) : null, emissiveIntensity: realm === 'inferno' ? 0.55 : 0.25 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(21, 0.16, 8, 96), new THREE.MeshBasicMaterial({ color: R.rim, toneMapped: false })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.1; g.add(rim);
     const pm = new THREE.MeshStandardMaterial({ color: R.pillar, emissive: R.pillarEm, emissiveIntensity: 0.9, roughness: 0.5, metalness: realm === 'frost' ? 0.2 : 0.1 });

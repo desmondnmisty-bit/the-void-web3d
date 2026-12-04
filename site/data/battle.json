@@ -365,6 +365,61 @@
    "radius": 7.0,
    "sfx": "sting_ymir"
   },
+  "gor_abyssal_verdict": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 56.0,
+   "description": "Signature: both fists into the floor; the whole party is thrown down.",
+   "display_name": "Abyssal Verdict",
+   "duration": 0.0,
+   "effect": {
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "gor_abyssal_verdict",
+   "radius": 5.0,
+   "sfx": "slam"
+  },
+  "gor_gaol_hammer": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 54.0,
+   "description": "A jailer's overhead blow that rings the target senseless (stun).",
+   "display_name": "Gaol-Hammer",
+   "duration": 0.0,
+   "effect": {
+    "stun": 2.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "gor_gaol_hammer",
+   "radius": 0.0,
+   "sfx": "slam"
+  },
+  "gor_rune_carapace": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 14.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Its runes flare and lock into plate: +35 defence for three turns.",
+   "display_name": "Rune Carapace",
+   "duration": 0.0,
+   "effect": {
+    "armor": 35,
+    "armor_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "gor_rune_carapace",
+   "radius": 0.0,
+   "sfx": "shatter"
+  },
   "ice_hammer_slam": {
    "charge_damage": 53.0,
    "charge_time": 0.9,
@@ -383,6 +438,154 @@
    "radius": 3.8,
    "sfx": "slam"
   },
+  "ilv_cinder_rain": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 30.0,
+   "description": "Signature: from high above, a rain of cinders burns the whole party.",
+   "display_name": "Cinder Rain",
+   "duration": 0.0,
+   "effect": {
+    "dps": 18.0,
+    "ignite": 6.0,
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ilv_cinder_rain",
+   "radius": 6.0,
+   "sfx": "magic"
+  },
+  "ilv_ember_dart": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 0.0,
+   "cost": 0.0,
+   "damage": 17.0,
+   "description": "A flicked coal from her cupped hands. Her basic attack, from range.",
+   "display_name": "Ember Dart",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ilv_ember_dart",
+   "radius": 0.0,
+   "sfx": "fire_hit"
+  },
+  "ilv_ember_volley": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 6.0,
+   "cost": 0.0,
+   "damage": 12.0,
+   "description": "Three embers thrown while she hovers; the last one sets its target burning.",
+   "display_name": "Ember Volley",
+   "duration": 0.0,
+   "effect": {
+    "dps": 14.0,
+    "ignite": 4.0,
+    "shots": 3
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ilv_ember_volley",
+   "radius": 0.0,
+   "sfx": "release"
+  },
+  "ilv_thermal_rise": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 14.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "She rides the heat off the lava and moves faster for three turns.",
+   "display_name": "Thermal Rise",
+   "duration": 6.0,
+   "effect": {
+    "move_mul": 1.35
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "ilv_thermal_rise",
+   "radius": 0.0,
+   "sfx": "wingbeat"
+  },
+  "krg_avalanche_sweep": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 10.0,
+   "cost": 0.0,
+   "damage": 26.0,
+   "description": "A wide sweep of rock and ice that chills the whole party.",
+   "display_name": "Avalanche Sweep",
+   "duration": 0.0,
+   "effect": {
+    "chill": 4.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "krg_avalanche_sweep",
+   "radius": 5.0,
+   "sfx": "shatter"
+  },
+  "krg_rime_bulwark": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 16.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Blue rime grows over its shoulders: +30 defence for three turns.",
+   "display_name": "Rime Bulwark",
+   "duration": 0.0,
+   "effect": {
+    "armor": 30,
+    "armor_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "krg_rime_bulwark",
+   "radius": 0.0,
+   "sfx": "shatter"
+  },
+  "krg_skullbreaker": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 45.0,
+   "description": "A basalt fist straight down on one head (stun).",
+   "display_name": "Skullbreaker",
+   "duration": 0.0,
+   "effect": {
+    "stun": 2.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "krg_skullbreaker",
+   "radius": 0.0,
+   "sfx": "slam"
+  },
+  "krg_tectonic_maw": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 25.0,
+   "cost": 0.0,
+   "damage": 30.0,
+   "description": "Signature: the floor splits like a mouth and slams shut; the party is stunned.",
+   "display_name": "Tectonic Maw",
+   "duration": 0.0,
+   "effect": {
+    "special": true,
+    "stun": 2.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "krg_tectonic_maw",
+   "radius": 7.0,
+   "sfx": "slam"
+  },
   "lion_pounce": {
    "charge_damage": 0.0,
    "charge_time": 0.0,
@@ -398,6 +601,243 @@
    "id": "lion_pounce",
    "radius": 0.0,
    "sfx": "hit_big"
+  },
+  "mol_caldera_eruption": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 22.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "Signature: the ground under the party erupts; long, deep burns.",
+   "display_name": "Caldera Eruption",
+   "duration": 0.0,
+   "effect": {
+    "dps": 15.0,
+    "ignite": 6.0,
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "mol_caldera_eruption",
+   "radius": 7.0,
+   "sfx": "slam"
+  },
+  "mol_forge_mend": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Fresh lava fills its cracks and closes its wounds.",
+   "display_name": "Forge Mend",
+   "duration": 0.0,
+   "effect": {
+    "heal": 80
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "mol_forge_mend",
+   "radius": 0.0,
+   "sfx": "magic"
+  },
+  "mol_furnace_heart": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "Molten Core special: its heart opens and drinks heat from every blow it lands.",
+   "display_name": "Furnace Heart",
+   "duration": 8.0,
+   "effect": {
+    "lifesteal": 0.35,
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "mol_furnace_heart",
+   "radius": 0.0,
+   "sfx": "roar"
+  },
+  "mol_magma_fist": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 8.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "A molten fist that leaves the target burning.",
+   "display_name": "Magma Fist",
+   "duration": 0.0,
+   "effect": {
+    "dps": 14.0,
+    "ignite": 4.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "mol_magma_fist",
+   "radius": 0.0,
+   "sfx": "fire_hit"
+  },
+  "mol_slag_tide": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 26.0,
+   "description": "A wave of slag across the floor; everyone it touches burns.",
+   "display_name": "Slag Tide",
+   "duration": 0.0,
+   "effect": {
+    "dps": 10.0,
+    "ignite": 4.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "mol_slag_tide",
+   "radius": 5.0,
+   "sfx": "fire_hit"
+  },
+  "nyx_ashfall_dive": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 16.0,
+   "cost": 0.0,
+   "damage": 64.0,
+   "description": "Signature: she climbs into the ash-clouds and drops on one target.",
+   "display_name": "Ashfall Dive",
+   "duration": 0.0,
+   "effect": {
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "nyx_ashfall_dive",
+   "radius": 0.0,
+   "sfx": "hit_big"
+  },
+  "nyx_skyward_veil": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "She beats up out of reach; the next blow at her finds only ash.",
+   "display_name": "Skyward Veil",
+   "duration": 2.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "nyx_skyward_veil",
+   "radius": 0.0,
+   "sfx": "wingbeat"
+  },
+  "nyx_twin_talon": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 6.0,
+   "cost": 0.0,
+   "damage": 21.0,
+   "description": "Two raking lunges, in and out before the target can turn.",
+   "display_name": "Twin-Talon Lunge",
+   "duration": 0.0,
+   "effect": {
+    "shots": 2
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "nyx_twin_talon",
+   "radius": 0.0,
+   "sfx": "swing"
+  },
+  "orv_abyssal_ward": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 18.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "The seals on its hide light up and drink the next blows (shield 90).",
+   "display_name": "Abyssal Ward",
+   "duration": 0.0,
+   "effect": {
+    "shield": 90,
+    "shield_time": 6.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "orv_abyssal_ward",
+   "radius": 0.0,
+   "sfx": "shatter"
+  },
+  "orv_seal_brand": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 10.0,
+   "cost": 0.0,
+   "damage": 32.0,
+   "description": "A rune burned into the target: it can only Attack on its next turn (seal).",
+   "display_name": "Seal Brand",
+   "duration": 0.0,
+   "effect": {
+    "seal": 2.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "orv_seal_brand",
+   "radius": 0.0,
+   "sfx": "magic"
+  },
+  "orv_seven_seals": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 25.0,
+   "cost": 0.0,
+   "damage": 22.0,
+   "description": "Signature: seven runes close around the party; everyone it seals can only Attack.",
+   "display_name": "Seven Seals",
+   "duration": 0.0,
+   "effect": {
+    "seal": 2.0,
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "orv_seven_seals",
+   "radius": 7.0,
+   "sfx": "harp"
+  },
+  "orv_unsealed_verdict": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 40.0,
+   "description": "Last-seal special: everything the seals held back, on the whole party.",
+   "display_name": "Unsealed Verdict",
+   "duration": 0.0,
+   "effect": {
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "orv_unsealed_verdict",
+   "radius": 7.0,
+   "sfx": "slam"
+  },
+  "orv_warden_slam": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 8.0,
+   "cost": 0.0,
+   "damage": 48.0,
+   "description": "The full weight of the Warden, wings and all, on one target.",
+   "display_name": "Warden Slam",
+   "duration": 0.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "orv_warden_slam",
+   "radius": 0.0,
+   "sfx": "slam"
   },
   "tail_strike": {
    "charge_damage": 0.0,
@@ -417,6 +857,95 @@
    "id": "tail_strike",
    "radius": 0.0,
    "sfx": "fire_hit"
+  },
+  "vae_ascend": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 0.0,
+   "description": "It climbs above the ash-clouds; the next blow misses.",
+   "display_name": "Ascend",
+   "duration": 2.0,
+   "effect": {},
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "vae_ascend",
+   "radius": 0.0,
+   "sfx": "wingbeat"
+  },
+  "vae_black_sky": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 24.0,
+   "description": "Skyrender special: three dives in a row on one target.",
+   "display_name": "Black Sky Barrage",
+   "duration": 0.0,
+   "effect": {
+    "shots": 3,
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "vae_black_sky",
+   "radius": 0.0,
+   "sfx": "hit_big"
+  },
+  "vae_plummeting_dark": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 20.0,
+   "cost": 0.0,
+   "damage": 78.0,
+   "description": "Signature: you hear its wings once, then it lands on you.",
+   "display_name": "Plummeting Dark",
+   "duration": 0.0,
+   "effect": {
+    "special": true
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "vae_plummeting_dark",
+   "radius": 0.0,
+   "sfx": "hit_big"
+  },
+  "vae_raking_descent": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 6.0,
+   "cost": 0.0,
+   "damage": 20.0,
+   "description": "Two passes from above, claws first.",
+   "display_name": "Raking Descent",
+   "duration": 0.0,
+   "effect": {
+    "shots": 2
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "vae_raking_descent",
+   "radius": 0.0,
+   "sfx": "swing"
+  },
+  "vae_wingstorm": {
+   "charge_damage": 0.0,
+   "charge_time": 0.0,
+   "cooldown": 12.0,
+   "cost": 0.0,
+   "damage": 22.0,
+   "description": "One beat of its wings drives freezing ash across the party.",
+   "display_name": "Wingstorm",
+   "duration": 0.0,
+   "effect": {
+    "chill": 2.0
+   },
+   "full_damage": 0.0,
+   "icon": "",
+   "id": "vae_wingstorm",
+   "radius": 5.0,
+   "sfx": "wingbeat"
   }
  },
  "default_party": [
@@ -486,6 +1015,7 @@
     "neon_abyss_queen",
     "scorpion"
    ],
+   "fused_god_index": -1,
    "id": "abyss_queen",
    "item_counts": [
     3,
@@ -498,9 +1028,11 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "boss",
    "party": [],
    "realm": "inferno",
-   "title": "The Neon Abyss Queen"
+   "title": "The Neon Abyss Queen",
+   "uses_fusion_name": false
   },
   "frost_ambush": {
    "bonus_table": "gold_chest",
@@ -510,6 +1042,7 @@
     "ice_warrior",
     "ice_queen"
    ],
+   "fused_god_index": -1,
    "id": "frost_ambush",
    "item_counts": [
     3,
@@ -522,9 +1055,11 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "",
    "party": [],
    "realm": "frost",
-   "title": "Frost Ambush"
+   "title": "Frost Ambush",
+   "uses_fusion_name": false
   },
   "frost_colossus": {
    "bonus_table": "ice_chest",
@@ -534,6 +1069,7 @@
     "frostfire_colossus",
     "spirit"
    ],
+   "fused_god_index": -1,
    "id": "frost_colossus",
    "item_counts": [
     3,
@@ -546,9 +1082,11 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "boss",
    "party": [],
    "realm": "frost",
-   "title": "The Ice Colossus"
+   "title": "The Ice Colossus",
+   "uses_fusion_name": false
   },
   "frost_patrol": {
    "bonus_table": "",
@@ -558,6 +1096,7 @@
     "spirit_gale",
     "sprite"
    ],
+   "fused_god_index": -1,
    "id": "frost_patrol",
    "item_counts": [
     3,
@@ -570,9 +1109,11 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "",
    "party": [],
    "realm": "frost",
-   "title": "Frost Patrol"
+   "title": "Frost Patrol",
+   "uses_fusion_name": false
   },
   "frost_titan": {
    "bonus_table": "ice_chest",
@@ -582,6 +1123,7 @@
     "frostfire_titan",
     "spirit_gale"
    ],
+   "fused_god_index": -1,
    "id": "frost_titan",
    "item_counts": [
     3,
@@ -594,9 +1136,37 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "boss",
    "party": [],
    "realm": "frost",
-   "title": "The Frostfire Titan"
+   "title": "The Frostfire Titan",
+   "uses_fusion_name": false
+  },
+  "inferno_ashwing": {
+   "bonus_table": "",
+   "can_run": true,
+   "enemies": [
+    "winged_demoness",
+    "crimson_hellwing"
+   ],
+   "fused_god_index": -1,
+   "id": "inferno_ashwing",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "inferno",
+   "title": "Ashwing Ambush",
+   "uses_fusion_name": false
   },
   "inferno_harpwarden": {
    "bonus_table": "",
@@ -606,6 +1176,7 @@
     "infernal_harpwarden",
     "lioness"
    ],
+   "fused_god_index": -1,
    "id": "inferno_harpwarden",
    "item_counts": [
     3,
@@ -618,9 +1189,11 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "boss",
    "party": [],
    "realm": "inferno",
-   "title": "The Infernal Harpwarden"
+   "title": "The Infernal Harpwarden",
+   "uses_fusion_name": false
   },
   "inferno_pack": {
    "bonus_table": "",
@@ -630,6 +1203,7 @@
     "lioness",
     "amethyst"
    ],
+   "fused_god_index": -1,
    "id": "inferno_pack",
    "item_counts": [
     3,
@@ -642,9 +1216,167 @@
     "phoenix_ash"
    ],
    "loot_seed": 0,
+   "music_song": "",
    "party": [],
    "realm": "inferno",
-   "title": "Inferno Pack"
+   "title": "Inferno Pack",
+   "uses_fusion_name": false
+  },
+  "inferno_rune_gaol": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "runebound_abyssal_warden",
+    "crimson_hellwing"
+   ],
+   "fused_god_index": -1,
+   "id": "inferno_rune_gaol",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "inferno",
+   "title": "The Rune-Gaol",
+   "uses_fusion_name": false
+  },
+  "void_god": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god",
+    "ice_queen"
+   ],
+   "fused_god_index": -1,
+   "id": "void_god",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "The Fused Void God",
+   "uses_fusion_name": true
+  },
+  "void_god_2": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_2",
+    "ice_queen"
+   ],
+   "fused_god_index": 1,
+   "id": "void_god_2",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Molthar The Cinderheart",
+   "uses_fusion_name": false
+  },
+  "void_god_3": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_3",
+    "ice_queen"
+   ],
+   "fused_god_index": 2,
+   "id": "void_god_3",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Kraggoth The Basalt Maw",
+   "uses_fusion_name": false
+  },
+  "void_god_4": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_4",
+    "ice_queen"
+   ],
+   "fused_god_index": 3,
+   "id": "void_god_4",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Vaelthrax The Skyrender",
+   "uses_fusion_name": false
+  },
+  "void_god_5": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_5",
+    "ice_queen"
+   ],
+   "fused_god_index": 4,
+   "id": "void_god_5",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Orvane The Sealkeeper",
+   "uses_fusion_name": false
   }
  },
  "enemies": {
@@ -671,16 +1403,28 @@
    "defense": 25,
    "display_name": "Amethyst Golem",
    "elite": false,
+   "fused_god_index": -1,
    "id": "amethyst",
+   "lore": "",
    "max_hp": 400,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_amethyst",
    "ranged": false,
    "speed": 90,
    "status_resist": 0.2,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "TailStrike",
     "attack_range": 2.3,
@@ -696,6 +1440,95 @@
     "windup": 0.45
    },
    "visual_key": "amethyst"
+  },
+  "crimson_hellwing": {
+   "ability_ids": [
+    "ilv_ember_volley",
+    "ilv_thermal_rise",
+    "ilv_cinder_rain"
+   ],
+   "accent": [
+    1.0,
+    0.28,
+    0.15,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.3,
+   "ai_focus_threat": 0.5,
+   "ai_support_bias": 1.0,
+   "attack": 188,
+   "attack_ability_id": "ilv_ember_dart",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 8,
+   "display_name": "Ilvra Scorchwing",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "crimson_hellwing",
+   "lore": "She has not landed since the Void first burned. She hovers over the lava fields, cupping embers to throw.",
+   "max_hp": 380,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "ilv_cinder_rain": "Soar",
+    "ilv_ember_volley": "Soar",
+    "ilv_thermal_rise": "Soar"
+   },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_crimson_hellwing",
+   "ranged": true,
+   "speed": 100,
+   "status_resist": 0.3,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.2,
+    "cast_damage": 9.0,
+    "cast_max_range": 12.0,
+    "cast_min_range": 5.0,
+    "cast_speed": 12.0,
+    "cast_windup": 0.6,
+    "color": "#ff4626",
+    "damage": 9.0,
+    "hit_sfx": "hit",
+    "hover": 0.45,
+    "hp": 75.0,
+    "keep_away": 5.0,
+    "keep_max": 11.0,
+    "model": "crimson_hellwing",
+    "model_scale": 2.2,
+    "proc_tuning": {
+     "attack_lean_back": 0.3,
+     "attack_lunge": 0.38,
+     "attack_lunge_dist": 0.2,
+     "death_tip": 1.35,
+     "hit_jolt": 0.26,
+     "idle_breathe": 0.035,
+     "walk_bob": 0.06,
+     "walk_lean": 0.1,
+     "walk_rate": 4.0,
+     "walk_roll": 0.05
+    },
+    "procedural": true,
+    "radius": 0.75,
+    "ranged": true,
+    "retreat_speed": 3.0,
+    "speed": 3.4,
+    "step_interval": 0.5,
+    "step_sfx": "wingbeat",
+    "windup": 0.55
+   },
+   "visual_key": "crimson_hellwing"
   },
   "fire_demon": {
    "ability_ids": [
@@ -721,16 +1554,28 @@
    "defense": 18,
    "display_name": "Magma Demon",
    "elite": true,
+   "fused_god_index": -1,
    "id": "fire_demon",
+   "lore": "",
    "max_hp": 900,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_fire_demon",
    "ranged": false,
    "speed": 76,
    "status_resist": 0.5,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 2.8,
     "color": "#ff4a1a",
@@ -771,7 +1616,9 @@
    "defense": 30,
    "display_name": "Frostfire Colossus",
    "elite": true,
+   "fused_god_index": -1,
    "id": "frostfire_colossus",
+   "lore": "",
    "max_hp": 1070,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -780,10 +1627,20 @@
     "crushing_blow": "Charged_Upward_Slash",
     "crystal_nova": "Charged_Spell_Cast"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_frostfire_colossus",
    "ranged": false,
    "speed": 70,
    "status_resist": 0.6,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "Charged_Upward_Slash",
     "attack_range": 3.2,
@@ -838,7 +1695,9 @@
    "defense": 26,
    "display_name": "Frostfire Titan",
    "elite": true,
+   "fused_god_index": -1,
    "id": "frostfire_titan",
+   "lore": "",
    "max_hp": 820,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -848,10 +1707,20 @@
     "crystal_nova": "Charged_Spell_Cast",
     "frost_touch": "Charged_Spell_Cast_1"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_frostfire_titan",
    "ranged": false,
    "speed": 78,
    "status_resist": 0.55,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "Charged_Upward_Slash",
     "attack_range": 3.2,
@@ -874,6 +1743,187 @@
     "windup": 0.8
    },
    "visual_key": "frostfire_titan"
+  },
+  "frostreach_spider": {
+   "ability_ids": [
+    "frost_touch",
+    "lion_pounce"
+   ],
+   "accent": [
+    0.65,
+    0.49,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.3,
+   "ai_focus_threat": 0.3,
+   "ai_support_bias": 1.0,
+   "attack": 190,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 8,
+   "display_name": "Frostreach Spider",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "frostreach_spider",
+   "lore": "",
+   "max_hp": 430,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_frostreach_spider",
+   "ranged": false,
+   "speed": 106,
+   "status_resist": 0.2,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.4,
+    "color": "#a67cff",
+    "damage": 11.0,
+    "detached_parts": [
+     "tripo_part_0_Clone",
+     "tripo_part_8_Clone",
+     "tripo_part_37_Clone",
+     "tripo_part_39_Clone",
+     "tripo_part_83_Clone",
+     "tripo_part_92_Clone",
+     "tripo_part_112_Clone",
+     "tripo_part_118_Clone",
+     "tripo_part_140_Clone",
+     "tripo_part_145_Clone",
+     "tripo_part_151_Clone",
+     "tripo_part_156_Clone"
+    ],
+    "detached_shift": {
+     "Vector3": [
+      0.0,
+      0.0,
+      -0.26
+     ]
+    },
+    "hit_sfx": "frost_hit",
+    "hp": 90.0,
+    "lunge": true,
+    "model": "frostreach_spider",
+    "model_offset_y": -0.049,
+    "model_scale": 2.8,
+    "proc_tuning": {
+     "attack_lean_back": 0.4,
+     "attack_lunge": 0.55,
+     "attack_lunge_dist": 0.8,
+     "hit_jolt": 0.3,
+     "idle_breathe": 0.03,
+     "walk_bob": 0.05,
+     "walk_lean": 0.05,
+     "walk_rate": 13.0,
+     "walk_roll": 0.045
+    },
+    "procedural": true,
+    "radius": 0.85,
+    "speed": 4.0,
+    "step_interval": 0.22,
+    "step_sfx": "skitter",
+    "windup": 0.5
+   },
+   "visual_key": "frostreach_spider"
+  },
+  "horned_blight_demon": {
+   "ability_ids": [
+    "crushing_blow",
+    "ember_leech"
+   ],
+   "accent": [
+    0.42,
+    1.0,
+    0.23,
+    1
+   ],
+   "ai_aggression": 1.15,
+   "ai_focus_low_hp": 1.1,
+   "ai_focus_threat": 0.5,
+   "ai_support_bias": 1.0,
+   "attack": 205,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 22,
+   "display_name": "Horned Blight Demon",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "horned_blight_demon",
+   "lore": "",
+   "max_hp": 520,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_horned_blight_demon",
+   "ranged": false,
+   "speed": 84,
+   "status_resist": 0.3,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.2,
+    "color": "#6bff3a",
+    "damage": 16.0,
+    "glow_color": "#4cff2a",
+    "glow_energy": 1.1,
+    "glow_offset": {
+     "Vector3": [
+      0.0,
+      1.45,
+      0.45
+     ]
+    },
+    "glow_range": 3.2,
+    "hit_sfx": "fire_hit",
+    "hp": 140.0,
+    "model": "horned_blight_demon",
+    "model_scale": 2.3,
+    "proc_tuning": {
+     "attack_lean_back": 0.5,
+     "attack_lunge": 0.5,
+     "attack_lunge_dist": 0.45,
+     "death_tip": 1.45,
+     "hit_jolt": 0.12,
+     "idle_breathe": 0.02,
+     "walk_bob": 0.045,
+     "walk_lean": 0.05,
+     "walk_rate": 7.5,
+     "walk_roll": 0.035
+    },
+    "procedural": true,
+    "radius": 0.7,
+    "speed": 3.4,
+    "step_interval": 0.42,
+    "step_sfx": "armor_step",
+    "swing_sfx": "swing",
+    "windup": 0.8
+   },
+   "visual_key": "horned_blight_demon"
   },
   "ice_monster": {
    "ability_ids": [
@@ -899,16 +1949,28 @@
    "defense": 30,
    "display_name": "Ice Colossus",
    "elite": true,
+   "fused_god_index": -1,
    "id": "ice_monster",
+   "lore": "",
    "max_hp": 1070,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_ice_monster",
    "ranged": false,
    "speed": 70,
    "status_resist": 0.6,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 3.0,
     "color": "#6fc8ff",
@@ -948,16 +2010,28 @@
    "defense": 8,
    "display_name": "Frost Huntress",
    "elite": false,
+   "fused_god_index": -1,
    "id": "ice_queen",
+   "lore": "",
    "max_hp": 260,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_ice_queen",
    "ranged": true,
    "speed": 104,
    "status_resist": 0.4,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 2.0,
     "cast_cooldown_max": 2.4,
@@ -1008,16 +2082,28 @@
    "defense": 20,
    "display_name": "Frost Giant",
    "elite": false,
+   "fused_god_index": -1,
    "id": "ice_warrior",
+   "lore": "",
    "max_hp": 580,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_ice_warrior",
    "ranged": false,
    "speed": 80,
    "status_resist": 0.4,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 2.4,
     "color": "#9fd8ff",
@@ -1057,7 +2143,9 @@
    "defense": 22,
    "display_name": "Infernal Harpwarden",
    "elite": true,
+   "fused_god_index": -1,
    "id": "infernal_harpwarden",
+   "lore": "",
    "max_hp": 760,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -1067,10 +2155,20 @@
     "ember_frenzy": "Charged_Spell_Cast_1",
     "tail_strike": "Charged_Spell_Cast"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_infernal_harpwarden",
    "ranged": false,
    "speed": 80,
    "status_resist": 0.5,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "Charged_Upward_Slash",
     "attack_range": 3.0,
@@ -1125,16 +2223,28 @@
    "defense": 10,
    "display_name": "Ember Lioness",
    "elite": false,
+   "fused_god_index": -1,
    "id": "lioness",
+   "lore": "",
    "max_hp": 350,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_lioness",
    "ranged": false,
    "speed": 108,
    "status_resist": 0.1,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 2.4,
     "color": "#ffc040",
@@ -1175,7 +2285,9 @@
    "defense": 15,
    "display_name": "Neon Abyss Queen",
    "elite": true,
+   "fused_god_index": -1,
    "id": "neon_abyss_queen",
+   "lore": "",
    "max_hp": 360,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -1185,10 +2297,20 @@
     "ember_leech": "Charged_Spell_Cast",
     "lion_pounce": "Backflip_Sweep_Kick"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_neon_abyss_queen",
    "ranged": false,
    "speed": 92,
    "status_resist": 0.4,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "SweepingArm",
     "attack_range": 2.7,
@@ -1219,6 +2341,85 @@
    },
    "visual_key": "neon_abyss_queen"
   },
+  "runebound_abyssal_warden": {
+   "ability_ids": [
+    "gor_gaol_hammer",
+    "gor_rune_carapace",
+    "gor_abyssal_verdict"
+   ],
+   "accent": [
+    1.0,
+    0.24,
+    0.55,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 1.3,
+   "ai_focus_threat": 0.6,
+   "ai_support_bias": 1.0,
+   "attack": 212,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 22,
+   "display_name": "Gorvath the Rune-Gaoler",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "runebound_abyssal_warden",
+   "lore": "Jailer of the Inferno's lower gates. Every rune cut into its hide is a prisoner it still keeps.",
+   "max_hp": 780,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "gor_abyssal_verdict": "Slam",
+    "gor_gaol_hammer": "Slam",
+    "gor_rune_carapace": "Channel"
+   },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_runebound_abyssal_warden",
+   "ranged": false,
+   "speed": 74,
+   "status_resist": 0.45,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.9,
+    "color": "#ff3c8c",
+    "damage": 16.0,
+    "hit_sfx": "hit_big",
+    "hp": 160.0,
+    "model": "runebound_abyssal_warden",
+    "model_scale": 2.9,
+    "proc_tuning": {
+     "attack_lean_back": 0.42,
+     "attack_lunge": 0.5,
+     "attack_lunge_dist": 0.35,
+     "death_tip": 1.45,
+     "hit_jolt": 0.16,
+     "idle_breathe": 0.028,
+     "walk_bob": 0.08,
+     "walk_lean": 0.05,
+     "walk_rate": 5.6,
+     "walk_roll": 0.06
+    },
+    "procedural": true,
+    "radius": 1.0,
+    "speed": 2.8,
+    "step_interval": 0.55,
+    "step_sfx": "stomp",
+    "windup": 0.8
+   },
+   "visual_key": "runebound_abyssal_warden"
+  },
   "scorpion": {
    "ability_ids": [
     "tail_strike",
@@ -1242,7 +2443,9 @@
    "defense": 5,
    "display_name": "Lava Scorpion",
    "elite": false,
+   "fused_god_index": -1,
    "id": "scorpion",
+   "lore": "",
    "max_hp": 400,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -1251,10 +2454,20 @@
     "claw_rake": "PincerSnap",
     "tail_strike": "TailStrike"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_scorpion",
    "ranged": false,
    "speed": 98,
    "status_resist": 0.0,
+   "uses_fusion_name": false,
    "visual": {
     "attack_anim": "TailStrike",
     "attack_range": 2.3,
@@ -1292,7 +2505,9 @@
    "defense": 0,
    "display_name": "Frost Spirit",
    "elite": false,
+   "fused_god_index": -1,
    "id": "spirit",
+   "lore": "",
    "max_hp": 290,
    "max_mp": 99,
    "model_scale_mult": 1.0,
@@ -1300,10 +2515,20 @@
    "move_anims": {
     "frost_touch": "ChillTouch"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_spirit",
    "ranged": true,
    "speed": 105,
    "status_resist": 0.5,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 1.9,
     "color": "#8fe0ff",
@@ -1343,7 +2568,9 @@
    "defense": 0,
    "display_name": "Gale Spirit",
    "elite": false,
+   "fused_god_index": -1,
    "id": "spirit_gale",
+   "lore": "",
    "max_hp": 270,
    "max_mp": 99,
    "model_scale_mult": 0.9,
@@ -1357,10 +2584,20 @@
    "move_anims": {
     "frost_touch": "ChillTouch"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_spirit_gale",
    "ranged": true,
    "speed": 110,
    "status_resist": 0.5,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 1.9,
     "color": "#8fe0ff",
@@ -1401,7 +2638,9 @@
    "defense": 12,
    "display_name": "Rime Warden",
    "elite": false,
+   "fused_god_index": -1,
    "id": "spirit_warden",
+   "lore": "",
    "max_hp": 340,
    "max_mp": 99,
    "model_scale_mult": 1.25,
@@ -1415,10 +2654,20 @@
    "move_anims": {
     "frost_touch": "ChillTouch"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_spirit_warden",
    "ranged": true,
    "speed": 96,
    "status_resist": 0.6,
+   "uses_fusion_name": false,
    "visual": {
     "attack_range": 1.9,
     "color": "#8fe0ff",
@@ -1459,16 +2708,28 @@
    "defense": 0,
    "display_name": "Ice Sprite",
    "elite": false,
+   "fused_god_index": -1,
    "id": "sprite",
+   "lore": "",
    "max_hp": 240,
    "max_mp": 99,
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_sprite",
    "ranged": true,
    "speed": 112,
    "status_resist": 0.3,
+   "uses_fusion_name": false,
    "visual": {
     "anim_alias": {
      "Idle": "walk_relaxed2",
@@ -1499,6 +2760,708 @@
     "windup": 0.55
    },
    "visual_key": "sprite"
+  },
+  "tartarus_crystal_golem": {
+   "ability_ids": [
+    "crystal_ward",
+    "crystal_nova"
+   ],
+   "accent": [
+    0.69,
+    0.4,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 0.8,
+   "ai_focus_threat": 0.6,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "crushing_blow",
+   "camp": 1,
+   "crit_chance": 0.06,
+   "default_attack_anim": "Attack",
+   "defense": 26,
+   "display_name": "Tartarus Crystal Golem",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "tartarus_crystal_golem",
+   "lore": "",
+   "max_hp": 760,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_tartarus_crystal_golem",
+   "ranged": false,
+   "speed": 52,
+   "status_resist": 0.5,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.8,
+    "color": "#a05cff",
+    "damage": 24.0,
+    "hit_sfx": "hit_big",
+    "hp": 320.0,
+    "model": "tartarus_crystal_golem",
+    "model_scale": 3.4,
+    "proc_tuning": {
+     "attack_lean_back": 0.36,
+     "attack_lunge": 0.5,
+     "attack_lunge_dist": 0.35,
+     "attack_rise": 0.5,
+     "death_tip": 1.5,
+     "hit_jolt": 0.1,
+     "idle_breathe": 0.012,
+     "walk_bob": 0.09,
+     "walk_lean": 0.04,
+     "walk_rate": 3.4,
+     "walk_roll": 0.05
+    },
+    "procedural": true,
+    "radius": 1.3,
+    "speed": 2.0,
+    "step_gain_db": -9.0,
+    "step_interval": 0.95,
+    "step_pitch": 0.8,
+    "step_sfx": "slam",
+    "step_shake": 0.07,
+    "strike_sfx": "slam",
+    "strike_shake": 0.34,
+    "vein_color": "#b066ff",
+    "vein_energy": {
+     "Vector2": [
+      0.08,
+      0.35
+     ]
+    },
+    "vein_rate": 2.4,
+    "windup": 1.1
+   },
+   "visual_key": "tartarus_crystal_golem"
+  },
+  "void_god": {
+   "ability_ids": [
+    "crushing_blow",
+    "crystal_nova",
+    "ember_frenzy",
+    "frost_ward"
+   ],
+   "accent": [
+    0.69,
+    0.44,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 1.0,
+   "attack": 175,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "The Fused Void God",
+   "elite": true,
+   "fused_god_index": -1,
+   "id": "void_god",
+   "lore": "",
+   "max_hp": 1300,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Attack",
+    "crystal_nova": "Attack",
+    "ember_frenzy": "Roar"
+   },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_void_god",
+   "ranged": false,
+   "speed": 76,
+   "status_resist": 0.6,
+   "uses_fusion_name": true,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.6902,
+     0.4392,
+     1.0
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "void_god",
+    "model_scale": 4.0,
+    "procedural": true,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god"
+  },
+  "void_god_2": {
+   "ability_ids": [
+    "mol_magma_fist",
+    "mol_slag_tide",
+    "mol_forge_mend",
+    "mol_caldera_eruption"
+   ],
+   "accent": [
+    1,
+    0.42,
+    0.12,
+    1
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 175,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Molthar The Cinderheart",
+   "elite": true,
+   "fused_god_index": 1,
+   "id": "void_god_2",
+   "lore": "A lava giant chained in the Void's furnace. The chains melted long ago; it still drags them, and everything it touches burns.",
+   "max_hp": 1300,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "mol_caldera_eruption": "Roar",
+    "mol_forge_mend": "Channel",
+    "mol_furnace_heart": "Channel",
+    "mol_magma_fist": "Slam",
+    "mol_slag_tide": "Attack"
+   },
+   "phase_ability_ids": [
+    "mol_furnace_heart"
+   ],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "MOLTEN CORE"
+   ],
+   "portrait": "battle_void_god_2",
+   "ranged": false,
+   "speed": 72,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     1.0,
+     0.42,
+     0.12
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "void_god_2",
+    "model_scale": 4.0,
+    "procedural": true,
+    "radius": 1.6,
+    "speed": 2.28,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_2"
+  },
+  "void_god_3": {
+   "ability_ids": [
+    "krg_skullbreaker",
+    "krg_rime_bulwark",
+    "krg_avalanche_sweep",
+    "krg_tectonic_maw"
+   ],
+   "accent": [
+    0.35,
+    0.75,
+    1,
+    1
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 175,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Kraggoth The Basalt Maw",
+   "elite": true,
+   "fused_god_index": 2,
+   "id": "void_god_3",
+   "lore": "A mountain of black basalt and blue rime that the Void cracked open to make a gate. The gate learned to walk.",
+   "max_hp": 1300,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "krg_avalanche_sweep": "Attack",
+    "krg_rime_bulwark": "Channel",
+    "krg_skullbreaker": "Slam",
+    "krg_tectonic_maw": "Slam"
+   },
+   "phase_ability_ids": [],
+   "phase_anim": "Slam",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 10,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 100,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "THE MOUNTAIN WAKES"
+   ],
+   "portrait": "battle_void_god_3",
+   "ranged": false,
+   "speed": 76,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.35,
+     0.75,
+     1.0
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "void_god_3",
+    "model_scale": 4.08,
+    "procedural": true,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_3"
+  },
+  "void_god_4": {
+   "ability_ids": [
+    "vae_raking_descent",
+    "vae_wingstorm",
+    "vae_ascend",
+    "vae_plummeting_dark"
+   ],
+   "accent": [
+    1,
+    0.25,
+    0.8,
+    1
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 175,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Vaelthrax The Skyrender",
+   "elite": true,
+   "fused_god_index": 3,
+   "id": "void_god_4",
+   "lore": "A horned demon that hunts above the ash-clouds. You hear its wings once, right before it lands.",
+   "max_hp": 1170,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "vae_ascend": "Soar",
+    "vae_black_sky": "Dive",
+    "vae_plummeting_dark": "Dive",
+    "vae_raking_descent": "Dive",
+    "vae_wingstorm": "Soar"
+   },
+   "phase_ability_ids": [
+    "vae_black_sky"
+   ],
+   "phase_anim": "Soar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.25,
+   "phase_titles": [
+    "SKYRENDER"
+   ],
+   "portrait": "battle_void_god_4",
+   "ranged": false,
+   "speed": 82,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     1.0,
+     0.25,
+     0.8
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "void_god_4",
+    "model_scale": 5.0,
+    "procedural": true,
+    "radius": 1.6,
+    "speed": 2.76,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_4"
+  },
+  "void_god_5": {
+   "ability_ids": [
+    "orv_seal_brand",
+    "orv_warden_slam",
+    "orv_abyssal_ward",
+    "orv_seven_seals"
+   ],
+   "accent": [
+    1,
+    0.24,
+    0.55,
+    1
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 175,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Orvane The Sealkeeper",
+   "elite": true,
+   "fused_god_index": 4,
+   "id": "void_god_5",
+   "lore": "The first Warden, keeper of the seals that hold the Void shut. Break a seal and it only grows stronger.",
+   "max_hp": 1300,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "orv_abyssal_ward": "Channel",
+    "orv_seal_brand": "Channel",
+    "orv_seven_seals": "Channel",
+    "orv_unsealed_verdict": "Slam",
+    "orv_warden_slam": "Slam"
+   },
+   "phase_ability_ids": [
+    "orv_unsealed_verdict"
+   ],
+   "phase_anim": "Channel",
+   "phase_attack_mult": 1.05,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.66,
+    0.33
+   ],
+   "phase_shield": 90,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "FIRST SEAL BROKEN",
+    "LAST SEAL BROKEN"
+   ],
+   "portrait": "battle_void_god_5",
+   "ranged": false,
+   "speed": 78,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     1.0,
+     0.24,
+     0.55
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "runebound_abyssal_warden",
+    "model_scale": 4.4,
+    "procedural": true,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_5"
+  },
+  "void_orc": {
+   "ability_ids": [
+    "crushing_blow",
+    "blood_rush"
+   ],
+   "accent": [
+    0.56,
+    0.82,
+    0.29,
+    1
+   ],
+   "ai_aggression": 1.0,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.5,
+   "ai_support_bias": 1.0,
+   "attack": 195,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.08,
+   "default_attack_anim": "Attack",
+   "defense": 18,
+   "display_name": "Void Orc",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "void_orc",
+   "lore": "",
+   "max_hp": 560,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_void_orc",
+   "ranged": false,
+   "speed": 78,
+   "status_resist": 0.3,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.6,
+    "color": "#8fd04a",
+    "damage": 13.0,
+    "hit_sfx": "hit_big",
+    "hp": 130.0,
+    "model": "void_orc",
+    "model_scale": 2.75,
+    "proc_tuning": {
+     "attack_lean_back": 0.3,
+     "attack_lunge": 0.4,
+     "attack_lunge_dist": 0.4,
+     "death_tip": 1.4,
+     "hit_jolt": 0.2,
+     "idle_breathe": 0.025,
+     "walk_bob": 0.07,
+     "walk_lean": 0.06,
+     "walk_rate": 6.5,
+     "walk_roll": 0.06
+    },
+    "procedural": true,
+    "radius": 0.9,
+    "speed": 3.1,
+    "step_interval": 0.46,
+    "step_sfx": "stomp",
+    "windup": 0.65
+   },
+   "visual_key": "void_orc"
+  },
+  "void_orc_2": {
+   "ability_ids": [
+    "crushing_blow",
+    "cross_rend"
+   ],
+   "accent": [
+    0.61,
+    0.77,
+    0.23,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.0,
+   "ai_focus_threat": 0.5,
+   "ai_support_bias": 1.0,
+   "attack": 205,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.1,
+   "default_attack_anim": "Attack",
+   "defense": 20,
+   "display_name": "Void Orc 2",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "void_orc_2",
+   "lore": "",
+   "max_hp": 600,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {},
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_void_orc_2",
+   "ranged": false,
+   "speed": 72,
+   "status_resist": 0.3,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.8,
+    "color": "#9bc43a",
+    "damage": 15.0,
+    "hit_sfx": "hit_big",
+    "hp": 140.0,
+    "model": "void_orc_2",
+    "model_scale": 2.5,
+    "proc_tuning": {
+     "attack_lean_back": 0.42,
+     "attack_lunge": 0.5,
+     "attack_lunge_dist": 0.3,
+     "death_tip": 1.4,
+     "hit_jolt": 0.2,
+     "idle_breathe": 0.025,
+     "walk_bob": 0.07,
+     "walk_lean": 0.07,
+     "walk_rate": 6.0,
+     "walk_roll": 0.07
+    },
+    "procedural": true,
+    "radius": 0.9,
+    "speed": 2.9,
+    "step_interval": 0.5,
+    "step_sfx": "stomp",
+    "windup": 0.75
+   },
+   "visual_key": "void_orc_2"
+  },
+  "winged_demoness": {
+   "ability_ids": [
+    "nyx_twin_talon",
+    "nyx_skyward_veil",
+    "nyx_ashfall_dive"
+   ],
+   "accent": [
+    0.88,
+    0.24,
+    1.0,
+    1
+   ],
+   "ai_aggression": 1.1,
+   "ai_focus_low_hp": 1.3,
+   "ai_focus_threat": 0.4,
+   "ai_support_bias": 1.0,
+   "attack": 192,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.13,
+   "default_attack_anim": "Attack",
+   "defense": 10,
+   "display_name": "Nyxara the Ashwing",
+   "elite": false,
+   "fused_god_index": -1,
+   "id": "winged_demoness",
+   "lore": "A duchess of the burnt sky. She tore her wings from a fallen seraph and dives on anything that looks up.",
+   "max_hp": 420,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "nyx_ashfall_dive": "Dive",
+    "nyx_skyward_veil": "Soar",
+    "nyx_twin_talon": "Attack"
+   },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
+   "portrait": "battle_winged_demoness",
+   "ranged": false,
+   "speed": 104,
+   "status_resist": 0.25,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 2.4,
+    "color": "#e03cff",
+    "damage": 11.0,
+    "hit_sfx": "hit",
+    "hp": 95.0,
+    "lunge": true,
+    "model": "winged_demoness",
+    "model_scale": 2.4,
+    "proc_tuning": {
+     "attack_lean_back": 0.32,
+     "attack_lunge": 0.45,
+     "attack_lunge_dist": 0.6,
+     "death_tip": 1.4,
+     "hit_jolt": 0.26,
+     "idle_breathe": 0.022,
+     "walk_bob": 0.045,
+     "walk_lean": 0.08,
+     "walk_rate": 8.5,
+     "walk_roll": 0.05
+    },
+    "procedural": true,
+    "radius": 0.8,
+    "speed": 3.9,
+    "step_interval": 0.3,
+    "step_sfx": "heel_step",
+    "windup": 0.5
+   },
+   "visual_key": "winged_demoness"
   }
  },
  "items": {
@@ -1575,7 +3538,9 @@
    "defense": 5,
    "display_name": "Lyriel",
    "elite": false,
+   "fused_god_index": -1,
    "id": "archer",
+   "lore": "",
    "max_hp": 120,
    "max_mp": 40,
    "model_scale_mult": 1.0,
@@ -1586,10 +3551,20 @@
     "god_pele": "Release",
     "god_ullr": "Release"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "archer",
    "ranged": true,
    "speed": 112,
    "status_resist": 0.0,
+   "uses_fusion_name": false,
    "visual": {
     "blurb": "Energy bow. Tap to shoot, hold to charge a piercing shot. Fragile, deadly at range.",
     "display_name": "Lyriel",
@@ -1627,7 +3602,9 @@
    "defense": 12,
    "display_name": "The Druid",
    "elite": false,
+   "fused_god_index": -1,
    "id": "druid",
+   "lore": "",
    "max_hp": 160,
    "max_mp": 50,
    "model_scale_mult": 1.0,
@@ -1644,10 +3621,20 @@
     "god_ymir": "BloodRush",
     "ice_hammer_slam": "CrossRendRelease"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "battle_druid",
    "ranged": false,
    "speed": 88,
    "status_resist": 0.2,
+   "uses_fusion_name": false,
    "visual": {
     "blurb": "Huge ice hammer: hold to charge a slam that chills. Q casts frost magic. His runes glow as power builds.",
     "display_name": "The Druid",
@@ -1689,7 +3676,9 @@
    "defense": 15,
    "display_name": "Varga",
    "elite": false,
+   "fused_god_index": -1,
    "id": "orc",
+   "lore": "",
    "max_hp": 160,
    "max_mp": 30,
    "model_scale_mult": 1.0,
@@ -1700,10 +3689,20 @@
     "dagger_combo": "Combo1",
     "god_sekhmet": "CrossRendRelease"
    },
+   "phase_ability_ids": [],
+   "phase_anim": "Roar",
+   "phase_attack_mult": 1.0,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [],
    "portrait": "orc",
    "ranged": false,
    "speed": 100,
    "status_resist": 0.1,
+   "uses_fusion_name": false,
    "visual": {
     "blurb": "Dual daggers. Fast 3-hit combo ending in a spinning cleave. Tough, deadly up close.",
     "display_name": "Varga",
@@ -1716,6 +3715,173 @@
    "visual_key": "orc"
   }
  },
+ "roster": [
+  {
+   "anims": {},
+   "color": [
+    0.6902,
+    0.4392,
+    1.0
+   ],
+   "encounter": "void_god",
+   "enemy": "void_god",
+   "hp_factor": 1.0,
+   "key": "void_god_1",
+   "lore": "",
+   "model": "void_god",
+   "model_unit": 6.45,
+   "moves": [],
+   "name": "",
+   "phase_titles": [],
+   "role": "",
+   "scale_factor": 1.0,
+   "speed_factor": 1.0
+  },
+  {
+   "anims": {
+    "line": "Attack",
+    "nova": "Roar",
+    "slam": "Slam",
+    "stomp": "Slam",
+    "volley": "Attack"
+   },
+   "color": [
+    1.0,
+    0.42,
+    0.12
+   ],
+   "encounter": "void_god_2",
+   "enemy": "void_god_2",
+   "hp_factor": 1.0,
+   "key": "void_god_2",
+   "lore": "A lava giant chained in the Void's furnace. The chains melted long ago; it still drags them, and everything it touches burns.",
+   "model": "void_god_2",
+   "model_unit": 6.45,
+   "moves": [
+    "slam",
+    "volley",
+    "line",
+    "nova",
+    "stomp"
+   ],
+   "name": "MOLTHAR THE CINDERHEART",
+   "phase_titles": [
+    "MOLTEN CORE",
+    "MELTDOWN"
+   ],
+   "role": "Burn attrition",
+   "scale_factor": 1.0,
+   "speed_factor": 0.95
+  },
+  {
+   "anims": {
+    "charge": "Attack",
+    "line": "Attack",
+    "slam": "Slam",
+    "stomp": "Slam",
+    "sweep": "Attack"
+   },
+   "color": [
+    0.35,
+    0.75,
+    1.0
+   ],
+   "encounter": "void_god_3",
+   "enemy": "void_god_3",
+   "hp_factor": 1.0,
+   "key": "void_god_3",
+   "lore": "A mountain of black basalt and blue rime that the Void cracked open to make a gate. The gate learned to walk.",
+   "model": "void_god_3",
+   "model_unit": 6.55,
+   "moves": [
+    "slam",
+    "charge",
+    "stomp",
+    "sweep",
+    "line"
+   ],
+   "name": "KRAGGOTH THE BASALT MAW",
+   "phase_titles": [
+    "THE MOUNTAIN WAKES",
+    "AVALANCHE"
+   ],
+   "role": "Armoured stunner",
+   "scale_factor": 1.0,
+   "speed_factor": 1.0
+  },
+  {
+   "anims": {
+    "blink": "Soar",
+    "ring": "Soar",
+    "slam": "Dive",
+    "sweep": "Attack",
+    "volley": "Soar"
+   },
+   "color": [
+    1.0,
+    0.25,
+    0.8
+   ],
+   "encounter": "void_god_4",
+   "enemy": "void_god_4",
+   "hp_factor": 0.9,
+   "key": "void_god_4",
+   "lore": "A horned demon that hunts above the ash-clouds. You hear its wings once, right before it lands.",
+   "model": "void_god_4",
+   "model_unit": 7.0,
+   "moves": [
+    "blink",
+    "volley",
+    "sweep",
+    "ring",
+    "slam"
+   ],
+   "name": "VAELTHRAX THE SKYRENDER",
+   "phase_titles": [
+    "SKYRENDER",
+    "BLACK SKY"
+   ],
+   "role": "Aerial diver",
+   "scale_factor": 1.0,
+   "speed_factor": 1.15
+  },
+  {
+   "anims": {
+    "line": "Attack",
+    "nova": "Roar",
+    "ring": "Channel",
+    "slam": "Slam",
+    "triple": "Channel"
+   },
+   "color": [
+    1.0,
+    0.24,
+    0.55
+   ],
+   "encounter": "void_god_5",
+   "enemy": "void_god_5",
+   "hp_factor": 1.0,
+   "key": "void_god_5",
+   "lore": "The first Warden, keeper of the seals that hold the Void shut. Break a seal and it only grows stronger.",
+   "model": "runebound_abyssal_warden",
+   "model_unit": 6.0,
+   "moves": [
+    "ring",
+    "triple",
+    "nova",
+    "slam",
+    "line"
+   ],
+   "name": "ORVANE THE SEALKEEPER",
+   "phase_titles": [
+    "FIRST SEAL BROKEN",
+    "LAST SEAL BROKEN"
+   ],
+   "role": "Rune-seal warden (shield phases)",
+   "scale_factor": 1.0,
+   "speed_factor": 1.0
+  }
+ ],
  "rules": {
   "ability_delay": 1.15,
   "ai_aoe_bonus": 0.3,
@@ -1749,7 +3915,7 @@
   "mp_charge": 3,
   "mp_extra_hit": 2,
   "mp_per_cooldown_turn": 2,
-  "music_song": "boss",
+  "music_song": "fight",
   "preview_count": 8,
   "run_base": 0.45,
   "run_max": 0.95,
@@ -1759,5 +3925,5 @@
   "tick_base": 1000.0,
   "variance": 0.1
  },
- "source": "Godot battle-screen 328bb26 (data/battle/*.tres, data/abilities/*.tres, enemy_def.gd, hero_def.gd)"
+ "source": "Godot void-all-merge-1203 + void-kits-1203 (data/battle/*.tres, data/abilities/*.tres, enemy_def.gd, hero_def.gd)"
 }

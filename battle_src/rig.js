@@ -15,7 +15,15 @@ export function loadGLB(url) {
 
 const LOOPING = ['Idle', 'Run', 'Walk', 'Move', 'ChargeHold', 'CrossRendCharge', 'GaleDrift', 'PhaseDrift', 'ShieldChargeLoop'];
 const HELPER_MESH = /_Col(\d|_|$|\s)|Collider|_LOD[1-9]|Body[._]?00[1-9]/i;
-const PROC_CLIPS = ['Idle', 'Walk', 'Run', 'Move', 'Attack', 'ChillTouch', 'Hit', 'HitReact', 'Death', 'Spawn', 'Open'];
+const PROC_CLIPS = ['Idle', 'Walk', 'Run', 'Move', 'Attack', 'ChillTouch', 'Hit', 'HitReact', 'Death', 'Spawn', 'Open', 'Roar', 'Dive', 'Slam', 'Soar', 'Channel'];
+// Godot ModelRig @export "Procedural motion" defaults (EnemyDef.proc_tuning overrides per enemy via apply_tuning)
+const RIG_DEFAULTS = { walk_bob: 0.07, walk_rate: 6.5, walk_roll: 0.07, walk_lean: 0.09, idle_breathe: 0.018, attack_lean_back: 0.22, attack_lunge: 0.32,
+  attack_lunge_dist: 0, attack_rise: 0.06, hit_jolt: 0.25, death_tip: 1.35, spawn_time: 0.6, death_time: 0.8, open_time: 0.9, roar_time: 1.3, roar_rear: 0.2, roar_swell: 0.05, vein_windup_flare: 0.35,
+  // Dec 3 kits (ModelRig 'Special poses')
+  dive_time: 1.1, dive_height: 0.9, dive_reach: 1.2, dive_pitch: 0.55, slam_time: 1.15, slam_rear: 0.34, slam_squash: 0.12, soar_time: 1.2, soar_height: 0.7, soar_sway: 0.12, channel_time: 1.3, channel_lift: 0.25, channel_swell: 0.07 };
+const LIGHT_K = 8 / 1.55; // Godot OmniLight energy -> three PointLight (same ratio as the realm boss aura)
+const vec = (v, n) => (v && (v.Vector3 || v.Vector2)) || (Array.isArray(v) ? v : new Array(n).fill(0));
+const col = (c) => (Array.isArray(c) ? new THREE.Color(c[0], c[1], c[2]) : new THREE.Color(c || '#ffffff'));
 const MAX_EMISSION = 0.8;
 const ease = (x, c) => { // Godot ease(x, curve), positive curves
   x = Math.min(1, Math.max(0, x));
@@ -40,7 +48,8 @@ export class Rig {
     this.motion = false; this.hybrid = false;
     this.procAttackTime = 0.6; this._pc = ''; this._pt = 0; this._pl = 0; this._po = false; this._clock = Math.random() * Math.PI * 2;
     this.current = ''; this.action = null; this.lastOnce = '';
-    this.deathTime = 0.8; this.spawnTime = 0.6;
+    this.deathTime = 0.8; this.spawnTime = 0.6; this.R = { ...RIG_DEFAULTS };
+    this.veins = []; this.veinE = [0, 0]; this.veinRate = 2;
     this.skinBones = null;
   }
 
@@ -134,6 +143,40 @@ export class Rig {
   }
   alias(short, clipName) { const c = this.names.get(clipName); if (c) { this.names.set(short, c); c.userData = { loop: true }; } }
 
+  /** Godot ModelRig.apply_tuning */
+  applyTuning(t) { for (const k in t || {}) if (k in RIG_DEFAULTS) this.R[k] = +t[k]; this.deathTime = this.R.death_time; this.spawnTime = this.R.spawn_time; }
+  /** Godot ModelRig.shift_parts */
+  shiftParts(names, shift) {
+    if (!this.model) return 0; let moved = 0; const v = vec(shift, 3);
+    for (const n of names || []) { const o = this.model.getObjectByName(n); if (o) { o.position.x += v[0]; o.position.y += v[1]; o.position.z += v[2]; moved++; } }
+    return moved;
+  }
+  /** Godot ModelRig.apply_enemy_def (BattleActorView.setup calls it for every enemy body) */
+  applyEnemyDef(v) {
+    if (v.detached_parts && v.detached_parts.length) this.shiftParts(v.detached_parts, v.detached_shift);
+    this.applyTuning(v.proc_tuning);
+    if (v.glow_energy > 0) this.addGlow(v.glow_color, v.glow_energy, v.glow_range || 4, v.glow_offset);
+    const ve = vec(v.vein_energy, 2); if (ve[1] > 0) this.enableVeinPulse(v.vein_color, ve, v.vein_rate || 2);
+  }
+  addGlow(color, energy, range, at) {
+    const l = new THREE.PointLight(col(color), energy * LIGHT_K, range, 1.5); l.castShadow = false; const p = vec(at, 3); l.position.set(p[0], p[1], p[2]); l.name = 'AccentGlow';
+    this.root.add(l); this.glow = l; return l;
+  }
+  enableVeinPulse(color, energy, rate) {
+    this.veins = []; this.veinE = energy; this.veinRate = rate; const c = col(color);
+    for (const mesh of this.meshes) for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!m.map) continue; m.emissive = c.clone(); m.emissiveMap = m.map; m.emissiveIntensity = energy[0]; m.needsUpdate = true; this.veins.push(m);
+    }
+    return this.veins.length;
+  }
+  _updateVeins() {
+    if (!this.veins.length) return;
+    const R = this.R, E = this.veinE; let e = E[0] + (E[1] - E[0]) * (0.5 + 0.5 * Math.sin(this._clock * this.veinRate));
+    if ((this._pc === 'Attack' || this._pc === 'ChillTouch') && this._pt < this.procAttackTime) e = e + (E[1] * (1 + R.vein_windup_flare) - e) * Math.min(1, Math.max(0, this._pt / Math.max(this.procAttackTime, 0.01)));
+    else if (this._pc === 'Death') e = e * (1 - Math.min(1, Math.max(0, this._pt / Math.max(this._pl, 0.001))));
+    for (const m of this.veins) m.emissiveIntensity = e;
+  }
+
   /** Procedural motion for clip-less models; keepClips = rigged models fall back to it for clips they lack. */
   enableProcedural(keepClips = false) {
     this.hybrid = keepClips && !!this.mixer; this.motion = true;
@@ -154,6 +197,12 @@ export class Rig {
       case 'Hit': case 'HitReact': this._pl = 0.25; break;
       case 'Death': this._pl = this.deathTime; break;
       case 'Spawn': this._pl = this.spawnTime; break;
+      case 'Open': this._pl = this.R.open_time; break;
+      case 'Roar': this._pl = this.R.roar_time; break;
+      case 'Dive': this._pl = this.R.dive_time; break;
+      case 'Slam': this._pl = this.R.slam_time; break;
+      case 'Soar': this._pl = this.R.soar_time; break;
+      case 'Channel': this._pl = this.R.channel_time; break;
       default: this._pl = 0;
     }
     return this._pl;
@@ -201,25 +250,50 @@ export class Rig {
     if (!this.motion) return;
     this._clock += dt; this._pt += dt;
     if (this._po && this._pt >= this._pl && this._pc !== 'Death') this._procPlay('Idle', false);
-    let px = 0, py = 0, pz = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1, snap = false;
+    let px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, snap = false;
     const k = Math.min(1, Math.max(0, this._pt / Math.max(this._pl, 0.001)));
-    switch (this._pc) {
-      case 'Walk': case 'Run': case 'Move': py = Math.abs(Math.sin(this._clock * 6.5)) * 0.07; rz = Math.sin(this._clock * 6.5) * 0.07; rx = 0.09; break;
+    const R = this.R;
+    switch (this._pc) { // Godot ModelRig._process (CREATURE)
+      case 'Walk': case 'Run': case 'Move': py = Math.abs(Math.sin(this._clock * R.walk_rate)) * R.walk_bob; rz = Math.sin(this._clock * R.walk_rate) * R.walk_roll; rx = R.walk_lean; break;
       case 'Attack': case 'ChillTouch': {
         const wind = Math.min(1, Math.max(0, this._pt / Math.max(this.procAttackTime, 0.01)));
-        if (this._pt < this.procAttackTime) { rx = -0.22 * ease(wind, 0.5); py = wind * 0.06; }
-        else { const f = Math.min(1, Math.max(0, (this._pt - this.procAttackTime) / 0.45)); rx = f > 0.25 ? 0.32 * (1 - f) : -0.22 + (0.32 + 0.22) * (f / 0.25); }
+        if (this._pt < this.procAttackTime) { rx = -R.attack_lean_back * ease(wind, 0.5); py = wind * R.attack_rise; }
+        else { const f = Math.min(1, Math.max(0, (this._pt - this.procAttackTime) / 0.45)); rx = f > 0.25 ? R.attack_lunge * (1 - f) : -R.attack_lean_back + (R.attack_lunge + R.attack_lean_back) * (f / 0.25); pz = R.attack_lunge_dist * (1 - f); }
         snap = true; break;
       }
-      case 'Hit': case 'HitReact': rx = -0.25 * (1 - k); snap = true; break;
-      case 'Death': rx = -1.35 * ease(k, 0.4); py = -0.1 * k; snap = true; break;
+      case 'Roar': {
+        const rear = Math.sin(Math.min(1, Math.max(0, k / 0.45)) * Math.PI * 0.5), slam = Math.min(1, Math.max(0, (k - 0.7) / 0.3));
+        rx = -R.roar_rear * rear * (1 - slam) + R.attack_lunge * 0.5 * Math.sin(slam * Math.PI); sx = sy = sz = 1 + R.roar_swell * rear * (1 - slam); py = rear * 0.05; snap = true; break;
+      }
+      case 'Dive': {
+        const climb = ease(Math.min(1, Math.max(0, k / 0.5)), 0.5), drop = Math.min(1, Math.max(0, (k - 0.5) / 0.3)), back = Math.min(1, Math.max(0, (k - 0.8) / 0.2));
+        py = R.dive_height * climb * (1 - drop); pz = R.dive_reach * drop * (1 - back);
+        rx = -R.dive_pitch * 0.4 * climb * (1 - drop) + R.dive_pitch * drop * (1 - back); snap = true; break;
+      }
+      case 'Slam': {
+        const up = Math.sin(Math.min(1, Math.max(0, k / 0.55)) * Math.PI * 0.5), crash = Math.min(1, Math.max(0, (k - 0.55) / 0.15)), rest = Math.min(1, Math.max(0, (k - 0.7) / 0.3));
+        rx = -R.slam_rear * up * (1 - crash) + R.attack_lunge * crash * (1 - rest); py = 0.08 * up * (1 - crash);
+        const squash = R.slam_squash * crash * (1 - rest);
+        sx = 1 + squash * 0.5; sy = 1 + R.roar_swell * up * (1 - crash) - squash; sz = 1 + squash * 0.5; snap = true; break;
+      }
+      case 'Soar': {
+        const lift = Math.sin(k * Math.PI);
+        py = R.soar_height * ease(lift, 0.6); rz = Math.sin(k * Math.PI * 4) * R.soar_sway * lift; rx = -0.12 * lift; snap = true; break;
+      }
+      case 'Channel': {
+        const hold = Math.sin(k * Math.PI);
+        py = R.channel_lift * hold; ry = Math.sin(k * Math.PI * 2) * 0.5; sx = sy = sz = 1 + R.channel_swell * hold; snap = true; break;
+      }
+      case 'Hit': case 'HitReact': rx = -R.hit_jolt * (1 - k); snap = true; break;
+      case 'Death': rx = -R.death_tip * ease(k, 0.4); py = -0.1 * k; snap = true; break;
       case 'Spawn': { const e = ease(k, 0.3); py = -0.6 + 0.6 * e; sx = sy = sz = 0.6 + 0.4 * e; snap = true; break; }
-      default: sy = 1 + Math.sin(this._clock * 2.2) * 0.018; rz = Math.sin(this._clock * 1.1) * 0.025;
+      default: sy = 1 + Math.sin(this._clock * 2.2) * R.idle_breathe; rz = Math.sin(this._clock * 1.1) * 0.025;
     }
+    this._updateVeins();
     const w = snap ? 1 : 1 - Math.exp(-dt * 12);
     const p = this.pivot;
     p.position.x += (px - p.position.x) * w; p.position.y += (py - p.position.y) * w; p.position.z += (pz - p.position.z) * w;
-    p.rotation.x += (rx - p.rotation.x) * w; p.rotation.z += (rz - p.rotation.z) * w;
+    p.rotation.x += (rx - p.rotation.x) * w; p.rotation.y += (ry - p.rotation.y) * w; p.rotation.z += (rz - p.rotation.z) * w;
     p.scale.x += (sx - p.scale.x) * w; p.scale.y += (sy - p.scale.y) * w; p.scale.z += (sz - p.scale.z) * w;
   }
 

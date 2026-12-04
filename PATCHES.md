@@ -179,3 +179,4 @@ that owns its own WebGL canvas, so the game's minified bundle is untouched. `sit
 - v9.17 void917-voices.js (TVvoice, exposed as TVx.voice): god voice bed, crate mutter, stings, music duck.
 - v9.18 void918-ui.js (TVui): pause Auto-attack switch, win panel; touch-p5.js: TVtouch.auto setter, autoAim(range), 260 ms melee/druid interval; CSS in void912-p5.css.
 - Deployed as pages repo commit 78a0ae0.
+- v9.19.0 tools/patch_v919.py: see docstring (11 anchors)

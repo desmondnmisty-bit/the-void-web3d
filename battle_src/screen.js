@@ -2,7 +2,7 @@
 // to show, plays each action's events back with timing, hit-stop, camera shake and audio cues, and pays out the loot.
 // Keys: 1-5 commands, arrows + Enter to target, Esc back, A auto-battle, D difficulty, R reset, Q leave.
 import * as THREE from 'three';
-import { Catalog, BattleCore, Action, KIND, EV, RESULT, STATUS, rollRewards } from './core.js';
+import { Catalog, BattleCore, Action, KIND, EV, RESULT, STATUS, rollRewards, roundi } from './core.js';
 import { Stage } from './stage.js';
 import { Hud, COL } from './hud.js';
 
@@ -11,8 +11,24 @@ const BASE = new URL('../', import.meta.url);
 const hex = (c) => new THREE.Color(c[0], c[1], c[2]);
 const FEEL = { hitStopScale: 0.05, hitStopLight: 0.045, hitStopHeavy: 0.11, shakeLight: 0.22, shakeHeavy: 0.5, heavyShare: 0.25 };
 const NUMC = { damage: '#ffebd9', party: '#ff5966', crit: '#ffcc40', heal: '#73ff8c', burn: '#ff8c26', mp: '#73b3ff', silver: COL.silver, ice: COL.ice };
-const SFXMAP = { click: 'click', hover: 'hover', start: 'draw', swing: 'swing', hit: 'hit', hit_big: 'slam', crit: 'crit', dodge: 'dodge', death: 'death', enemy_die: 'enemyDie', pickup: 'pickup', equip: 'magic', upgrade: 'banner', victory: 'victory', deny: 'hurt', shatter: 'shatter', frost_hit: 'frostHit', fire_hit: 'fireHit', release: 'release', roar: 'roar', slam: 'slam', shoot: 'shoot', magic: 'magic', harp: 'harp' };
+const SFXMAP = { click: 'click', hover: 'hover', start: 'draw', swing: 'swing', hit: 'hit', hit_big: 'slam', crit: 'crit', dodge: 'dodge', death: 'death', enemy_die: 'enemyDie', pickup: 'pickup', equip: 'magic', upgrade: 'banner', victory: 'victory', deny: 'hurt', shatter: 'shatter', frost_hit: 'frostHit', fire_hit: 'fireHit', release: 'release', roar: 'roar', slam: 'slam', shoot: 'shoot', magic: 'magic', harp: 'harp', phase: 'phase', swell: '' }; // swell: Godot Sfx has no 'swell' stream, so it is silent there too
+// Dec 3 kits (Godot battle_screen.gd): status colours and the signature-move / phase-shift cue sizes.
+const KIT = { stun: [1, 0.86, 0.35], seal: [1, 0.3, 0.62], armor: [0.7, 0.78, 0.9], special_burst: 46, special_burst_speed: 8, special_shake: 0.6, special_hit_stop: 0.09, special_flash: 0.9, special_windup: 0.62, phase_burst: 90, phase_shake: 0.85, phase_hit_stop: 0.14, phase_hold: 1.0 };
+const cssOf = (rgb) => '#' + new THREE.Color(rgb[0], rgb[1], rgb[2]).getHexString();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Godot FusedGodRoster.BATTLE_ALIAS + BattleLauncher: "void_draw" opens this arrival's rotation god and advances the saved
+// rotation (VoidRunVariability.arrive_void_draw; same localStorage keys as the realm Void Draw, mirroring user://void_save.cfg).
+const BATTLE_ALIAS = 'void_draw';
+const ROTATION_ENCOUNTERS = ['void_god', 'void_god_2', 'void_god_3', 'void_god_4', 'void_god_5'];
+function resolveAlias(id) {
+  if (id !== BATTLE_ALIAS) return id;
+  if (window.TVfg) return ROTATION_ENCOUNTERS[window.TVfg.arrive(forcedFusedIndex())];
+  const n = ROTATION_ENCOUNTERS.length, w = (i) => ((i % n) + n) % n, forced = forcedFusedIndex();
+  let idx = forced;
+  if (forced < 0) { let next = 0; try { next = parseInt(localStorage.getItem('tvFusedGodNext') || '0', 10) || 0; } catch (_) {} idx = w(next); try { localStorage.setItem('tvFusedGodNext', String(w(idx + 1))); localStorage.setItem('tvFusedGodLast', String(idx)); } catch (_) {} }
+  return ROTATION_ENCOUNTERS[w(idx)];
+}
+function forcedFusedIndex() { const v = parseInt(new URLSearchParams(location.search).get('fused-index') || '0', 10); return v < 1 ? -1 : v - 1; }
 let dataPromise = null;
 function loadData() {
   if (!dataPromise) dataPromise = Promise.all([fetch(new URL('data/battle.json', BASE)).then((r) => r.json()), fetch(new URL('data/loot.json', BASE)).then((r) => r.json())]).then(([battle, loot]) => ({ catalog: new Catalog(battle), loot: loot.tables }));
@@ -47,7 +63,7 @@ export class BattleScreen {
     if (this.open && !this.pickerMode) return;
     const wasPicker = this.pickerMode; this.pickerMode = false; this.open = true;
     await this.prepare(opts);
-    this.encounterId = opts.encounter || 'frost_patrol';
+    this.encounterId = resolveAlias(opts.encounter || 'frost_patrol');
     if (!this.catalog.encounter(this.encounterId)) { this.open = false; throw new Error('unknown encounter ' + this.encounterId); }
     this.hud.open(); if (!wasPicker) window.addEventListener('keydown', this._keys, true);
     this.musicOn(); this.last = performance.now(); this.rafId = requestAnimationFrame(this._raf);
@@ -56,9 +72,9 @@ export class BattleScreen {
   /** Encounter picker (title-menu button). onPick starts the chosen fight with the same options. */
   async openPicker(opts = {}) {
     if (this.open) return; this.open = true; this.pickerMode = true; await this.prepare(opts);
-    const order = ['frost_patrol', 'frost_ambush', 'inferno_pack', 'frost_colossus', 'frost_titan', 'inferno_harpwarden', 'abyss_queen'], ids = this.catalog.encounterIds().sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+    const order = ['frost_patrol', 'frost_ambush', 'inferno_pack', 'inferno_ashwing', 'inferno_rune_gaol', 'frost_colossus', 'frost_titan', 'inferno_harpwarden', 'abyss_queen', ...ROTATION_ENCOUNTERS], ids = this.catalog.encounterIds().sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
     const list = ids.map((id) => { const e = this.catalog.encounter(id); const names = [...new Set(e.enemyDefs.map((d) => d.display_name))].join(', ');
-      return { id, title: e.title, sub: `${e.realm === 'inferno' ? 'Inferno' : 'Frost'} · ${e.enemyDefs.length} foe${e.enemyDefs.length > 1 ? 's' : ''} · ${names}` }; });
+      return { id, title: e.title, sub: `${e.realm === 'inferno' ? 'Inferno' : e.realm === 'void' ? 'Void' : 'Frost'} · ${e.enemyDefs.length} foe${e.enemyDefs.length > 1 ? 's' : ''} · ${names}` }; });
     this.hud.open(); window.addEventListener('keydown', this._keys, true);
     this.hud.showPicker(list, (id) => { const o = { ...this.opts, encounter: id }; this.openBattle(o); }, () => { this.pickerMode = false; this.close(RESULT.NONE); });
   }
@@ -74,8 +90,10 @@ export class BattleScreen {
 
   // ---------------------------------------------------------------- audio (existing synth in the game bundle; silent standalone)
   fx() { return window.TVfx && window.TVfx.sfx; }
-  sfx(name) { if (!name) return; const s = this.fx(); if (!s || !s.ctx || s.muted) return; try { s.play(SFXMAP[name] || (name.startsWith('sting') ? 'harp' : 'hit')); } catch (_) {} }
-  musicOn() { const s = this.fx(); if (!s) return; try { if (!s.ctx) s.init(); if (s.ctx && s.ctx.state === 'suspended') s.ctx.resume(); this.prevSong = s.current || ''; s.playMusic(this.catalog.rules.music_song || 'boss'); } catch (_) {} }
+  sfx(name) { if (!name) return; const s = this.fx(); if (!s || !s.ctx || s.muted) return; try { const m = name in SFXMAP ? SFXMAP[name] : (name.startsWith('sting') ? 'harp' : 'hit'); if (!m) return; s.play(m); } catch (_) {} }
+  musicOn() { const s = this.fx(); if (!s) return; try { if (!s.ctx) s.init(); if (s.ctx && s.ctx.state === 'suspended') s.ctx.resume(); this.prevSong = s.current || ''; s.playMusic(this.battleSong()); } catch (_) {} }
+  /** Godot BattleScreen._battle_song: the encounter's song, else BattleRules.music_song (the fight track). */
+  battleSong() { const e = this.catalog.encounter(this.encounterId); return (e && e.music_song) || this.catalog.rules.music_song || 'fight'; }
   musicOff() { const s = this.fx(); if (!s || !s.ctx) return; try { if (this.prevSong) s.playMusic(this.prevSong); } catch (_) {} }
   cue(name, intensity) { window.dispatchEvent(new CustomEvent('tvbattle:cue', { detail: { cue: name, intensity } })); } // audio / haptics hook point
 
@@ -153,7 +171,7 @@ export class BattleScreen {
       case EV.DEFEND: { const gv = view(e.actor); hud.say(`${e.actor.display_name} guards`, COL.ice); if (gv) gv.flashStatus(hex([0.62, 0.91, 1])); this.sfx('equip'); hud.updateBars(e.actor, e.actor.hp, e.mp_after); await this.wait(0.4); break; }
       case EV.ITEM: { hud.say(`${e.actor.display_name} uses ${e.text} on ${e.target.display_name}`, COL.silverHi); this.sfx(e.item ? e.item.sfx : 'pickup'); await this.wait(0.4); break; }
       case EV.SKIP: {
-        if (e.success) { hud.say(`${e.actor.display_name} is ${e.text}!`, COL.ice); const sv = view(e.actor); if (sv) sv.flashStatus(hex([0.62, 0.91, 1])); this.sfx('shatter'); await this.wait(0.5); } else this.sfx('deny'); break;
+        if (e.success) { const stun = e.status === STATUS.STUN, rgb = stun ? KIT.stun : [0.62, 0.91, 1]; hud.say(`${e.actor.display_name} is ${e.text}!`, stun ? cssOf(KIT.stun) : COL.ice); const sv = view(e.actor); if (sv) sv.flashStatus(hex(rgb)); this.sfx(stun ? 'slam' : 'shatter'); await this.wait(0.5); } else this.sfx('deny'); break;
       }
       case EV.RUN: { if (e.success) { hud.say('The party escapes!', COL.ice); this.cue('flee', 1); } else { hud.say("Couldn't get away!", COL.silver); this.sfx('deny'); } await this.wait(0.6); break; }
       case EV.DEATH: {
@@ -164,6 +182,7 @@ export class BattleScreen {
       }
       case EV.REVIVE: { const rv = view(e.target); if (rv) { rv.revive(); hud.number(rv.numberPoint(), e.amount, NUMC.heal, true); } hud.updateBars(e.target, e.hp_after, e.mp_after); this.sfx('upgrade'); await this.wait(0.5); break; }
       case EV.SHIELD: { const shv = view(e.target); if (shv) { hud.words(shv.numberPoint(), `SHIELD +${e.amount}`, NUMC.ice); shv.flashStatus(hex([0.62, 0.91, 1])); } this.sfx('equip'); hud.refreshStatusAll(); await this.wait(0.3); break; }
+      case EV.PHASE: await this.onPhase(e); break;
       default: break;
     }
   }
@@ -173,8 +192,33 @@ export class BattleScreen {
     this.hud.say(`${e.actor.display_name}  ›  ${e.text}`, '#' + lite.getHexString());
     if (e.move && e.move.dealsDamage() && !e.move.aoe && e.target !== e.actor) st.approach(e.actor, e.target);
     if (tv && e.move && e.move.dealsDamage()) st.camera.focus(tv.chestPoint(), 0.2, 0.9, 0.3);
-    if (av) { av.playMove(e.move); st.burst(av.chestPoint(), col, 18, 4); }
-    this.sfx(e.move ? e.move.sfx : 'swing'); this.cue('action', 0.6); await this.wait(this.actionWindup);
+    const special = !!(e.move && e.move.is_special);
+    if (av) { av.playMove(e.move); st.burst(av.chestPoint(), col, special ? KIT.special_burst : 18, special ? KIT.special_burst_speed : 4); }
+    this.sfx(e.move ? e.move.sfx : 'swing');
+    if (special) {
+      // Signature move: name callout over the user, a bright pulse on its body, shake and a short hit-stop.
+      const wcol = col.clone().lerp(new THREE.Color(1, 1, 1), 0.35), fcol = col.clone().lerp(new THREE.Color(1, 1, 1), 0.4);
+      if (av) {
+        this.hud.words(av.numberPoint().add(new THREE.Vector3(0, 0.6, 0)), String(e.text).toUpperCase(), '#' + wcol.getHexString());
+        av.flash(col, KIT.special_flash, 0.5);
+        st.burst(av.group.position.clone().add(new THREE.Vector3(0, 0.2, 0)), fcol, roundi(KIT.special_burst * 0.5), KIT.special_burst_speed * 0.6);
+      }
+      st.camera.addTrauma(KIT.special_shake); this.hitStop(KIT.special_hit_stop); this.sfx('swell'); this.cue('special', 1);
+    }
+    this.cue('action', 0.6); await this.wait(special ? KIT.special_windup : this.actionWindup);
+  }
+  // A boss / elite crossing its phase threshold: banner, its phase pose, a big burst in its colour and a heavy beat.
+  async onPhase(e) {
+    const st = this.stage, pv = st.viewFor(e.actor), col = hex(e.actor.def.accent);
+    this.hud.say(`${e.actor.display_name}  ›  ${e.text}`, '#' + col.clone().lerp(new THREE.Color(1, 1, 1), 0.25).getHexString());
+    if (pv) {
+      pv.playPhase();
+      this.hud.words(pv.numberPoint().add(new THREE.Vector3(0, 0.8, 0)), e.text, '#' + col.clone().lerp(new THREE.Color(1, 1, 1), 0.4).getHexString());
+      st.burst(pv.chestPoint(), col, KIT.phase_burst, 11); st.burst(pv.chestPoint(), new THREE.Color(1, 1, 1), roundi(KIT.phase_burst * 0.25), 8);
+      st.camera.focus(pv.chestPoint(), 0.3, 1.2, 0.3);
+    }
+    st.camera.addTrauma(KIT.phase_shake); this.hitStop(KIT.phase_hit_stop); this.sfx('phase'); this.cue('phase', 1);
+    this.hud.refreshStatusAll(); await this.wait(KIT.phase_hold);
   }
   async onHit(e) {
     const st = this.stage, tv = st.viewFor(e.target), heavy = e.crit || e.amount >= e.target.max_hp * FEEL.heavyShare;
@@ -191,6 +235,7 @@ export class BattleScreen {
   async onStatus(e) {
     const tv = this.stage.viewFor(e.target); let color = COL.ice, rgb = [0.62, 0.91, 1];
     if (e.status === STATUS.BURN) { color = NUMC.burn; rgb = [1, 0.55, 0.15]; } else if (e.status === STATUS.HASTE || e.status === STATUS.LIFESTEAL) { color = '#ff6659'; rgb = [1, 0.4, 0.35]; }
+    else if (e.status === STATUS.STUN) { rgb = KIT.stun; color = cssOf(rgb); } else if (e.status === STATUS.SEAL) { rgb = KIT.seal; color = cssOf(rgb); } else if (e.status === STATUS.ARMOR) { rgb = KIT.armor; color = cssOf(rgb); }
     if (tv) { this.hud.words(tv.numberPoint().add(new THREE.Vector3(0, 0.4, 0)), e.status.toUpperCase(), color); tv.flashStatus(hex(rgb)); }
     this.hud.refreshStatusAll(); await this.wait(0.18);
   }
@@ -199,6 +244,7 @@ export class BattleScreen {
   itemName(id) { const x = window.TVx && window.TVx.items && window.TVx.items[id]; return x ? x.name : id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()); }
   async finish(gen) {
     this.phase = PHASE.RESULT; this.hud.hideCommands(); this.hud.clearNumbers(); this.stage.hideActive(); this.stage.hideTargets();
+    { const s = this.fx(); if (s && s.ctx && s.fadeOutMusic) s.fadeOutMusic(0.45); } // Sfx.fade_out_music(0.45)
     await this.wait(this.resultDelay * 0.5); if (gen !== this.gen) return;
     switch (this.core.result) {
       case RESULT.VICTORY:

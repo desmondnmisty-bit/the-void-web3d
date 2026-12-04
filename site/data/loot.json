@@ -69,6 +69,14 @@
      "max": 15,
      "weight": 30.0,
      "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "orc_dagger",
+     "min": 1,
+     "max": 1,
+     "weight": 8.0,
+     "rarity": 2
     }
    ]
   },
@@ -132,6 +140,14 @@
      "min": 30,
      "max": 45,
      "weight": 8.0,
+     "rarity": 2
+    },
+    {
+     "kind": "item",
+     "item": "orc_dagger",
+     "min": 1,
+     "max": 1,
+     "weight": 10.0,
      "rarity": 2
     }
    ]

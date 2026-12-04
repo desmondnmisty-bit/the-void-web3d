@@ -47,7 +47,7 @@ const ctx = await __nc(await b.newContext({ viewport: { width: 1024, height: 576
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} });
 const pg = await ctx.newPage(); watch(pg, 'variants');
 await pg.goto(BASEURL + '?nocold=1'); await loaded(pg); await sleep(1500);
-ok('TVtripo + TVvar loaded', await pg.evaluate(() => !!window.TVtripo && !!TVvar.kite && /9\.1[678]/.test(TVx.version)));
+ok('TVtripo + TVvar loaded', await pg.evaluate(() => !!window.TVtripo && !!TVvar.kite && /9\.1[6789]/.test(TVx.version)));
 ok('ice_sprite / ice_warrior / treehouse preloaded', await pg.evaluate(() => TVfx.T && true));
 const w = await pg.evaluate(() => ({ f0: TVtripo.waves('frost', 0, [['spirit','spirit','amethyst'],['spirit','spirit','amethyst','spirit']]), f1: TVtripo.waves('frost', 1, [['spirit','amethyst','spirit','spirit'],['spirit','spirit','amethyst','spirit','amethyst'],['spirit','amethyst','spirit','minion']]), i0: TVtripo.waves('inferno', 0, [['scorpion','scorpion','amethyst']]) }));
 console.log(JSON.stringify(w));

@@ -98,16 +98,47 @@ def folder(sub, script=None):
     return res
 
 # ------------------------------------------------------------------ EnemyDef / HeroDef (GDScript match tables)
+# ------------------------------------------------------------------ FusedGodRoster / BossDef constants used by EnemyDef rows
+def _roster():
+    path = os.path.join(root, 'scripts/data/fused_god_roster.gd')
+    if not os.path.exists(path): return []
+    t = open(path, encoding='utf8').read()
+    i = t.index('const GODS: Array = ['); j = t.index('\n]\n', i)
+    body = re.sub(r'#.*', '', t[i + len('const GODS: Array = '):j + 2])
+    rows = P(body).val()
+    for r in rows: r['color'] = [round(float(x), 4) for x in r['color']]
+    return rows
+ROSTER = _roster()
+_bd = open(os.path.join(root, 'scripts/data/boss_def.gd'), encoding='utf8').read() if os.path.exists(os.path.join(root, 'scripts/data/boss_def.gd')) else ''
+_m = re.search(r'const TRIPLE_FUSION_NAME: String = "([^"]+)"', _bd); TRIPLE_FUSION_NAME = _m.group(1) if _m else ''
+_m = re.search(r'const FUSED_COLOR: Color = Color\(([^)]*)\)', _bd); FUSED_COLOR = _m.group(1) if _m else '1, 0, 1'
+def god_name(i):  # FusedGodRoster.god_name
+    n = ROSTER[i % len(ROSTER)]['name'] if ROSTER else ''
+    return n if n else TRIPLE_FUSION_NAME
+def capitalize(s):  # Godot String.capitalize() for these all-caps names
+    return ' '.join(w.capitalize() for w in s.replace('_', ' ').split())
+def _expr(raw):
+    raw = raw.replace('BossDef.FUSED_COLOR', 'Color(%s)' % FUSED_COLOR)
+    raw = re.sub(r'FusedGodRoster\.row\((\d+)\)\["color"\] as Color', lambda g: 'Color(%s)' % ', '.join(str(x) for x in ROSTER[int(g.group(1))]['color']), raw)
+    raw = re.sub(r'FusedGodRoster\.speed_factor\((\d+)\)', lambda g: repr(ROSTER[int(g.group(1))]['speed_factor']), raw)
+    raw = re.sub(r'^(-?[\d.]+) \* (-?[\d.]+)$', lambda g: repr(round(float(g.group(1)) * float(g.group(2)), 6)), raw.strip())
+    return raw
+
 def gd_table(path, key_re):
     txt = open(path, encoding='utf8').read(); cases = {}; cur = None
-    for ln in txt.split('\n'):
+    lines = txt.split('\n'); i = -1
+    while i + 1 < len(lines):
+        i += 1; ln = lines[i]
         s = ln.strip()
+        if re.match(r'(?:e|h)\.\w+ = ', s):
+            while s.count('{') > s.count('}') or s.count('[') > s.count(']') or s.count('(') > s.count(')'):
+                i += 1; s += ' ' + lines[i].strip()
         m = re.match(key_re, s)
         if m: cur = m.group(1); cases.setdefault(cur, {}); continue
         if cur is None: continue
         m = re.match(r'(?:e|h)\.(\w+) = (.*)$', s)
         if not m: continue
-        raw = m.group(2)
+        raw = _expr(re.sub(r'\s+#.*$', '', m.group(2)))
         raw = re.sub(r'Color\.hex\(0x([0-9a-fA-F]+)\)', lambda g: '"#%s"' % g.group(1)[:6], raw)
         raw = re.sub(r'PackedStringArray\((\[.*\])\)', r'\1', raw)
         raw = re.sub(r'Color\(([^)]*)\)', r'Color(\1)', raw)
@@ -163,15 +194,25 @@ for p in party.values():
     if 'model_path' in v: v['model'] = rel(v.pop('model_path'))
     v.pop('portrait_path', None)
     p['visual'] = v
+# BattleCatalog._apply_fusion_name: rotation gods take FusedGodRoster.god_name (title case), god 1 BossDef.TRIPLE_FUSION_NAME
+def _fidx(r):
+    i = r.get('fused_god_index', -1)
+    return i if isinstance(i, int) and i >= 0 else (0 if r.get('uses_fusion_name') else -1)
+for e in enemies.values():
+    if _fidx(e) >= 0:
+        e['display_name'] = capitalize(god_name(_fidx(e)))
+        if not e.get('lore'): e['lore'] = ROSTER[_fidx(e) % len(ROSTER)].get('lore', '') if ROSTER else ''
+for enc in encounters.values():
+    if _fidx(enc) >= 0: enc['title'] = capitalize(god_name(_fidx(enc)))
 for enc in encounters.values():
     enc['bonus_table'] = enc.get('bonus_table', '')
     enc.setdefault('party', [])
 
 data = {
-    'source': 'Godot battle-screen 328bb26 (data/battle/*.tres, data/abilities/*.tres, enemy_def.gd, hero_def.gd)',
+    'source': 'Godot void-all-merge-1203 + void-kits-1203 (data/battle/*.tres, data/abilities/*.tres, enemy_def.gd, hero_def.gd)',
     'rules': rules, 'difficulty': difficulty, 'difficulty_order': ['easy', 'normal', 'hard'],
     'default_party': ['archer', 'orc', 'druid'],
-    'abilities': abilities, 'items': items, 'party': party, 'enemies': enemies, 'encounters': encounters,
+    'roster': ROSTER, 'abilities': abilities, 'items': items, 'party': party, 'enemies': enemies, 'encounters': encounters,
     'kill_shards': 2, 'elite_kill_shards': 8,
 }
 os.makedirs(os.path.dirname(out) or '.', exist_ok=True)

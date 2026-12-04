@@ -16,7 +16,7 @@ const watch = (pg, tag) => {
   pg.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push(`[${tag}] HTTP ${r.status()} ${r.url()}`); });
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const ENC = ['frost_patrol', 'frost_ambush', 'inferno_pack', 'frost_colossus', 'frost_titan', 'inferno_harpwarden', 'abyss_queen'];
+const ENC = ['frost_patrol', 'frost_ambush', 'inferno_pack', 'frost_colossus', 'frost_titan', 'inferno_harpwarden', 'abyss_queen', 'inferno_ashwing', 'inferno_rune_gaol'];
 const BOSSES = ['frost_colossus', 'frost_titan', 'inferno_harpwarden', 'abyss_queen'];
 const S = () => TVbattle.screen();
 async function openStandalone(pg, q = '') { await pg.goto(`${BASE}battle/index.html?${q}`); }
@@ -192,11 +192,11 @@ if (!QUICK || GAME) {
   await ctx.addInitScript(() => { try { localStorage.clear(); } catch (_) {} window.__tvNoLoot = true; });
   const pg = await ctx.newPage(); watch(pg, 'B');
   await pg.goto(BASE + 'index.html?nocold=1&nocut=1'); await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
-  ok('game loads with v9.15 and TVbattle facade', await pg.evaluate(() => /9\.15/.test(TVx.version) && !!window.TVbattle && /9\.15/.test(document.querySelector('meta[name=void-build]').content)));
+  ok('game loads with v9.15+ and TVbattle facade', await pg.evaluate(() => /9\.1[5-9]/.test(TVx.version) && !!window.TVbattle && /9\.1[5-9]/.test(document.querySelector('meta[name=void-build]').content)));
   ok('title menu has a Battle button', await pg.evaluate(() => !!document.querySelector('#menu [data-act=battle]')));
   await pg.click('#menu [data-act=battle]'); await pg.waitForSelector('.bn.on .bnPick.on, .bn.on [class*=Pick].on', { timeout: 60000 }).catch(() => {});
   await sleep(500);
-  ok('Battle button opens the encounter picker (7 encounters)', await pg.evaluate(() => TVbattle.screen().hud.pickerOpen() && TVbattle.screen().hud.pickList.querySelectorAll('button').length === 8));
+  ok('Battle button opens the encounter picker (14 encounters: 7 + the 2 kit fights + the 5 Void Draw gods)', await pg.evaluate(() => TVbattle.screen().hud.pickerOpen() && TVbattle.screen().hud.pickList.querySelectorAll('button').length === 15));
   await pg.screenshot({ path: OUT + 'picker.png' });
   await pg.evaluate(() => TVbattle.screen().hud.pickList.querySelectorAll('button')[4].click()); // frost_titan
   await pg.waitForFunction(() => TVbattle.screen().phase === 1, null, { timeout: 90000 });

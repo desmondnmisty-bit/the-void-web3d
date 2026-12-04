@@ -53,7 +53,7 @@ await ctx.addInitScript(() => { setInterval(() => { try { const h = TVfx.hero();
 const pg = await ctx.newPage(); watch(pg, 'desktop');
 await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
 await until(pg, () => TV.state === 'play' && !TV.cine && window.TVw && TVw.state.target === 'arena1', 300000);
-ok('version v9.14.x with the overworld', await pg.evaluate(() => /9\.1[345678]\.\d/.test(TVx.version) && !!TVw.version));
+ok('version v9.14.x with the overworld', await pg.evaluate(() => /9\.1[3456789]\.\d/.test(TVx.version) && !!TVw.version));
 ok('frost overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); return w.on && w.realm === 'frost' && Math.abs(w.hero.x - 0) < 0.5 && Math.abs(w.hero.z - 146) < 0.5; }));
 // layout sanity: every path is walkable (no collider on it) and every location is free
 const lay = await pg.evaluate(() => {

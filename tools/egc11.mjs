@@ -27,7 +27,7 @@ const gameSleep = async (pg, secs, ms = 300000) => { const t = await pg.evaluate
 const ctx = await __nc(await b.newContext({ viewport: { width: 1280, height: 720 } }));
 const pg = await ctx.newPage(); watch(pg, 'desk');
 await pg.goto(Q('nocold=1')); await loaded(pg);
-ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => /9\.1[2345678]\.\d/.test(TVx.version) && !!TVx.druidSlam && !document.body.classList.contains('touch')));
+ok('desktop page loads, v9.12.2 add-ons booted', await pg.evaluate(() => /9\.1[23456789]\.\d/.test(TVx.version) && !!TVx.druidSlam && !document.body.classList.contains('touch')));
 ok('touch controls hidden on desktop', await pg.evaluate(() => getComputedStyle(document.getElementById('tc')).display === 'none'));
 // variability
 const v = await pg.evaluate(() => {
@@ -80,8 +80,8 @@ await pg.keyboard.down('KeyD'); await gameSleep(pg, 0.6); await pg.keyboard.up('
 const ym2 = await pg.evaluate(() => { const y = TVx.cam.yaw; TVx.orbit(0, 9999); const p = TVx.cam.pitch; TVx.orbit(0, -99999); const p2 = TVx.cam.pitch; TVx.cam.rmb = false; TVx.zoom(-99); const z = TVx.cam.dist; TVx.zoom(99); const z2 = TVx.cam.dist; TVx.zoom(-1.65); return { y, p, p2, z, z2 }; });
 ok('right-drag orbit holds the yaw (no auto-follow), pitch clamps −0.85..0.25, zoom clamps 1.4..4.5', Math.abs(ym2.y - ym) < 1e-6 && ym2.p === -0.85 && ym2.p2 === 0.25 && ym2.z === 1.4 && ym2.z2 === 4.5, ym2);
 // settings toggle
-const st = await pg.evaluate(() => { const btns = [...document.querySelectorAll('#pause .tvCamBtn')].map((b) => b.textContent); document.querySelector('#pause .tvCamBtn[data-set=auto]').click(); const a = TVx.cam.auto; const ls = localStorage.getItem('tvCamAuto'); document.querySelector('#pause .tvCamBtn[data-set=auto]').click(); return { btns, a, ls, back: TVx.cam.auto }; });
-ok('pause-menu settings: Camera (Close-up/Classic) and Auto-follow toggle, saved, on by default', st.btns.includes('Camera: Close-up') && st.btns.includes('Auto-follow: On') && st.a === false && st.ls === '0' && st.back === true, st);
+const st = await pg.evaluate(() => ({ btns: [...document.querySelectorAll('#pause .menu-btns button, #menu .menu-btns button')].map((b) => b.textContent), cam: TVx.cam.on, auto: TVx.cam.auto }));
+ok('v9.19 Godot parity: no Camera / Auto-follow toggles in pause or title (Godot pause = Resume, Sound, Auto-attack, Quit); close camera + auto-follow always on', !st.btns.some((t) => /^Camera:|^Auto-follow:/.test(t)) && st.cam === true && st.auto === true, st);
 // Druid kit
 await pg.evaluate(() => { TVdbg.player().stam = 100; });
 const sp = await pg.evaluate(() => { const h = TVdbg.player(); return { speed: 6.8 }; });

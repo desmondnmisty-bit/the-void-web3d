@@ -23,6 +23,8 @@
   const WP = (slot, name, desc, price, unlock, col, dmg, rate, charge, reach, extra = {}) =>
     Object.assign({ kind: 'weapon', slot, name, ic: slot === 'archer' ? '➹' : '⚔', desc, costs: [price], max: WEAPON_LEVEL_COSTS.length, unlock, col, dmg, rate, charge, reach, fx: {}, ignite: false }, extra);
   const GR = (slot, name, ic, desc, fx, price, unlock, col) => ({ kind: 'gear', slot, name, ic, desc, fx, costs: [price], max: 1, unlock, col });
+  // v9.19 Godot ItemDef._relic: found loot (world pickup / drop tables), inventory-only, never equipped or sold.
+  const RL = (name, ic, desc, col, rarity, model, icon, scale, lift, height) => ({ kind: 'relic', slot: 'relic', name, ic, desc, col, glint: col, placeholder: true, rarity, model, icon, scale, lift, height, fx: {}, costs: [], max: 1, unlock: 'none' });
   const ITEMS = {
     vitality: UP('Vitality', '♥', '+10 max HP per tier', { maxHp: 10 }, [25, 50, 90, 140, 200], '#f24059'),
     might: UP('Might', '⚔', '+5% damage per tier', { dmgMul: 1.05 }, [25, 50, 90, 140, 200], '#ff734d'),
@@ -42,7 +44,11 @@
     hunters_eye: GR('trinket', "Hunter's Eye", '◉', '+6% critical hit chance', { crit: 0.06 }, 100, 'none', '#ffd36b'),
     blood_charm: GR('trinket', 'Blood Charm', '❖', 'Heal 3% of the damage you deal', { lifesteal: 0.03 }, 140, 'none', '#e61a40'),
     rune_of_haste: GR('trinket', 'Rune of Haste', 'ᚱ', '+8% move speed, +15% stamina regen', { speed: 1.08, stamina: 1.15 }, 120, 'Inferno', '#8cffbf'),
+    // PLACEHOLDER name and role (she has not named it). Found loot only; it never replaces Varga's daggers or any loadout.
+    orc_dagger: RL('Orc Dagger', '⚔', 'A curved dark-metal blade with glowing green energy, a wooden handle and emerald gems. Placeholder name — she has not named it. Found loot; it does not replace any hero\'s weapon.',
+      '#3dff6a', 2, 'orc_dagger', './ui/loot/orc_dagger.png', 0.8, 0.02, 0.0),
   };
+  const RELIC_IDS = ['orc_dagger'];
   for (const k in ITEMS) ITEMS[k].id = k;
   const UPGRADE_IDS = ['vitality', 'might', 'swiftness', 'precision', 'ferocity', 'endurance'];
   const GEAR_IDS = ['frostweave_mantle', 'emberplate', 'void_shroud', 'hunters_eye', 'blood_charm', 'rune_of_haste'];
@@ -69,7 +75,7 @@
     pele: { theme: 'Magma', prompt: 'Pry Open Magma Reliquary', model: 'pele', height: 3.4, tint: [0.90, 0.38, 0.12], light: '#ff5a14', trim: '#ff6a2a', dormant: [0.55, 0.12, 0.0] },
     sekhmet: { theme: 'Sun-Gold', prompt: 'Pry Open Sun-Gold Reliquary', model: 'sekhmet', height: 3.5, tint: [0.95, 0.75, 0.28], light: '#ffb347', trim: '#ffd27a', dormant: [0.45, 0.28, 0.08] },
   };
-  const RISE = { height: 3.2, duration: 1.1, flash: 0.25, shake: 0.24 };
+  const RISE = { height: 3.2, duration: 1.1, flash: 0.25, shake: 0.24, shakeDur: 0.45 }; // Godot emerge_shake_magnitude / _duration (timed shake)
   const CLIPS = {
     ymir: { idle: 'Idle', walk: 'Walk', hit: 'Hit', signature: 'Attack' },
     ullr: { idle: 'idle', walk: 'walk', hit: 'hit_react', signature: 'Heart_Crystal_Volley' },
@@ -94,7 +100,7 @@
     if (slot.startsWith('weapon_')) { const w = S.equipped[slot]; return w && owned(w) ? w : STARTER[slot.slice(7)]; }
     const g = S.equipped[slot]; return g && owned(g) ? g : '';
   }
-  const isEquipped = (id) => ITEMS[id].kind !== 'upgrade' && equippedId(slotKey(ITEMS[id])) === id;
+  const isEquipped = (id) => ITEMS[id].kind !== 'upgrade' && ITEMS[id].kind !== 'relic' && equippedId(slotKey(ITEMS[id])) === id;
   const bestRealm = () => (FX() && FX().save.bestRealm) || 'none';
   const reached = (r) => REALMS.indexOf(bestRealm()) >= REALMS.indexOf(r);
   function lockReason(id) {
@@ -114,12 +120,13 @@
     if (lockReason(id)) return 'locked';
     if (d.kind === 'upgrade') return level(id) >= d.max ? 'maxed' : level(id) > 0 ? 'upgrade' : 'buy';
     if (d.kind === 'gear') return !owned(id) ? 'buy' : isEquipped(id) ? 'equipped' : 'equip';
+    if (d.kind === 'relic') return owned(id) ? 'owned' : 'loot';
     if (!owned(id)) return 'buy';
     if (!isEquipped(id)) return 'equip';
     return level(id) >= d.max ? 'maxed' : 'upgrade';
   }
   function buy(id) {
-    const d = ITEMS[id];
+    const d = ITEMS[id]; if (!d || d.kind === 'relic') return 'unknown';
     if (lockReason(id)) return 'locked';
     const cost = nextCost(id);
     if (cost < 0) return 'maxed';
@@ -200,7 +207,7 @@
     const d = ITEMS[id]; if (!d) return 'unknown';
     if (lockReason(id)) return 'locked';
     if (d.kind === 'upgrade') { if (level(id) >= d.max) return 'maxed'; S.levels[id] = level(id) + 1; }
-    else {
+    else { // relics: inventory-only, never equipped (Godot Shop.grant RELIC)
       if (owned(id)) return 'maxed';
       S.levels[id] = d.kind === 'weapon' ? 0 : 1;
     }
@@ -709,7 +716,7 @@
     return new Promise((done) => {
       if (!em || !window.TV3 || !TV3.idol) { if (window.TVart) TVart.reveal(crate, realm, gid); return done(); }
       // lid pried: flash 0.25, shake 0.24, combat atmosphere on (Godot essence_crate.gd _play_emerge_fx)
-      flash(RISE.flash); f.shake(RISE.shake); setCombat(true);
+      flash(RISE.flash); if (window.TVshake) TVshake.timed(RISE.shake, RISE.shakeDur); else f.shake(RISE.shake); setCombat(true);
       let rig = spawnGod(em.model, em.height), god = rig ? rig.root : null;
       if (!god) {
         const keepH = TV3.idolH; TV3.idolH = em.height;
@@ -775,7 +782,7 @@
   // ------------------------------------------------------------------ public hooks used by the patched bundle
   const TVx = window.TVx = {
     version: '9.12.0', items: ITEMS, emergeState: E, gods: GODS, coming: COMING, clips: CLIPS, state: S, atmo: A, atmoCfg: ATMO, powers: P, marketVisits: 0, swapLog: [], swap: SW, swapping: () => !!P.swap, swapCancel: () => swapEnd(true),
-    grantItem, open: openShop, close: closeShop, isOpen: () => !!(shop && shop.classList.contains('show')), buy, press, applyShop, grant, cast, flash,
+    grantItem, owned: (id) => !!ITEMS[id] && owned(id), actionFor, relicIds: RELIC_IDS, ownedRelics: () => RELIC_IDS.filter((id) => owned(id)), open: openShop, close: closeShop, isOpen: () => !!(shop && shop.classList.contains('show')), buy, press, applyShop, grant, cast, flash,
     // Enemy took a player hit (bundle Xe). Returns [damage, heavy]. Crits: base 0%, x1.5, + market bonuses.
     onHit(e, t, heavy) {
       if (e.isBoss && e.invuln > 0) return [t, heavy];

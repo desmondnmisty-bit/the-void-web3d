@@ -289,24 +289,43 @@
     }
   }
 
-  // ------------------------------------------------------------------ close action camera (Misty's auto-follow arm)
-  // v9.13.2: pull the default close-up cam way up/back to match classic De() framing
-  // (height 16.15, z 17). Distance/pitch set so yaw=0 lands there from the shoulder pivot;
-  // min/max/zoom/boss/portraitExtra scaled by 22.28/2.85. pitchMax kept so the player can
-  // still orbit flatter; pitchMin widened so bossPitch fits.
+  // ------------------------------------------------------------------ close action camera (Godot parity, v9.19)
+  // Exact port of Godot close_action_camera.gd (VoidCloseActionCamera) + camera_rig.gd FOLLOW mode:
+  // shoulder (0.55,1.75,0), 2.85 m arm (zoom 1.4..4.5 step 0.35, RMB+wheel), FOV 46 minus 4 x charge,
+  // pitch -0.20 (RMB drag -0.85..0.25, sensitivity 0.0035), auto-follow yaw 3.5 / min 1.2 m/s / teleport 40,
+  // follow smoothness 18; boss on the field: arm >= 4.5 m, pitch <= -0.45, look leans 0.5 toward the boss at
+  // height + 1.5 x max(1, scale) + 1. SpringArm3D sphere (0.28) pulls the lens in against world colliders.
+  // v9.13.2's wide 22 m chase camera, the portrait lens and the Classic/Auto-follow pause toggles were web-only
+  // and are gone (Godot has none of them).
   const CAM = {
-    shoulder: [0.55, 1.75, 0], distance: 22.28, minDistance: 10.94, maxDistance: 35.17, zoomStep: 2.74, fov: 46, portraitFov: 62, portraitExtra: 4.69,
+    shoulder: [0.55, 1.75, 0], distance: 2.85, minDistance: 1.4, maxDistance: 4.5, zoomStep: 0.35, fov: 46,
     mouseSensitivity: 0.0035, autoFollowSpeed: 3.5, autoFollowMinSpeed: 1.2, followSmoothness: 18,
-    pitchMin: -1.20, pitchMax: 0.25, pitch0: -0.7028, teleportSpeed: 40, bossDistance: 35.17, bossPitch: -0.9528,
+    pitchMin: -0.85, pitchMax: 0.25, pitch0: -0.20, teleportSpeed: 40, bossDistance: 4.5, bossPitch: -0.45,
+    collisionRadius: 0.28, bossFrameWeight: 0.5, bossLookLift: 1.5, chargeFovDrop: 4.0,
   };
   const C = {
-    on: LS('tvCamClose') !== '0', auto: LS('tvCamAuto') !== '0',
+    on: true, auto: true,
     yaw: 0, pitch: CAM.pitch0, dist: CAM.distance, sYaw: 0, sPitch: CAM.pitch0, sDist: CAM.distance,
-    manual: false, touchManual: false, rmb: false, last: null, pivot: null, init: false, boss: false,
+    manual: false, touchManual: false, rmb: false, last: null, pivot: null, look: null, init: false, boss: false, hit: CAM.distance,
   };
   function camReset() { C.yaw = C.sYaw = 0; C.pitch = C.sPitch = CAM.pitch0; C.dist = C.sDist = CAM.distance; C.last = null; C.init = false; }
   function orbit(dx, dy) { C.yaw -= dx * CAM.mouseSensitivity; C.pitch = clamp(C.pitch - dy * CAM.mouseSensitivity, CAM.pitchMin, CAM.pitchMax); }
   function zoom(delta) { C.dist = clamp(C.dist + delta, CAM.minDistance, CAM.maxDistance); }
+  // SpringArm3D (sphere radius 0.28, world layer only): first contact of the swept sphere with a world collider.
+  function armHit(px, py, pz, dx, dy, dz, len) {
+    const W = window.TVw, S = W && W.state; if (!S || !S.on || !S.P || !S.circles) return len;
+    const ox = px - S.P.position.x, oz = pz - S.P.position.z, hl = Math.hypot(dx, dz); let best = len;
+    if (hl < 1e-6) return len;
+    for (const c of S.circles) {
+      const R = c.r + CAM.collisionRadius, fx = ox - c.x, fz = oz - c.z;
+      const A = dx * dx + dz * dz, B = 2 * (fx * dx + fz * dz), Cc = fx * fx + fz * fz - R * R;
+      if (Cc <= 0) continue; // pivot already inside (Godot excludes the starting overlap)
+      const disc = B * B - 4 * A * Cc; if (disc < 0) continue;
+      const t = (-B - Math.sqrt(disc)) / (2 * A); if (t >= 0 && t < best) best = t;
+    }
+    if (py + dy * best < CAM.collisionRadius && dy < 0) best = Math.min(best, (py - CAM.collisionRadius) / -dy); // floor
+    return Math.max(0, best);
+  }
   function camFollow(dt, B, V, L) {
     if (!C.on) return false;
     const T = FX().T, p = V.root.position;
@@ -316,27 +335,34 @@
     if (C.last && dt > 0 && !manual && C.auto) {
       const mx = p.x - C.last.x, mz = p.z - C.last.z;
       const sp = Math.hypot(mx, mz) / Math.max(1e-4, dt);
-      if (sp >= CAM.autoFollowMinSpeed && sp <= CAM.teleportSpeed) C.yaw = lerpAngle(C.yaw, Math.atan2(-mx, -mz), clamp(CAM.autoFollowSpeed * dt, 0, 1));
+      if (sp >= CAM.autoFollowMinSpeed && sp < CAM.teleportSpeed) C.yaw = lerpAngle(C.yaw, Math.atan2(-mx, -mz), clamp(CAM.autoFollowSpeed * dt, 0, 1));
     }
     C.last = { x: p.x, z: p.z };
-    C.boss = !!(L.boss && L.boss.alive);
-    let wantDist = C.boss && !manual ? Math.max(C.dist, CAM.bossDistance) : C.dist;
-    if (innerWidth < innerHeight) wantDist = Math.min(CAM.maxDistance + CAM.portraitExtra, wantDist + CAM.portraitExtra);
-    const wantPitch = C.boss && !manual ? Math.min(C.pitch, CAM.bossPitch) : C.pitch;
-    // v9.12 portrait fix: tall phones get a narrow horizontal FOV, so centre the shoulder, widen the lens and back off a bit (landscape untouched)
-    const portrait = innerWidth < innerHeight, ry = V.root.rotation.y, so = portrait ? [CAM.shoulder[0] * 0.15, CAM.shoulder[1], CAM.shoulder[2]] : CAM.shoulder;
-    const wantFov = portrait ? CAM.portraitFov : CAM.fov;
+    const boss = L.boss && L.boss.alive ? L.boss : null;
+    C.boss = !!boss;
+    const wantDist = C.boss ? Math.max(C.dist, CAM.bossDistance) : C.dist; // spring_length is set, not smoothed
+    const wantPitch = C.boss ? Math.min(C.pitch, CAM.bossPitch) : C.pitch;
+    const ry = V.root.rotation.y, so = [-CAM.shoulder[0], CAM.shoulder[1], CAM.shoulder[2]]; // Godot _local_shoulder(): x mirrored (over the right shoulder)
     const piv = new T.V3(p.x + so[0] * Math.cos(ry) + so[2] * Math.sin(ry), p.y + so[1], p.z - so[0] * Math.sin(ry) + so[2] * Math.cos(ry));
-    if (!C.init || !C.pivot) { C.pivot = piv.clone(); C.sYaw = C.yaw; C.sPitch = wantPitch; C.sDist = wantDist; C.init = true; }
+    if (!C.init || !C.pivot) { C.pivot = piv.clone(); C.sYaw = C.yaw; C.sPitch = wantPitch; C.init = true; C.look = null; }
     else if (dt > 0) {
       C.pivot.lerp(piv, k);
-      C.sYaw = lerpAngle(C.sYaw, C.yaw, k); C.sPitch = lerp(C.sPitch, wantPitch, k); C.sDist = lerp(C.sDist, wantDist, k);
+      C.sYaw = lerpAngle(C.sYaw, C.yaw, k); C.sPitch = lerp(C.sPitch, wantPitch, k);
     }
-    const cp = Math.cos(C.sPitch);
-    B.pos.set(C.pivot.x + Math.sin(C.sYaw) * cp * C.sDist, C.pivot.y - Math.sin(C.sPitch) * C.sDist, C.pivot.z + Math.cos(C.sYaw) * cp * C.sDist);
-    if (B.pos.y < 0.35) B.pos.y = 0.35;
-    B.look.copy(C.pivot); B.lookTarget && B.lookTarget.copy(C.pivot);
-    B.fov += (wantFov - B.fov) * (dt > 0 ? clamp(dt * 8, 0, 1) : 0);
+    C.sDist = wantDist;
+    const cp = Math.cos(C.sPitch), dx = Math.sin(C.sYaw) * cp, dy = -Math.sin(C.sPitch), dz = Math.cos(C.sYaw) * cp;
+    C.hit = armHit(C.pivot.x, C.pivot.y, C.pivot.z, dx, dy, dz, C.sDist);
+    B.pos.set(C.pivot.x + dx * C.hit, C.pivot.y + dy * C.hit, C.pivot.z + dz * C.hit);
+    // look: the arm's focus (instant); in a boss fight lean toward the boss, smoothed by follow_smoothness
+    let want = C.pivot.clone();
+    if (boss) {
+      const bp = boss.root.position, sc = Math.max(1, (boss.root.scale && boss.root.scale.y) || 1);
+      want.lerp(new T.V3(bp.x, bp.y + CAM.bossLookLift * sc + 1, bp.z), CAM.bossFrameWeight);
+      C.look = C.look ? C.look.lerp(want, clamp(1 - Math.exp(-Math.max(dt, 0) * CAM.followSmoothness), 0, 1)) : want;
+    } else C.look = want;
+    B.look.copy(C.look); B.lookTarget && B.lookTarget.copy(C.look);
+    const charge = V.charging ? clamp(V.charge || 0, 0, 1) : 0;
+    B.fov = CAM.fov - CAM.chargeFovDrop * charge;
     return true;
   }
   // screen-relative (x right, z down) -> world, by the camera yaw
@@ -363,7 +389,7 @@
   }, true);
 
   // ------------------------------------------------------------------ settings (pause + main menu)
-  function settingsButtons() {
+  function settingsButtons() { return; // v9.19: Godot's pause/title menus have no camera toggles
     for (const id of ['pause', 'menu']) {
       const box = document.querySelector(`#${id} .menu-btns`);
       if (!box || box.querySelector('.tvCamBtn')) continue;
