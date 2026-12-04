@@ -15,6 +15,9 @@ P = [
  ("let fade=u.a<.995;for(let q of u.", "let fade=u.a<1;for(let q of u."),
  ('t.innerHTML=n?`🩸 BLOOD RUSH <b>${V.rushT.toFixed(1)}s</b><small>+30% move · +25% atk spd · 10% lifesteal</small>`:r>0?`🩸 Blood Rush <b>${Math.ceil(r)}s</b>`:`🩸 Blood Rush ready <b>${document.body.classList.contains(`touch`)?`[RUSH]`:`[Q]`}</b>`,', 't.textContent=n?`BLOOD RUSH  ${V.rushT.toFixed(1)}s   +30% move · +25% atk spd · 10% lifesteal`:r>0?`Blood Rush  ${Math.ceil(r)}s`:`Blood Rush ready  [Q / RB / RUSH]`,'),  # Hud._on_rush texts (Godot)
  ('z(t.phase===2?`PHASE II`:`FINAL PHASE`,a.name,', 'z(a.phaseTitles&&a.phaseTitles.length>=t.phase-1?a.phaseTitles[t.phase-2]:t.phase===2?`PHASE II`:`FINAL PHASE`,a.name,'),  # Boss._check_phase: BossDef.phase_titles banners (Dec 3 kits)
+  # BossTelegraph.setup_ring: annulus(0.85, 1, 72), colour x (outline_boost 1.5 + 0.4), ring_height 0.3
+ ("function Ue(e,t,n,r,i){let a=new X(new to(.85,1,64),new Ii({color:new J(i).multiplyScalar(4),", "function Ue(e,t,n,r,i){let a=new X(new to(.85,1,72),new Ii({color:new J(i).multiplyScalar(1.9),"),
+ ("a.rotation.x=-Math.PI/2,a.position.set(e.x,.4,e.z),d.add(a),L.telegraphs.push({mesh:a,t:0,dur:t/n,shape:`ring`", "a.rotation.x=-Math.PI/2,a.position.set(e.x,.3,e.z),d.add(a),L.telegraphs.push({mesh:a,t:0,dur:t/n,shape:`ring`"),
 ]
 for a, b in P:
     n = s.count(a)

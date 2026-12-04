@@ -31,3 +31,12 @@
     color: #f4f4f8; background: rgba(10, 10, 13, .88); border: 1px solid rgba(192, 192, 200, .35); border-radius: 2px; box-shadow: none; }
   body:not(.touch) #vmShopBtn:hover, body:not(.touch) #vfLootBtn:hover { background: rgba(46, 0, 23, .95); border: 2px solid #ff0080; padding: 9px 27px; color: #fff; }
   body:not(.touch) #vmShards { font-size: 24px; color: #b873ff; text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+/* hud.gd banner: VBox centred, raised 120 px; sub (15, PINK_HI, upper case) over title (UiKit.title 58, spaced letters,
+   shadow = accent @ 0.7, outline 18); in 0.35 s with scale 1.08 -> 1 over 0.6 s (cubic out), hold 1.8 s, out 0.5 s. */
+#banner { left: 50%; right: auto; top: calc(50vh - 120px * var(--gs, 1)); width: max-content; max-width: calc(100vw / var(--gs, 1));
+  transform: translate(-50%, -50%) scale(calc(var(--gs, 1) * 1.08)); transform-origin: 50% 50%; display: flex; flex-direction: column; gap: 4px;
+  transition: opacity 0.5s linear, transform 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+#banner.on { transform: translate(-50%, -50%) scale(var(--gs, 1)); transition: opacity 0.35s linear, transform 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+#banner span { font-size: 58px; line-height: 1.25; letter-spacing: var(--bsp, 14px); margin-right: calc(-1 * var(--bsp, 14px)); white-space: pre; overflow-wrap: normal; color: #f4f4f8;
+  text-shadow: 0 0 9px color-mix(in srgb, var(--bc, #ff0080) 70%, transparent), 0 0 18px color-mix(in srgb, var(--bc, #ff0080) 70%, transparent); }
+#banner small { order: -1; margin: 0; font-size: 15px; line-height: 1.25; letter-spacing: 0; color: #ff4da6; text-transform: uppercase; white-space: pre; }

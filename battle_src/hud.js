@@ -22,9 +22,7 @@ const STYLE = `
 .bnChip img{width:calc(var(--u,1)*46px);height:calc(var(--u,1)*46px);object-fit:cover;border-radius:2px;display:block;background:#111}
 .bnChip.cur img{width:calc(var(--u,1)*50px);height:calc(var(--u,1)*50px)}
 .bnChip span{font-size:calc(var(--u,1)*9px);line-height:1.1;text-align:center;height:calc(var(--u,1)*20px);overflow:hidden;display:block;width:100%;word-break:break-word}
-.bnInfo{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:0;font-size:calc(var(--u,1)*12px);color:${COL.silver};line-height:1.3}
-.bnInfo button{all:unset;cursor:pointer;color:${COL.silver};padding:calc(var(--u,1)*1px) calc(var(--u,1)*4px);letter-spacing:.06em;text-align:right;min-height:calc(var(--u,1)*14px)}
-.bnInfo button:hover,.bnInfo button:focus-visible{color:#fff;text-shadow:0 0 6px ${COL.pink}}
+.bnInfo{justify-self:end;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;min-width:calc(var(--u,1)*90px);height:calc(var(--u,1)*64px);overflow:hidden;font-size:calc(var(--u,1)*14px);line-height:calc(var(--u,1)*22.5px);color:rgba(209,209,219,.9);text-align:right;white-space:pre;pointer-events:none}
 .bnStage{flex:1 1 auto;position:relative;overflow:hidden;min-height:0;background:#050810}
 .bnCanvas{display:block;position:absolute;left:0;top:0}
 .bnNums{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
@@ -179,9 +177,11 @@ export class Hud {
     const b = this.banner; if (!b.textContent) return; let px = 18 * this.u; const min = 11 * this.u; b.style.fontSize = px + 'px';
     while (px > min && b.scrollHeight > 66 * this.u) { px -= 1; b.style.fontSize = px + 'px'; }
   }
+  // BattleScreen._info_text() in the Info label (font 14, min 90 x 64, clip_text, not clickable): the third line
+  // ("Reset   [R]") does not fit the 64 px box, so Godot shows the first two.
   setInfo(diffName, auto) {
-    this.info.innerHTML = ''; const mk = (t, cb) => { const b = el('button', '', t); b.type = 'button'; b.onclick = (e) => { e.stopPropagation(); cb(); b.blur(); }; this.info.appendChild(b); return b; };
-    mk(`${diffName.toUpperCase()}   [D]`, this.h.onDifficulty); mk(`AUTO ${auto ? 'ON' : 'off'}   [A]`, this.h.onAuto); mk('RESET   [R]', this.h.onReset); mk('LEAVE   [Q]', this.h.onLeave);
+    this.info.innerHTML = ''; const lines = [`${diffName.toUpperCase()}   [D]`, `Auto ${auto ? 'ON' : 'off'}   [A]`, 'Reset   [R]'];
+    for (const t of lines.slice(0, Math.floor(64 / 22.5))) this.info.appendChild(el('div', '', t));
   }
   setHint(t) { this.hint.textContent = t; }
 

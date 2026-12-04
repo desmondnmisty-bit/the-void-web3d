@@ -25,6 +25,17 @@
   // UiKit.button("Shop  ·  Tab") text (upper-cased by CSS)
   const sb = () => { const b = document.getElementById('vmShopBtn'); if (b && b.textContent !== 'Shop  ·  Tab') b.textContent = 'Shop  ·  Tab'; };
   setInterval(sb, 1000);
+  // hud.gd show_banner: UiKit.spaced(title) (a space between every character) and the 0.35 + 0.6 / 1.8 / 0.5 s timing
+  // (fade-out starts 2.4 s after the banner appears; the bundle's own timer is 2.6 s).
+  (function banner() {
+    const b = document.getElementById('banner'), t = document.getElementById('bannerTxt'); if (!b || !t) return setTimeout(banner, 500);
+    let timer = 0;
+    // spacing as CSS letter-spacing = one space of the title font (textContent stays the plain title for the game/tests)
+    const measure = () => { const c = document.createElement('canvas').getContext('2d'); c.font = `58px ${getComputedStyle(t).fontFamily}`; document.documentElement.style.setProperty('--bsp', c.measureText(' ').width.toFixed(2) + 'px'); };
+    measure(); if (document.fonts) document.fonts.ready.then(measure); if (document.fonts) document.fonts.addEventListener('loadingdone', measure);
+    new MutationObserver(() => { if (b.classList.contains('on') && !b.dataset.on) { b.dataset.on = '1'; clearTimeout(timer); timer = setTimeout(() => b.classList.remove('on'), 2400); } else if (!b.classList.contains('on')) delete b.dataset.on; }).observe(b, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (b.classList.contains('on')) { delete b.dataset.on; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); } }).observe(t, { childList: true, characterData: true });
+  })();
   requestAnimationFrame(tick);
   window.TVhud919 = { version: '9.19.0', spaced };
 })();
