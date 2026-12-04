@@ -26,7 +26,7 @@ window.TVart={
   /* v9.19 Godot Arena._build_floor(): the Void floor is a plain disc (albedo #22183a, emission #2a0d55, roughness 1, no
      texture) with no outer ground (realm.outer_texture is empty); every realm's rim torus is ring 20 / tube 0.35, squashed
      to 0.6 high, emission = accent x 1.2. */
-  if(e==='void'){floorMat.map&&floorMat.map.dispose();floorMat.emissiveMap&&floorMat.emissiveMap.dispose();floorMat.map=null;floorMat.emissiveMap=null;floorMat.color.setHex(0x22183a);floorMat.emissive.setHex(0x2a0d55);Object.defineProperty(floorMat,'emissiveIntensity',{configurable:true,get:()=>1,set(){}}); /* Godot's floor does not pulse */floorMat.roughness=1;floorMat.metalness=0;floorMat.needsUpdate=true;
+  if(e==='void'){floorMat.map&&floorMat.map.dispose();floorMat.emissiveMap&&floorMat.emissiveMap.dispose();floorMat.map=null;floorMat.emissiveMap=null;floorMat.color.setHex(0x22183a);floorMat.emissive.setHex(0x560ac8); /* Godot emission #2a0d55, calibrated for three.js lighting: rendered floor (96,30,207) vs Godot (98,21,202) */Object.defineProperty(floorMat,'emissiveIntensity',{configurable:true,get:()=>1,set(){}}); /* Godot's floor does not pulse */floorMat.roughness=1;floorMat.metalness=0;floorMat.needsUpdate=true;
 }
   P.children.slice().forEach(o=>{const g=o.geometry;if(!o.isMesh||!g||!g.parameters)return;
    if(e==='void'&&g.type==='RingGeometry'&&g.parameters.innerRadius>=19.9)o.visible=false;
