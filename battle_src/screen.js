@@ -42,7 +42,7 @@ export class BattleScreen {
       onDifficulty: () => this.cycleDifficulty(), onAuto: () => this.toggleAuto(), onReset: () => this.restart(), onLeave: () => this.leave(), onContinue: () => this.onContinue(), onRetry: () => this.restart(),
       onSfx: (s) => this.sfx(s),
     });
-    this.stage = new Stage(this.hud.stageEl);
+    this.stage = new Stage(this.hud.stageEl); this.stage.introSnap = () => this.phase === PHASE.INTRO;
     this.hud.projector = (p) => this.stage.project(p);
     this.hud.onLayout = (r) => { if (r.w > 8 && r.h > 8) this.stage.setSize(r.w, r.h); };
     this.phase = PHASE.INTRO; this.core = null; this.open = false; this.gen = 0; this.pace = 1; this.timeScale = 1; this.stopLeft = 0; this.auto = false;

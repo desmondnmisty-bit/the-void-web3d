@@ -132,15 +132,13 @@ export class ActorView {
     this.headHeight = this._measure(); this.ready = true;
     return this;
   }
-  /** Height of the body above its feet. Skinned bodies are measured from their bones (the meshes' bind-pose boxes are far taller than the
-   *  posed body on these GLBs); static bodies use their mesh box. */
+  /** BattleActorView._measure_height: Arena.model_aabb(rig) (every mesh's rest AABB in rig space, merged) top + rig.position.y. */
   _measure() {
-    this.group.updateWorldMatrix(true, true);
-    const bones = new THREE.Box3(), v = new THREE.Vector3(); let n = 0;
-    this.rig.model.traverse((o) => { if (o.isBone) { o.getWorldPosition(v); bones.expandByPoint(v); n++; } });
-    let top;
-    if (n > 4) top = (bones.max.y - this.group.position.y) * 1.14;
-    else { const box = new THREE.Box3().expandByObject(this.rig.model, true); top = box.max.y - this.group.position.y; }
+    const root = this.rig.root; root.updateWorldMatrix(true, true);
+    const inv = root.matrixWorld.clone().invert(), box = new THREE.Box3(), b = new THREE.Box3(), m = new THREE.Matrix4(); let first = true;
+    root.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      b.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)); if (first) { box.copy(b); first = false; } else box.union(b); });
+    const top = first ? 0 : box.max.y + root.position.y;
     return top <= 0.1 || top > 14 ? 2 : top;
   }
   headPoint() { return new THREE.Vector3(this.group.position.x, this.group.position.y + this.headHeight + 0.35, this.group.position.z); }
@@ -232,7 +230,7 @@ export class Stage {
     // Arena._build_environment post: glow (intensity 0.45, strength 1, bloom 0.08, HDR threshold 1.15, additive) -> ACES -> sRGB -> BCS
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.cam));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.15); this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.6); // arena.gd glow_hdr_threshold 1.15, scaled with the web light energies (K_AMB / K_DIR) and measured on the Frost Spirit halo this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(BCS));
     this.actors = new THREE.Group(); this.scene.add(this.actors);
     this.arenaGroup = new THREE.Group(); this.scene.add(this.arenaGroup);
@@ -334,7 +332,7 @@ export class Stage {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(20, 0.35, 12, 96), new THREE.MeshStandardMaterial({ color: key === 'frost' ? 0xcfe7ff : 0x3a2a26, emissive: D.accent, emissiveIntensity: 1.2, roughness: 0.4 }));
     rim.rotation.x = Math.PI / 2; rim.scale.set(1, 1, 0.6); g.add(rim);
     // pillars (Arena._build_pillars, RandomNumberGenerator seed 1914)
-    const stone = key === 'frost' ? new THREE.MeshPhysicalMaterial({ color: 0x2f5f8c, roughness: 0.2, metalness: 0.1, clearcoat: 1, emissive: 0x08284a, emissiveIntensity: 0.4 })
+    const stone = key === 'frost' ? new THREE.MeshStandardMaterial({ color: 0x2f5f8c, roughness: 0.2, metalness: 0.1, emissive: 0x08284a, emissiveIntensity: 0.4 }) /* Arena._build_pillars as-is */
       : key === 'inferno' ? new THREE.MeshStandardMaterial({ color: 0x2a1c18, roughness: 0.9 }) : new THREE.MeshStandardMaterial({ color: 0x1a1040, roughness: 0.3, metalness: 0.6 });
     const gemM = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: D.accent, emissiveIntensity: key === 'void' ? 0.8 : 1.6 });
     const rng = new Rng(1914);
@@ -391,7 +389,7 @@ export class Stage {
     this.w = Math.max(2, w); this.h = Math.max(2, h); this.aspect = this.w / this.h;
     this.renderer.setSize(this.w, this.h, false); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(this.w, this.h); this.canvas.style.width = this.w + 'px'; this.canvas.style.height = this.h + 'px';
     this.cam.aspect = this.aspect; this.cam.updateProjectionMatrix();
-    if (this.views.size) this.fitCamera(false);
+    if (this.views.size) this.fitCamera(!!(this.introSnap && this.introSnap())); // battle_screen._layout: fit_camera(aspect, phase == INTRO)
   }
   _spawnSide(list, enemy) {
     const n = list.length, out = [];
@@ -408,7 +406,7 @@ export class Stage {
     this.partyViews = this._spawnSide(core.party, false); this.enemyViews = this._spawnSide(core.enemies, true);
     this.fitCamera(true);
     const all = [...this.views.values()];
-    const loads = all.map((v) => v.load().then(() => { if (this.views.get(v.battler.uid) === v) this.fitCamera(false); }));
+    const loads = all.map((v) => v.load().then(() => { if (this.views.get(v.battler.uid) === v) this.fitCamera(!!(this.introSnap && this.introSnap())); /* Godot bodies load in setup, so its INTRO snap already has real heights */ }));
     return Promise.all([back, ...loads]);
   }
   clear() {
