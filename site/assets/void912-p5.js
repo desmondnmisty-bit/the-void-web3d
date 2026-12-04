@@ -555,7 +555,9 @@
     sw.t += dt;
     // Pin the hero where the swap began (the model is hidden; input is ignored).
     h.root.position.x = sw.pos.x; h.root.position.z = sw.pos.z; h.root.visible = false;
-    h.iframe = Math.max(h.iframe || 0, 0.3); h.atkCD = Math.max(h.atkCD || 0, 0.3); h.dodgeT = 0; h.charging = false; h.knock && h.knock.set(0, 0, 0);
+    // Godot god_form: invulnerable for the whole swap however long a frame is (its own i-frames keep ticking).
+    if (sw.ifr0 == null) sw.ifr0 = Math.min(h.iframe || 0, 1e5);
+    h.iframe = 1e6; h.atkCD = Math.max(h.atkCD || 0, 0.3); h.dodgeT = 0; h.charging = false; h.knock && h.knock.set(0, 0, 0);
     if (h.weaponGlow) h.weaponGlow.intensity = 0;
     if (!sw.performed && sw.t >= sw.impact) { sw.performed = true; try { f.shake(0.55); } catch (_) {} perform(sw.gid, sw.pos, sw.dir); }
     if (sw.rig && sw.rig.root && sw.t > sw.total - SW.blink) { const k = Math.max(0.02, (sw.total - sw.t) / SW.blink); sw.rig.root.scale.setScalar(sw.rig.s0 * (0.4 + 0.6 * k)); }
@@ -567,7 +569,7 @@
     const h = f && f.hero();
     if (h) {
       h.root.visible = true; h.root.position.x = sw.pos.x; h.root.position.z = sw.pos.z;
-      if (!cancelled) h.iframe = Math.max(h.iframe || 0, SW.iframesAfter);
+      const left = Math.max(0, (sw.ifr0 || 0) - sw.t); h.iframe = cancelled ? left : Math.max(left, SW.iframesAfter);
       try { f.burst.emit(h.root.position.clone().setY(1), new f.T.Color(GODS[sw.gid].glow).getHex(), 24, 4, 0.5, 2); } catch (_) {}
     }
     P.swapsDone = (P.swapsDone || 0) + (cancelled ? 0 : 1);
@@ -652,7 +654,7 @@
     if (!show) return;
     const g = GODS[P.selected], cd = P.cd[P.selected] || 0;
     sigEl.style.color = g.glow;
-    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [R / LB / SWAP]' : Math.ceil(cd) + 's'}` + (P.shield > 0 ? `  ·  SHIELD ${Math.ceil(P.shield)}` : '');
+    sigEl.textContent = `${g.name.toUpperCase()} · ${g.sig}  ${cd <= 0 ? 'READY  [R / LB / GOD]' : Math.ceil(cd) + 's'}`; // Godot Hud._on_god_power
   }
 
   // ------------------------------------------------------------------ reliquary emergence

@@ -23,7 +23,12 @@ async function toPlay(pg) {
   throw new Error('play timeout');
 }
 async function settle(pg) {
-  await pg.waitForFunction(() => TV.state === 'play' && !TV.cine && TV.enemies.some((e) => e.alive), null, { timeout: 240000 });
+  const t1 = Date.now();
+  while (!(await pg.evaluate(() => TV.state === 'play' && !TV.cine && TV.enemies.some((e) => e.alive)))) {
+    if (Date.now() - t1 > 240000) throw new Error('settle timeout');
+    await pg.evaluate(() => { if (TV.cine) { TV.cine.skip = true; const c = document.querySelector('#dlgChoices > *'); c && c.click(); } if (document.getElementById('pick').classList.contains('show')) document.querySelector('#pickOpts .opt')?.click(); });
+    await sleep(400);
+  }
   const t = await pg.evaluate(() => TV.time);
   await pg.waitForFunction((t) => TV.time > t + 2.0, t, { timeout: 240000 });
   await pg.evaluate(() => {

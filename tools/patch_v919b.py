@@ -1,5 +1,6 @@
 """v9.19.0 camera parity hooks (run after patch_v919.py; every anchor must match exactly once).
  1 Godot CameraRig shake: FastNoiseLite jitter (0.55 x trauma^2 + timed), roll 0.035, decay 1.8, timed shake (TVshake).
+ 4 Hud._on_rush Blood Rush texts.
  3 Boss phase banners from BossDef.phase_titles (kits).
  2 Godot CameraRig._fade_occluders: blocked when 0<s<1 and within 1.8 m of the camera->hero segment, alpha 0.25, lerp 0.2/frame."""
 import sys
@@ -12,6 +13,7 @@ P = [
  ("function OCU(dt){if(!V||!P||L.state!==`play`&&!L.cine)return;", "function OCU(dt){if(!V||!P||L.state!==`play`||L.cine)return;"),  # FOLLOW mode only
  ("u.a+=(tg-u.a)*k;if(Math.abs(u.a-tg)<.01)u.a=tg;", "u.a+=(tg-u.a)*.2;if(Math.abs(u.a-1)<.01)u.a=1;"),
  ("let fade=u.a<.995;for(let q of u.", "let fade=u.a<1;for(let q of u."),
+ ('t.innerHTML=n?`🩸 BLOOD RUSH <b>${V.rushT.toFixed(1)}s</b><small>+30% move · +25% atk spd · 10% lifesteal</small>`:r>0?`🩸 Blood Rush <b>${Math.ceil(r)}s</b>`:`🩸 Blood Rush ready <b>${document.body.classList.contains(`touch`)?`[RUSH]`:`[Q]`}</b>`,', 't.textContent=n?`BLOOD RUSH  ${V.rushT.toFixed(1)}s   +30% move · +25% atk spd · 10% lifesteal`:r>0?`Blood Rush  ${Math.ceil(r)}s`:`Blood Rush ready  [Q / RB / RUSH]`,'),  # Hud._on_rush texts (Godot)
  ('z(t.phase===2?`PHASE II`:`FINAL PHASE`,a.name,', 'z(a.phaseTitles&&a.phaseTitles.length>=t.phase-1?a.phaseTitles[t.phase-2]:t.phase===2?`PHASE II`:`FINAL PHASE`,a.name,'),  # Boss._check_phase: BossDef.phase_titles banners (Dec 3 kits)
 ]
 for a, b in P:

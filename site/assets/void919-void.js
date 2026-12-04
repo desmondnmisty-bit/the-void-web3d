@@ -459,7 +459,7 @@
 #vfLoot h2{margin:0;font-size:26px;letter-spacing:6px;color:#3dff6b;text-align:left}
 #vfLoot .hint{font-size:13px}
 #vfLoot .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-#vfLoot button{min-height:40px;width:240px;font:700 15px Georgia,serif;color:#f4f4f8;background:rgba(10,6,18,.78);border:1px solid #b873ff;cursor:pointer}
+#vfLoot button{min-height:40px;width:240px;font:700 15px var(--tvSerif, Georgia),serif;color:#f4f4f8;background:rgba(10,6,18,.78);border:1px solid #b873ff;cursor:pointer}
 #vfLoot button.sel{border-color:#3dff6a}
 #vfLoot .right{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 #vfLoot .head{display:flex;gap:12px;align-items:center}

@@ -17,7 +17,7 @@
   const TAU = Math.PI * 2;
 
   // ------------------------------------------------------------------ layout (map metres: x east, z south)
-  const LOC_LABEL = { arena1: 'Arena I', arena2: 'Arena II', crate1: 'God essence crate', crate2: 'Second crate', shrine: 'God-Merge shrine', lair: 'Realm boss' };
+  const LOC_LABEL = { gate: 'Realm gate', arena1: 'Arena I', arena2: 'Arena II', crate1: 'God essence crate', crate2: 'Second crate', shrine: 'God-Merge shrine', lair: 'Realm boss' };
   const BASE = {
     bounds: { x0: -78, x1: 78, z0: -40, z1: 168 },
     locs: {
@@ -462,12 +462,9 @@
     if (S.ui) return S.ui;
     const css = document.createElement('style');
     css.textContent = `
-#tvwMap{position:fixed;z-index:13;top:calc(8px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;flex-direction:column;align-items:flex-end;gap:4px;font-family:Georgia,'Times New Roman',serif;pointer-events:none}
-#tvwMap canvas{width:var(--tvwW,${MAPW}px);border:1px solid rgba(192,192,200,.45);border-radius:6px;background:rgba(5,5,8,.55);box-shadow:0 0 12px rgba(0,0,0,.6);pointer-events:auto;cursor:pointer}
-#tvwMap.big canvas{width:min(62vw,calc(70vh * .75))}
-#tvwObj{display:none;align-items:center;gap:6px;padding:3px 9px;border-radius:12px;background:rgba(5,5,8,.62);border:1px solid rgba(192,192,200,.35);color:#eee;font-size:12px;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 3px #000}
-#tvwObj b{display:inline-block;color:var(--tvwC,#9fe6ff);font-size:14px;line-height:1}
-body.tvw-on #vmHud{top:calc(var(--tvwH,220px) + 14px + env(safe-area-inset-top,0px))}
+#tvwMap{position:fixed;z-index:13;top:calc(214px * var(--gs,1) + env(safe-area-inset-top,0px));right:calc(24px * var(--gs,1) + env(safe-area-inset-right,0px));display:none;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--tvSerif,Georgia),serif;pointer-events:none}
+#tvwMap canvas{display:block;pointer-events:auto;cursor:pointer}
+#tvwObj{display:none!important}
 body.touch #tvwMap{right:calc(176px + env(safe-area-inset-right,0px));--tvwW:96px}
 body.touch #tvwObj{font-size:11px}
 body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
@@ -500,24 +497,51 @@ body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));ri
     S.mapBg = { cv, X, Z, sc };
   }
   const GLYPH = { arena1: '⚔', arena2: '⚔', crate1: '◆', crate2: '◆', shrine: '✦', lair: '☠', gate: '⌂' };
+  // v9.19: 1:1 port of Godot OverworldMap._draw() (scale 0.85 / 1.55 px per metre, pad 6, 22 px title row).
+  const OM = { small: 0.85, big: 1.55, pad: 6 };
+  const rgba = (r, g, b, a) => `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
   function drawMap() {
-    const ui = ensureUi(), m = S.mapBg; if (!m) return;
-    const cv = ui.cv, w = m.cv.width, h = m.cv.height;
-    if (cv.width !== w) { cv.width = w; cv.height = h; }
-    const g = ui.ctx; g.drawImage(m.cv, 0, 0);
-    const L = S.lay, acc = '#' + new (T3().J)(FX().realm[S.realm].accent).getHexString(), tnow = performance.now() / 1000;
-    if (S.target) { const r = route(S.target); if (r.length) { const hp = heroMap(); g.save(); g.setLineDash([6, 6]); g.strokeStyle = acc; g.globalAlpha = 0.85; g.lineWidth = 3; g.beginPath(); g.moveTo(m.X(hp.x), m.Z(hp.z)); r.forEach((p) => g.lineTo(m.X(p[0]), m.Z(p[1]))); g.stroke(); g.restore(); } }
-    g.font = `bold ${Math.round(9 * m.sc)}px Georgia`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const k in GLYPH) {
-      const l = L.locs[k]; if (!l) continue; if (k === 'crate2' && S.realm !== 'frost' && !S.target2) continue;
-      const isT = S.target === k, done = S.done.has(k);
-      if (isT) { g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.arc(m.X(l.x), m.Z(l.z), (8 + 3 * Math.sin(tnow * 5)) * m.sc, 0, TAU); g.stroke(); }
-      g.fillStyle = done ? 'rgba(200,200,210,.45)' : isT ? '#fff' : 'rgba(235,235,245,.85)'; g.fillText(GLYPH[k], m.X(l.x), m.Z(l.z));
+    const ui = ensureUi(), L = S.lay; if (!L) return;
+    const big = ui.wrap.classList.contains('big'), sc = big ? OM.big : OM.small, pad = OM.pad, b = L.bounds;
+    const bw = b.x1 - b.x0, bh = b.z1 - b.z0, W = bw * sc + pad * 2, H = bh * sc + pad * 2 + 22;
+    const gs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gs')) || 1, k = gs * (window.devicePixelRatio || 1);
+    const cv = ui.cv, pw = Math.round(W * k), ph = Math.round(H * k);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.width = (W * gs) + 'px'; cv.style.height = (H * gs) + 'px'; }
+    const g = ui.ctx; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    const P = (x, z) => [(x - b.x0) * sc + pad, (z - b.z0) * sc + pad + 22];
+    const fx = FX(), realm = fx.realm[S.realm], ac = new (T3().J)(realm.accent), A = (a) => rgba(ac.r, ac.g, ac.b, a);
+    const poly = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); };
+    const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+    g.fillStyle = rgba(0.02, 0.03, 0.06, 0.74); g.fillRect(0, 0, W, H);
+    g.strokeStyle = A(0.55); g.lineWidth = 1.5; g.strokeRect(0, 0, W, H);
+    const tl = P(b.x0, b.z0); g.fillStyle = S.realm === 'frost' ? rgba(0.1, 0.14, 0.2, 0.55) : rgba(0.18, 0.1, 0.07, 0.55); g.fillRect(tl[0], tl[1], bw * sc, bh * sc);
+    const hp = heroMap(), hr = fx.hero();
+    const objText = S.target && hp ? `${LOC_LABEL[S.target].toUpperCase()}  ·  ${Math.round(Math.hypot(L.locs[S.target].x - hp.x, L.locs[S.target].z - hp.z))} m` : '';
+    g.font = `400 13px ${getComputedStyle(document.documentElement).getPropertyValue('--tvSerif') || 'Georgia, serif'}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = objText ? rgba(1, 0.95, 0.75, 1) : rgba(0.8, 0.85, 0.95, 1);
+    g.save(); g.beginPath(); g.rect(pad + 2, 0, W - pad * 2, 22); g.clip(); g.fillText(objText || realm.name.toUpperCase(), pad + 2, 16); g.restore();
+    for (const pl of L.paths) poly(pl, 1.5, rgba(0.75, 0.8, 0.85, 0.35));
+    poly(L.river.pts, L.river.hw * 2 * sc, S.realm === 'inferno' ? rgba(1, 0.38, 0.1, 0.85) : rgba(0.25, 0.55, 0.95, 0.8));
+    g.fillStyle = rgba(0.85, 0.82, 0.7, 1);
+    for (const bx of L.river.bridges) { const c = P(bx, riverZ(bx)), bhw = 3.2; g.fillRect(c[0] - bhw * sc, c[1] - (L.river.hw * sc + 1), bhw * 2 * sc, L.river.hw * 2 * sc + 2); }
+    for (const r of L.ridge) poly(r, L.ridgeR * 2 * sc, rgba(0.45, 0.5, 0.58, 0.95));
+    const lc = P(0, 0); g.strokeStyle = rgba(0.55, 0.58, 0.65, 0.9); g.lineWidth = (L.lair.r1 - L.lair.r0) * sc * 0.6; g.beginPath(); g.arc(lc[0], lc[1], (L.lair.r0 + L.lair.r1) * 0.5 * sc, 0, TAU); g.stroke();
+    if (S.sealed) { const c = P(0, (L.lair.r0 + L.lair.r1) * 0.5); dot(c[0], c[1], 2.4, A(0.95)); }
+    const tnow = performance.now() / 1000;
+    for (const id in L.locs) {
+      const l = L.locs[id], c = P(l.x, l.z);
+      // Godot marks only the shrine done (when its portal opens the lair: the walk "Toward the realm boss").
+      const done = id === 'shrine' && (S.target === 'lair' || S.done.has('lair'));
+      dot(c[0], c[1], 3.2, id === 'lair' ? rgba(1, 0.3, 0.45, 1) : done ? rgba(0.5, 0.55, 0.62, 1) : rgba(0.92, 0.94, 1, 1));
+      if (id === S.target) { g.strokeStyle = rgba(1, 0.85, 0.3, 1); g.lineWidth = 2; g.beginPath(); g.arc(c[0], c[1], 6 + 2 * Math.sin(tnow * 4), 0, TAU); g.stroke(); }
     }
-    const Lg = TV();
-    g.fillStyle = '#ff3355'; for (const en of Lg.enemies) if (en.alive) { const x = en.root.position.x - S.P.position.x, z = en.root.position.z - S.P.position.z; g.beginPath(); g.arc(m.X(x), m.Z(z), 2.4 * m.sc / 1.4, 0, TAU); g.fill(); }
-    const hp = heroMap(), hr = FX().hero();
-    if (hp && hr) { const ry = hr.root.rotation.y, s = 5 * m.sc / 1.3; g.save(); g.translate(m.X(hp.x), m.Z(hp.z)); g.rotate(-ry + Math.PI); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -s * 1.2); g.lineTo(s * 0.8, s); g.lineTo(0, s * 0.45); g.lineTo(-s * 0.8, s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    if (hp && hr) {
+      const pc = P(hp.x, hp.z), yaw = hr.root.rotation.y, f = [Math.sin(yaw), Math.cos(yaw)], sd = [-f[1], f[0]];
+      g.fillStyle = rgba(0.3, 1, 0.55, 1); g.beginPath(); g.moveTo(pc[0] + f[0] * 6, pc[1] + f[1] * 6);
+      g.lineTo(pc[0] - f[0] * 4 + sd[0] * 3.6, pc[1] - f[1] * 4 + sd[1] * 3.6); g.lineTo(pc[0] - f[0] * 4 - sd[0] * 3.6, pc[1] - f[1] * 4 - sd[1] * 3.6); g.closePath(); g.fill();
+      if (S.target) { const to = P(L.locs[S.target].x, L.locs[S.target].z), dx = to[0] - pc[0], dy = to[1] - pc[1], dl = Math.hypot(dx, dy);
+        if (dl > 14) { const ux = dx / dl, uy = dy / dl; g.strokeStyle = rgba(1, 0.85, 0.3, 0.9); g.lineWidth = 2; g.beginPath(); g.moveTo(pc[0] + ux * 8, pc[1] + uy * 8); g.lineTo(pc[0] + ux * 18, pc[1] + uy * 18); g.stroke(); } }
+    }
   }
   function updateObjective() {
     const ui = ensureUi();
@@ -536,7 +560,11 @@ body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));ri
     if (!S.on) return;
     const loc = S.lay.locs[key]; if (!loc) return;
     const tok = S.token; S.target = key; if (key === 'crate2') S.target2 = true;
-    const st = document.getElementById('stage'); if (st) st.textContent = `${FX().realm[S.realm].name.toUpperCase()} · ${LOC_LABEL[key].toUpperCase()}`;
+    // Godot RunDirector._go(place, text): banner + stage "REALM · TEXT" on the way, "REALM · PLACE LABEL" on arrival.
+    const GO_TEXT = { arena1: 'To Arena I', arena2: 'To Arena II', crate1: 'To the god essence crate', crate2: 'The second crate', shrine: 'To the God-Merge shrine', lair: 'Toward the realm boss' };
+    const rn = FX().realm[S.realm], st = document.getElementById('stage');
+    if (key === 'arena1' || key === 'arena2') FX().banner(GO_TEXT[key], rn.name, '#' + new (T3().J)(rn.accent).getHexString());
+    if (st) st.textContent = `${rn.name.toUpperCase()} · ${GO_TEXT[key].toUpperCase()}`;
     if (S.beacon) { S.beacon.position.set(loc.x, 0, loc.z); S.beacon.visible = true; }
     if (Q.get('autowalk') === '1' || window.__tvwAutowalk) { const h = FX().hero(); if (h) h.root.position.set(loc.x + S.P.position.x, 0, loc.z + loc.r * 0.6 + S.P.position.z); } // test harness only
     await new Promise((res) => {
@@ -548,6 +576,7 @@ body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));ri
     });
     if (S.beacon) S.beacon.visible = false;
     S.target = null; S.done.add(key);
+    { const st2 = document.getElementById('stage'); if (st2 && tok === S.token) st2.textContent = `${FX().realm[S.realm].name.toUpperCase()} · ${LOC_LABEL[key].toUpperCase()}`; }
     recenter(loc.x, loc.z);
   }
   function walk(t) {
@@ -587,7 +616,7 @@ body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));ri
     if (S.seal) { S.seal.visible = S.sealed || !!L.boss; S.seal.material.opacity = 0.3 + 0.1 * Math.sin(now / 250); }
     const ui = ensureUi(), hudOn = playing && !L.cine && !document.getElementById('hud').classList.contains('hidden');
     ui.wrap.style.display = hudOn ? 'flex' : 'none'; document.body.classList.toggle('tvw-on', !!hudOn);
-    if (hudOn && now - ui.t > 90) {
+    if (hudOn) {
       ui.t = now; drawMap(); updateObjective();
       ui.wrap.style.setProperty('--tvwC', '#' + new t3.J(fx.realm[S.realm].accent).getHexString());
       document.body.style.setProperty('--tvwH', Math.round(ui.wrap.getBoundingClientRect().height) + 'px');
