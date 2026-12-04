@@ -465,10 +465,6 @@
 #tvwMap{position:fixed;z-index:13;top:calc(214px * var(--gs,1) + env(safe-area-inset-top,0px));right:calc(24px * var(--gs,1) + env(safe-area-inset-right,0px));display:none;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--tvSerif,Georgia),serif;pointer-events:none}
 #tvwMap canvas{display:block;pointer-events:auto;cursor:pointer}
 #tvwObj{display:none!important}
-body.touch #tvwMap{right:calc(176px + env(safe-area-inset-right,0px));--tvwW:96px}
-body.touch #tvwObj{font-size:11px}
-body.touch.tvw-on #vmHud{top:calc(64px + env(safe-area-inset-top,0px))}
-body.touch.tc-portrait #tvwMap{top:calc(172px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
 `;
     document.head.appendChild(css);
     const wrap = document.createElement('div'); wrap.id = 'tvwMap';

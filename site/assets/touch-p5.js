@@ -44,7 +44,8 @@
     dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true }));
     dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true }));
   };
-  const stickRad = () => Math.max(40, Math.min(70, Math.min(innerWidth, innerHeight) * 0.13));
+  const GS = () => Math.min(innerWidth / 1280, innerHeight / 720); // Godot canvas_items scale
+  const stickRad = () => 64 * GS(); // touch_controls.gd stick_radius
 
   function enable() {
     if (enabled) return;
@@ -105,7 +106,7 @@
     const i = I(); if (!i) return;
     const l = Math.hypot(dx, dy);
     // screen-relative; the game rotates it by the camera yaw (TVx.camRel)
-    i.R.mv = l > DEAD ? { x: (dx / l) * Math.min(1, l / RAD * 1.4), z: (dy / l) * Math.min(1, l / RAD * 1.4) } : null;
+    i.R.mv = l > 14 * GS() ? { x: dx / RAD, z: dy / RAD } : null; // Godot: delta / stick_radius past the 14px deadzone
   });
   const endMove = (e) => {
     if (!move || e.pointerId !== move.id) return;
