@@ -149,6 +149,7 @@ def gd_table(path, key_re):
 enemy_vis = gd_table(os.path.join(root, 'scripts/data/enemy_def.gd'), r'"(\w+)":')
 hero_txt = open(os.path.join(root, 'scripts/data/hero_def.gd'), encoding='utf8').read()
 hero_vis = {}
+hero_const = {m.group(1): m.group(2).strip() for m in re.finditer(r'^const (\w+): \w+ = (.+)$', hero_txt, re.M)}
 for key, cond in (('druid', r'if hero_key == "druid":'), ('orc', r'elif hero_key == "orc":'), ('archer', r'else:')):
     pass
 hero_vis = gd_table(os.path.join(root, 'scripts/data/hero_def.gd'), r'(?!x)x') or {}
@@ -160,7 +161,12 @@ for key, start in (('druid', 'if hero_key == "druid":'), ('orc', 'elif hero_key 
         if s.startswith('elif') or s.startswith('else:') or s.startswith('return'): break
         m = re.match(r'h\.(\w+) = (.*)$', s)
         if m:
-            raw = re.sub(r'Color\(([^)]*)\)', r'Color(\1)', m.group(2))
+            raw = m.group(2).strip()
+            # `A if legacy_druid_placeholder else B`: the shipped value is B (the legacy switch defaults to false)
+            if ' if ' in raw and ' else ' in raw: raw = raw.split(' else ', 1)[1].strip()
+            raw = hero_const.get(raw, raw)
+            if raw == 'Color.BLACK': continue  # Godot skips a BLACK placeholder tint, so the web gets none
+            raw = re.sub(r'Color\(([^)]*)\)', r'Color(\1)', raw)
             try: d[m.group(1)] = P(raw).val()
             except Exception: pass
     hero_vis[key] = d

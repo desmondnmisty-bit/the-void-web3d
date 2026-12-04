@@ -3598,7 +3598,7 @@
    "attack_ability_id": "ice_hammer_slam",
    "camp": 0,
    "crit_chance": 0.08,
-   "default_attack_anim": "CrossRendRelease",
+   "default_attack_anim": "Attack",
    "defense": 12,
    "display_name": "The Druid",
    "elite": false,
@@ -3609,17 +3609,17 @@
    "max_mp": 50,
    "model_scale_mult": 1.0,
    "model_tint": [
-    0.35,
-    0.85,
-    1.0,
+    0,
+    0,
+    0,
     1
    ],
-   "model_tint_amount": 0.6,
+   "model_tint_amount": 0.0,
    "move_anims": {
-    "druid_dash": "Dodge",
-    "frost_magic": "BloodRush",
-    "god_ymir": "BloodRush",
-    "ice_hammer_slam": "CrossRendRelease"
+    "druid_dash": "Run",
+    "frost_magic": "Cast",
+    "god_ymir": "Cast",
+    "ice_hammer_slam": "Attack"
    },
    "phase_ability_ids": [],
    "phase_anim": "Roar",
@@ -3639,14 +3639,9 @@
     "blurb": "Huge ice hammer: hold to charge a slam that chills. Q casts frost magic. His runes glow as power builds.",
     "display_name": "The Druid",
     "max_hp": 160.0,
-    "model": "orc",
+    "model": "druid",
     "model_scale": 2.015,
     "move_speed": 6.8,
-    "placeholder_tint": [
-     0.25,
-     0.85,
-     1.0
-    ],
     "role": "Ice Hammer Druid"
    },
    "visual_key": "druid"
