@@ -31,7 +31,7 @@ const BCS = { uniforms: { tDiffuse: { value: null }, contrast: { value: 1.08 }, 
 
 const BASE = new URL('../', import.meta.url);
 const BATTLE_ONLY = new Set(['frostfire_colossus', 'frostfire_titan', 'infernal_harpwarden', 'neon_abyss_queen', 'ice_sprite', 'ice_warrior', 'frostfire_titan_clips']);
-export const modelUrl = (name) => new URL(BATTLE_ONLY.has(name) ? `models/battle/${name}.glb` : `models/${name}.glb`, BASE).href;
+export const modelUrl = (name) => new URL(BATTLE_ONLY.has(name) ? `models/battle/${name}.glb?v=1206` : `models/${name}.glb?v=1206`, BASE).href; // ?v=1206: smoothed characters bust the cache
 export const artUrl = (p) => new URL(p, BASE).href;
 const C = (a) => new THREE.Color(a[0], a[1], a[2]);
 const lerpExp = (rate, dt) => 1 - Math.exp(-dt * rate);
@@ -229,6 +229,8 @@ export class Stage {
     this.cam = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 400); this.camera = new BattleCamera(this.cam);
     // Arena._build_environment post: glow (intensity 0.45, strength 1, bloom 0.08, HDR threshold 1.15, additive) -> ACES -> sRGB -> BCS
     this.composer = new EffectComposer(this.renderer);
+    // 1206: the composer's render targets were single-sample (no AA at all, jagged outlines); 4x MSAA on both ping-pong targets (2x on touch screens)
+    this.composer.renderTarget1.samples = this.composer.renderTarget2.samples = matchMedia('(pointer: coarse)').matches ? 2 : 4;
     this.composer.addPass(new RenderPass(this.scene, this.cam));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 1.6); // arena.gd glow_intensity 0.45 / glow_hdr_threshold 1.15, threshold scaled with the web light energies (K_AMB / K_DIR) and measured on the Frost Spirit halo; Godot's smooth glow_hdr_scale + glow_bloom 0.08 formula overshot every realm (tested) this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(BCS));
@@ -290,7 +292,7 @@ export class Stage {
     const D = GARENA[realm] || GARENA.frost, key = GARENA[realm] ? realm : 'frost';
     while (this.arenaGroup.children.length) { const o = this.arenaGroup.children.pop(); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
     const g = this.arenaGroup, tl = new THREE.TextureLoader();
-    const tex = (p, rep) => { if (!p) return null; const t = tl.load(artUrl(p)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const tex = (p, rep) => { if (!p) return null; const t = tl.load(artUrl(p)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
     this.crystals = []; this.flicker = []; this.shards = [];
     // environment: sky_gradient.gdshader, fog, ambient + sun + rim (Arena._build_environment)
     this.renderer.toneMappingExposure = D.exposure;
@@ -346,7 +348,7 @@ export class Stage {
       if (i % 2 === 0) { const l = new THREE.PointLight(D.accent, 10, 14, 1.8); l.position.set(x, h + 0.6, z); g.add(l); this.flicker.push(l); }
     }
     // backdrops (Arena._build_backdrops)
-    const model = (k) => loadGLB(new URL(`models/${k}.glb`, BASE).href).then((gl) => (this.realm === realm ? gl : null)).catch(() => null);
+    const model = (k) => loadGLB(new URL(`models/${k}.glb?v=1206`, BASE).href).then((gl) => (this.realm === realm ? gl : null)).catch(() => null);
     const prep = (m) => m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
     const backdrop = async (k, height, radius, angle, pushOut = true) => {
       const gl = await model(k); if (!gl) return; const m = SkeletonUtils.clone(gl.scene), box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());

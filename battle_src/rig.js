@@ -8,8 +8,12 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
+// 1206: glTF textures default to anisotropy 1 (blurry/blocky at grazing angles); use the GPU max (clamped by three)
+function sharpen(gltf) {
+  gltf.scene.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.anisotropy = 16; } });
+}
 export function loadGLB(url) {
-  if (!cache.has(url)) cache.set(url, new Promise((res, rej) => loader.load(url, res, undefined, rej)));
+  if (!cache.has(url)) cache.set(url, new Promise((res, rej) => loader.load(url, (g) => { sharpen(g); res(g); }, undefined, rej)));
   return cache.get(url);
 }
 
