@@ -18,7 +18,7 @@
   <script src="./assets/fnl919.js?v=919"></script>
   <script src="./data/scenery919.js?v=919"></script>
   <script src="./assets/void919-void.js?v=919"></script>
-  <script type="module" crossorigin src="./assets/index-dls-p2.js?v=919"></script>
+  <script type="module" crossorigin src="./assets/index-dls-p2.js?v=1206"></script>
   <link rel="icon" href="data:,">
 <link rel="stylesheet" crossorigin href="./assets/index-dls-p2.css?v=914">
   <link rel="stylesheet" href="./assets/dls-p2.css?v=914">
@@ -42,7 +42,8 @@
 <link rel="stylesheet" href="./assets/fonts919.css?v=919">
 <link rel="stylesheet" href="./assets/hero919.css?v=919">
 <link rel="stylesheet" href="./assets/hud919.css?v=919">
-<link rel="stylesheet" href="./assets/title919.css?v=919">
+<link rel="stylesheet" href="./assets/title919.css?v=1206">
+<link rel="stylesheet" href="./assets/credits1206.css?v=1206">
   <!-- PostHog product analytics (project 790126) -->
   <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session opted_in_capturing opted_out_capturing get_explicit_consent_status is_identified getFeatureFlag getFeatureFlagPayload setFeatureFlagOnOverride setFeatureFlagOffOverride clearFeatureFlagOverrides onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify alias setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id captureException getGroups get_session_id get_session_replay_url setSessionIsReplayEnabled sessionPersistence startSessionRecording stopSessionRecording sessionRecordingStarted captureTrace".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -60,8 +61,8 @@
 <div id="loading" class="screen show"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><div class="dlsCredit">Brought to you by Dark Logic Studios</div><h1>THE VOID</h1><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">Loading…</p></div>
 <div id="menu" class="screen"><div class="titleCol"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><div class="dlsCredit">Brought to you by Dark Logic Studios</div><h1 data-spaced="T H E   V O I D">T H E   V O I D</h1><h3>P H A S E   1   ·   S O P H I S T I C A T E D   B R U T A L I T Y</h3>
   <div class="titleGap" aria-hidden="true"></div>
-  <div class="menu-btns"><button data-act="play">Play</button><button data-act="howto">How to Play</button><button data-act="mute" id="muteBtn">Sound: On</button><button data-act="quit">Quit</button></div>
-  <p class="best" id="bestTxt"></p></div></div>
+  <div class="menu-btns"><button data-act="play">Play</button><button data-act="howto">How to Play</button><button data-act="credits">Credits</button><button data-act="mute" id="muteBtn">Sound: On</button><button data-act="quit">Quit</button></div>
+  <p class="best" id="bestTxt"></p></div><p class="disclaimer" id="menuDisclaimer">This is a work of fiction. Names, characters, places and events are products of the author&#39;s imagination or are used fictitiously. Any resemblance to actual persons, living or dead, or actual events is purely coincidental.</p></div>
 <div id="howto" class="screen panel"><h2>Survive the Void.</h2><ul>
   <li><b>Move</b> WASD · <b>Aim</b> mouse</li><li class="tc-only"><b>Phone</b> Left thumb: move stick. Right side: drag to look and aim, pinch to zoom. <b>ATK</b> (big pink button): tap to hit the nearest enemy, drag to aim. <b>HOLD</b>: hold to charge (Archer bow, Orc Cross Rend, Druid ice hammer), release to strike. <b>MAGIC</b> (Druid frost bolt; Orc Blood Rush), <b>DASH</b>, <b>E/Y</b> to interact, <b>SWAP</b> for a freed god's power. AUTO fires for you. Pause is top-right. Works upright or sideways.</li><li><b>Attack</b> left click. Archer: tap to shoot, hold until the bow glows for a charged, piercing shot. Orc: click for a 3-hit dagger combo; the third hit is a spinning cleave. Hold attack to charge <b>Cross Rend</b>, an X-shaped cleave that hits harder the longer you charge and staggers enemies. Press <b>Q</b> (phone: <b>RUSH</b>) for <b>Blood Rush</b>: 6s of faster movement and attacks that heal you (18s cooldown).</li>
   <li><b>Dodge</b> Space (costs stamina, brief invulnerability)</li><li><b>The Druid</b> (unlocked by clearing Frostreach then Inferno in one run): hold attack to charge the ice hammer slam (chills; his runes glow as power builds), <b>Q</b> casts a frost magic bolt, Space dashes. · <b>Camera</b> close-up over the shoulder: right-drag to orbit, hold right button + mouse wheel to zoom. Pause menu: <b>Camera</b> (Close-up / Classic) and <b>Auto-follow</b> (On / Off).</li><li><b>Interact</b> E (crates, totems, portals) · <b>Mute</b> M · <b>Pause</b> Esc or P</li>
@@ -69,6 +70,7 @@
   <li>Clear <b>Frostreach</b>, then <b>Inferno</b>. Each realm: two arenas, a crate (pick 1 of 2 essences), a God-Merge shop, then a random realm boss.</li>
   <li>Bosses shift phase at 60% and 25% HP. Beat both realm bosses to face the <b>Void Draw</b>: the two fused together. Fall, and you rise again.</li>
   <li>Glowing ground markings are incoming attacks. Move out, or dodge through.</li></ul><button data-act="back">Back</button></div>
+<div id="credits" class="screen"><div class="creditsCol"><img class="dlsLogo" src="./art/dls_logo.png" alt="Dark Logic Studios"><h1 class="creditsTitle" data-text="Credits">Credits</h1><p class="crGame">The Void</p><p class="crStudio">A game by Dark Logic Studios</p><p class="crDirector">Misty McDaniel Breeden, Creative Director</p><div class="crGap" aria-hidden="true"></div><p class="disclaimer crDisclaimer">This is a work of fiction. Names, characters, places and events are products of the author&#39;s imagination or are used fictitiously. Any resemblance to actual persons, living or dead, or actual events is purely coincidental.</p><button data-act="back">Back</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tvGodotLockMod" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.62 0 0  0 0 0 1 0"/></filter></svg>
 <div id="heroSelect" class="screen"><h2>Choose your hero</h2><div class="heroes">
   <div class="hero" data-hero="archer"><img src="./portraits/archer.jpg"><h3>Lyriel</h3><small class="heroRole">Elf Archer</small><p>Energy bow. Tap to shoot, hold to charge a piercing shot. Fragile, deadly at range.</p></div>
@@ -90,4 +92,5 @@
 <div id="cut" class="hidden"><div class="lb top"></div><div class="lb bot"></div>
   <div id="dlg"><img id="dlgImg"><div class="dlgBody"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices"></div><div id="dlgHint">Click / Space to continue · Esc to skip</div></div></div></div>
 <div id="rotate"><div class="ph"></div><b>TURN YOUR PHONE SIDEWAYS</b><small>The Void plays in landscape.</small></div>
+<footer id="siteFooter" class="disclaimer">This is a work of fiction. Names, characters, places and events are products of the author&#39;s imagination or are used fictitiously. Any resemblance to actual persons, living or dead, or actual events is purely coincidental.</footer>
 </body></html>

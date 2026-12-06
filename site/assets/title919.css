@@ -1,5 +1,6 @@
 /* v9.19 title menu = Godot title_menu.gd + UiKit, laid out on the 1280x720 canvas and
    scaled by --gs = min(w/1280, h/720) (canvas_items / expand, set by hud919.js).
+   1206: logo 72 / title 72 / button sep 6 / gap 8 so six buttons + the disclaimer fit 1280x720 (mirrors Godot title_menu.gd).
    Column sep 10: logo 96 px tall (texture 480x312, KEEP_ASPECT_CENTERED), credit 15 SILVER,
    UiKit.title 84 "T H E   V O I D" (SILVER_HI, pink shadow 0.55, outline 18), subtitle
    15 PINK_HI spaced, 14 px gap, buttons 280x48 sep 8, best-realm line 14 SILVER.
@@ -29,9 +30,9 @@
 }
 #menu .dlsLogo {
   display: block;
-  height: 96px;
+  height: 72px;
   width: auto;
-  max-height: 96px;
+  max-height: 72px;
   max-width: none;
   margin: 0;
   object-fit: contain;
@@ -50,9 +51,9 @@
 #menu h1 {
   position: relative;
   margin: 0;
-  font-size: 84px;
+  font-size: 72px;
   font-weight: 400;
-  line-height: 114px;
+  line-height: 98px;
   letter-spacing: 0;
   color: transparent;
   white-space: pre;
@@ -95,14 +96,14 @@
   text-transform: none;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
 }
-#menu .titleGap { width: 100%; height: 14px; flex: 0 0 14px; }
+#menu .titleGap { width: 100%; height: 8px; flex: 0 0 8px; }
 #menu.screen .menu-btns,
 #menu .menu-btns {
   display: flex !important;
   flex-direction: column !important;
   align-items: center;
   grid-template-columns: none !important;
-  gap: 8px !important;
+  gap: 6px !important;
   width: 280px !important;
   min-width: 280px !important;
   margin: 0;
