@@ -58,7 +58,7 @@ await pg.waitForFunction(() => window.TVbattle && TVbattle.screen && TVbattle.sc
 await sleep(1800);
 const battle = await pg.evaluate(() => {
   const s = TVbattle.screen();
-  const views = [...s.stage.views.values()].map((v) => ({ name: v.battler.display_name, id: v.battler.id, model: v.battler.visual && v.battler.visual.model, tint: v.battler.visual && v.battler.visual.placeholder_tint, head: +v.headHeight.toFixed(3) }));
+  const views = [...s.stage.views.values()].map((v) => ({ name: v.battler.display_name, id: v.battler.id, model: (v.battler.def && v.battler.def.visual && v.battler.def.visual.model) || (v.battler.visual && v.battler.visual.model), tint: v.battler.visual && v.battler.visual.placeholder_tint, head: +v.headHeight.toFixed(3) }));
   const druid = views.find((v) => /druid/i.test(v.name + v.id));
   return { phase: s.phase, encounter: s.encounterId, views, druid, errors: window.__tvErrors || [] };
 });
@@ -71,9 +71,9 @@ const fails = [];
 if (!title.shown) fails.push('title menu not shown');
 if (title.hasInferno) fails.push('Play Inferno button still on the live title');
 if (!title.hasBattle) fails.push('Battle button missing on the live title');
-if (title.h1 && Math.abs(title.h1.y - 188) > 3) fails.push('title y ' + title.h1.y + ' (want 188)');
+if (title.h1 && Math.abs(title.h1.y - 164) > 3) fails.push('title y ' + title.h1.y + ' (want 164, compact 1206 layout)');
 if (title.logo && Math.abs(title.logo.y - 51) > 3) fails.push('logo y ' + title.logo.y + ' (want 51)');
-if (title.btns.length !== 5) fails.push('expected 5 title buttons, got ' + title.btns.length);
+if (title.btns.length !== 6) fails.push('expected 6 title buttons (Play, Battle, How to Play, Credits, Sound, Quit), got ' + title.btns.length);
 if (!/9\.19/.test(String(title.version))) fails.push('live version is not v9.19: ' + title.version);
 if (phTitle.keyCount !== 1 || phTitle.inits !== 1) fails.push('title PostHog snippet not present once: ' + JSON.stringify(phTitle));
 if (phBattle.keyCount !== 1 || phBattle.inits !== 1) fails.push('battle PostHog snippet not present once: ' + JSON.stringify(phBattle));
