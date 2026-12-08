@@ -248,6 +248,7 @@
     for (const pl of L.ridge) if (polyDist(x, z, pl) < L.ridgeR + 1.5 + pad) return false;
     if (Math.hypot(x, z) < L.lair.r1 + 3 + pad) return false;
     for (const c of S.circles) if (Math.hypot(x - c.x, z - c.z) < c.r + 0.6 + pad) return false;
+    for (const c of S.excl || []) if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return false; // v12.08 exploration layer keeps its spots clear (TVex)
     return true;
   }
   function buildWorld(e, P) {

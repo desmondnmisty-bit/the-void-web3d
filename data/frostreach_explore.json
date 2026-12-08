@@ -1,7 +1,7 @@
 {
  "version": 1,
  "realm": "frost",
- "notes": "Shared by Godot (res://data/explore/frostreach_explore.json) and web (data/frostreach_explore.json). Map metres: x east, z south, same frame as OverworldLayout / void913-world.js. Names are existing names only; unwritten text is [LORE PENDING — Misty].",
+ "notes": "Shared by Godot (res://data/explore/frostreach_explore.json) and web (data/frostreach_explore.json). Map metres: x east, z south, same frame as OverworldLayout / void913-world.js. Names and texts are Misty's (data/lore/void_lore.json, Dec 8); anything unwritten is [LORE PENDING — Misty].",
  "pending": "[LORE PENDING — Misty]",
  "tuning": {
   "stream_radius": 42.0,
@@ -14,23 +14,25 @@
  "landmarks": [
   {
    "id": "lm_ymir",
-   "name": "Ymir",
-   "model": "ice_monster",
-   "height": 16.0,
-   "x": -66.0,
-   "z": 78.0,
+   "name": "The Spire of Ymir",
+   "model": "",
+   "height": 22.0,
+   "x": -2.0,
+   "z": 62.0,
    "yaw": 1.57,
-   "collide": 3.2,
-   "light": "#7fd8ff",
+   "collide": 3.0,
+   "light": "#3fe8ff",
    "beam": false,
    "checkpoint": [
-    -58.0,
-    80.0
-   ]
+    -2.0,
+    78.0
+   ],
+   "style": "black_ice_spire",
+   "lore": "A towering jagged monolith of black ice pulsing with cyan veins at the center of Frostreach."
   },
   {
    "id": "lm_ullr_totem",
-   "name": "Ullr's Totem",
+   "name": "The Frozen Throne of Ullr",
    "model": "ullr_idol",
    "height": 13.0,
    "x": -64.0,
@@ -42,11 +44,13 @@
    "checkpoint": [
     -56.0,
     146.0
-   ]
+   ],
+   "style": "glacier_throne",
+   "lore": "A colossal carved glacier seat overlooking the valley where ice crystals hum in the wind."
   },
   {
    "id": "lm_building",
-   "name": "Frostreach Building",
+   "name": "The Shattered Keep Outpost",
    "model": "",
    "height": 14.0,
    "x": -69.0,
@@ -60,11 +64,31 @@
     116.0
    ],
    "existing": true,
-   "_note": "The valley already has this landmark (SceneryDef.LANDMARKS frost); the exploration layer only lights it and adds discovery + checkpoint."
+   "style": "obsidian_ruins",
+   "lore": "Half-buried obsidian ruins marking the ancient border before the Void corruption hit.",
+   "_note": "The valley already has this building (SceneryDef.LANDMARKS frost); the layer adds obsidian ruin shards, light, discovery + checkpoint."
+  },
+  {
+   "id": "lm_caldera",
+   "name": "The Frostfire Caldera",
+   "model": "",
+   "style": "caldera",
+   "at_place": "lair",
+   "height": 12.0,
+   "x": 0.0,
+   "z": 0.0,
+   "yaw": 0.0,
+   "collide": 0.0,
+   "light": "#ff7a2a",
+   "beam": true,
+   "checkpoint": [],
+   "discover_radius": 36.0,
+   "lore": "A steaming, cracked ice chasm near the Arena 1 gate where magma glows beneath thick permafrost.",
+   "_note": "Placed at the boss lair (OverworldLayout \"lair\"): the Frostfire Titan lair. Magma cracks + steam ring the lair rim; no collision."
   },
   {
    "id": "lm_inferno_gate",
-   "name": "Gate to Inferno",
+   "name": "Molten Gate to Inferno",
    "model": "",
    "height": 12.0,
    "x": 74.0,
@@ -254,7 +278,8 @@
      "z": 160.0,
      "rune": "III"
     }
-   ]
+   ],
+   "solved_text": "A trapped Frost Spirit is freed"
   }
  ],
  "trial": {
@@ -322,52 +347,31 @@
  },
  "lore": [
   {
-   "id": "lore_void_intro",
-   "x": 9.0,
-   "z": 157.0,
-   "speaker": "The Void",
-   "source": "data/dialogue.json scenes.intro",
-   "text": "There is a place beneath the gods where broken realms drain. It has no name. It has me. I am the Void."
-  },
-  {
-   "id": "lore_two_realms",
+   "id": "lore_huntress_carving",
    "x": -58.0,
    "z": 70.0,
-   "speaker": "The Void",
-   "source": "data/dialogue.json scenes.intro",
-   "text": "Two realms still twitch at my edge: Frostreach, frozen mid-song, and Inferno, which never learned to cool. I keep their gods in boxes. Like trinkets."
+   "kind": "carving",
+   "speaker": "Frost Huntress",
+   "source": "misty/void_lore_convergence_misty.md (Carving 1)",
+   "text": "Ymir's breath froze the gate, yet Pele's embers still burn beneath the crust. Only one who carries both fire and frost will walk out of Arena 1."
   },
   {
-   "id": "lore_frozen_song",
-   "x": 58.0,
-   "z": -36.0,
-   "speaker": "The Void",
-   "source": "data/dialogue.json scenes.frostreach",
-   "text": "FROSTREACH. A palace of ice. I froze the song myself. Lovely, isn't it?"
-  },
-  {
-   "id": "lore_bram",
-   "x": -70.0,
-   "z": 50.0,
-   "speaker": "Bram",
-   "source": "TheVoid_Docs_Lore_v001/lore_and_design/CANON_LORE_COLD_OPEN.md",
-   "text": "When the gods were sealed his homeland froze silent. He breaks the crates to wake them."
-  },
-  {
-   "id": "lore_pending_east",
+   "id": "lore_druid_whisper",
    "x": 64.0,
    "z": 136.0,
-   "speaker": "",
-   "source": "placeholder",
-   "text": "[LORE PENDING — Misty]"
+   "kind": "whisper",
+   "speaker": "The Druid",
+   "source": "misty/void_lore_convergence_misty.md (Whisper 2)",
+   "text": "The Void Crates were never meant to hold treasure—they are soul-anchors keeping the five gods from tearing the Keep apart."
   },
   {
-   "id": "lore_pending_lair",
+   "id": "lore_rime_warden_carving",
    "x": 32.0,
    "z": -20.0,
-   "speaker": "",
-   "source": "placeholder",
-   "text": "[LORE PENDING — Misty]"
+   "kind": "carving",
+   "speaker": "Rime Warden",
+   "source": "misty/void_lore_convergence_misty.md (Carving 3)",
+   "text": "Beware the Frostfire Titan; when Ullr's crystal shards crack, the volcano beneath wakes."
   }
  ],
  "gates": [
@@ -375,62 +379,67 @@
    "id": "gate_inferno",
    "kind": "realm_exit",
    "to_realm": "inferno",
-   "name": "Gate to Inferno",
+   "name": "Molten Gate to Inferno",
    "x": 74.0,
    "z": 58.0,
    "yaw": -1.5708,
    "width": 7.0,
    "requires": {
-    "god": "pele",
-    "ability": "god_pele",
-    "power_name": "Lava Vortex",
-    "method": "cast_power",
-    "cast_radius": 12.0
+    "realm_cleared": "frost",
+    "boss": "frostfire_titan",
+    "method": "realm_cleared"
    },
-   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
-   "hint_ready": "Use Pele's Lava Vortex on the ice",
+   "hint_locked": "Clearing the Frostfire Titan unseals the molten gate",
+   "hint_ready": "",
    "hint_open": "Travel to Inferno",
-   "hint_open_keep": "Return to THE KEEP (the Gate to Inferno opens there)"
+   "hint_open_keep": "Return to THE KEEP (the Inferno portal is open there)",
+   "style": "molten"
   },
   {
    "id": "gate_west_pocket",
    "kind": "pocket",
    "pocket": "pk_west",
-   "name": "",
+   "name": "Magma vent",
    "x": -59.0,
    "z": 26.0,
    "yaw": 1.5708,
    "width": 3.4,
    "requires": {
+    "gods": [
+     "ullr",
+     "ymir"
+    ],
     "god": "ymir",
-    "ability": "god_ymir",
-    "power_name": "",
     "method": "cast_power",
     "cast_radius": 10.0
    },
-   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
-   "hint_ready": "Use Ymir's power on the ice",
-   "hint_open": ""
+   "hint_locked": "Ullr or Ymir can freeze this magma vent",
+   "hint_ready": "Cast Ullr or Ymir to freeze the magma vent",
+   "hint_open": "",
+   "style": "magma_vent"
   },
   {
    "id": "gate_east_pocket",
    "kind": "pocket",
    "pocket": "pk_east",
-   "name": "",
+   "name": "Glacial ice wall",
    "x": 59.0,
    "z": 132.0,
    "yaw": -1.5708,
    "width": 3.4,
    "requires": {
+    "gods": [
+     "pele",
+     "sekhmet"
+    ],
     "god": "sekhmet",
-    "ability": "god_sekhmet",
-    "power_name": "",
     "method": "cast_power",
     "cast_radius": 10.0
    },
-   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
-   "hint_ready": "Use Sekhmet's power on the ice",
-   "hint_open": ""
+   "hint_locked": "Pele or Sekhmet can melt this glacial ice wall",
+   "hint_ready": "Cast Pele or Sekhmet to melt the ice wall",
+   "hint_open": "",
+   "style": "ice"
   }
  ],
  "pockets": [
@@ -493,9 +502,9 @@
   }
  ],
  "elite": {
-  "id": "elite_spider",
-  "enemy": "frostreach_spider",
-  "hp_mul": 2.5,
+  "id": "elite_ice_colossus",
+  "enemy": "ice_monster",
+  "hp_mul": 1.0,
   "speed": 2.4,
   "aggro": 12.0,
   "path": [
@@ -515,7 +524,18 @@
     -16.0,
     52.0
    ]
-  ]
+  ],
+  "name": "The Ice Colossus",
+  "escort": [
+   "spirit",
+   "spirit",
+   "frostreach_spider"
+  ],
+  "drops": {
+   "shards": 60,
+   "totem_choice": true
+  },
+  "_note": "Patrols the main glacial road with Frost Spirits and Frostreach Spiders; drops high-tier Essence and a Totem Choice (Misty)."
  },
  "discover_places": [
   "gate",
@@ -536,5 +556,43 @@
    "locked": true,
    "text": "[LORE PENDING — Misty]"
   }
- ]
+ ],
+ "totem_choice": [
+  {
+   "id": "tc_dmg",
+   "label": "+15 DMG",
+   "effect": {
+    "dmgMul": 1.15
+   }
+  },
+  {
+   "id": "tc_hp",
+   "label": "+15 MAX HP",
+   "effect": {
+    "maxHp": 15.0,
+    "heal": 15.0
+   }
+  },
+  {
+   "id": "tc_speed",
+   "label": "+Crit/Speed",
+   "effect": {
+    "speed": 1.1
+   }
+  }
+ ],
+ "god_lairs": [
+  {
+   "id": "lair_kryos_vane",
+   "god": "void_god_3",
+   "name": "Kryos-Vane, the Shattered Maw",
+   "x": -66.0,
+   "z": 26.0,
+   "requires_gate": "gate_west_pocket",
+   "_note": "Optional Frostreach god-boss lair in the west pocket behind the magma vent (freeze it with Ullr or Ymir)."
+  }
+ ],
+ "discover_labels": {
+  "lair": "The Frostfire Caldera"
+ }
 }

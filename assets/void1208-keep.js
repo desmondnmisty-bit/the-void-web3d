@@ -1,9 +1,9 @@
 // Dark Logic Studios — The Void web v9.20.0-pre (Dec 8): THE KEEP progression logic, Godot parity.
 // Same rules and the same data as Godot KeepProgress / ExploreSave (data/keep.json, data/frostreach_explore.json):
-//   Frostreach open -> Inferno (Pele's Lava Vortex melts Frostreach's sealed gate) -> The Blight (clear Inferno)
-//   -> Tartarus (clear The Blight) -> FINAL ARENA [NAME PENDING — Misty] (clear Tartarus).
+//   Frostreach open -> Inferno (defeat the Frostfire Titan: clears Frostreach, unseals the molten gate) -> The Blight
+//   (clear Inferno) -> Tartarus (clear The Blight) -> THE CONVERGENCE (clear Tartarus). Misty's lore: data/void_lore.json.
 // Saves in localStorage under the same set names as the Godot ConfigFile sections (tvExplore.<realm>).
-// This file is logic + data only (window.TVkeep); the 3D hub and the bundle run-flow hook are not wired yet.
+// Logic + data (window.TVkeep). The 3D hub, exploration layer and run-flow hook live in void1208-explore.js (window.TVex).
 // No story, dialogue or lore text lives here.
 (function () {
   'use strict';
@@ -56,12 +56,29 @@
     return P;
   }
 
-  const K = window.TVkeep = { version: '9.20.0-pre', PENDING, data: null, explore: null, openSave, Progress };
+  // Frostreach landmark models the bundle must preload (read once at boot; this classic script runs before it).
+  if (window.TVtripo && TVtripo.MODELS) for (const m of ['ice_monster', 'lavacrate']) if (!TVtripo.MODELS.includes(m)) TVtripo.MODELS.push(m);
+  // The Ice Colossus (Frostreach elite) = Godot EnemyDef "ice_monster", value for value (it had no web row yet).
+  if (window.TVtripo && TVtripo.ENEMIES && !TVtripo.ENEMIES.ice_monster) TVtripo.ENEMIES.ice_monster = { model: 'ice_monster', scale: 3.1, hp: 340, speed: 2.2, dmg: 20, range: 3, windup: 0.8, color: 0x6fc8ff, radius: 1.2, elite: !0, sfx: 'frostHit', proc: 1 };
+
+  const K = window.TVkeep = { version: '12.08.0', PENDING, data: null, explore: null, openSave, Progress };
   K.load = async () => {
     if (!K.data) K.data = await (await fetch('./data/keep.json?v=1208')).json();
     if (!K.explore) K.explore = await (await fetch('./data/frostreach_explore.json?v=1208')).json();
+    if (!K.lore) { K.lore = await (await fetch('./data/void_lore.json?v=1208')).json(); applyLore(K.lore); }
     return K;
   };
+  // Misty's names / lore (data/void_lore.json == Godot VoidLore): the five Void gods carry her names (FusedGodRoster.row
+  // overlay) and the triple fusion (god 1) is Aether-Vex; battle names come from data/battle.json (same values).
+  function applyLore(lore) {
+    const fg = window.TVfg; if (!fg || !fg.GODS) return;
+    for (const g of lore.gods || []) { const r = fg.GODS.find((x) => x.key === g.key); if (r) { r.name = g.name; r.lore = g.lore; r.realm = g.realm; r.display = g.display; } }
+    if (!fg.__loreBuild) {
+      fg.__loreBuild = true; const ob = fg.build;
+      fg.build = function (i) { const d = ob.apply(this, arguments), r = fg.GODS[((i % fg.GODS.length) + fg.GODS.length) % fg.GODS.length]; if (d && r && r.name) d.name = r.name; return d; };
+    }
+  }
+  K.applyLore = applyLore;
   // Live state, same sources as Godot KeepProgress.from_saves(): bosses from the game save + the keep save + realm saves.
   K.progress = () => {
     const keep = openSave('keep'), cleared = keep.sets.cleared.slice();
@@ -74,6 +91,6 @@
   };
   K.recordCleared = (realm) => openSave('keep').add('cleared', realm);
   // FINAL ARENA phases (data/keep.json "final_arena" == Godot data/keep/final_gauntlet.tres).
-  K.finalPhases = () => { const f = (K.data && K.data.final_arena) || {}; return (f.realms || []).map((r, i) => ({ realm: r, god: (f.fused_gods || [])[i] || '', pending: !((f.fused_gods || [])[i]), standin: (f.standins || [])[i % Math.max(1, (f.standins || []).length)] || 'void_god_1' })); };
+  K.finalPhases = () => { const f = (K.data && K.data.final_arena) || {}; return (f.realms || []).map((r, i) => ({ realm: r, god: (f.fused_gods || [])[i] || '', pending: !((f.fused_gods || [])[i]), standin: (f.standins || [])[i % Math.max(1, (f.standins || []).length)] || 'void_god_1', art: (f.art_models || [])[i] || '' })); };
   K.load().catch((e) => console.warn('[TVkeep] data load failed', e));
 })();

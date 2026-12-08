@@ -1,9 +1,9 @@
 {
  "id": "keep",
  "name": "THE KEEP",
- "_note": "THE KEEP is the hub (Misty, Dec 8). 'The Void' is the antagonist, never the hub. Shared by Godot (res://data/keep/keep.json) and the web build (data/keep.json), byte-identical. Text beyond existing names is a placeholder.",
+ "_note": "THE KEEP is the hub (Misty, Dec 8). 'The Void' is the antagonist, never the hub. Shared by Godot (res://data/keep/keep.json) and the web build (data/keep.json), byte-identical. Mission texts use only Misty's lore (data/lore/void_lore.json, Dec 8).",
  "tuning": {
-  "interact_radius": 3.2,
+  "interact_radius": 4.4,
   "gate_radius": 4.5,
   "heal_amount": 1.0
  },
@@ -65,11 +65,10 @@
    "yaw": -1.5708,
    "content": "ready",
    "requires": {
-    "type": "explore_gate",
-    "realm": "frost",
-    "gate": "gate_inferno"
+    "type": "realm_cleared",
+    "realm": "frost"
    },
-   "requires_text": "Requires Pele · Lava Vortex (the sealed gate in Frostreach)",
+   "requires_text": "Defeat the Frostfire Titan (Frostreach)",
    "launch": "inferno"
   },
   {
@@ -109,7 +108,7 @@
   {
    "id": "gate_final",
    "realm": "final",
-   "name": "FINAL ARENA [NAME PENDING — Misty]",
+   "name": "THE CONVERGENCE",
    "style": "final",
    "x": 0.0,
    "z": 0.0,
@@ -183,8 +182,8 @@
  "missions": [
   {
    "id": "m_frost_clear",
-   "title": "Clear Frostreach",
-   "text": "[LORE PENDING — Misty]",
+   "title": "Defeat the Frostfire Titan",
+   "text": "The Frostfire Titan waits in The Frostfire Caldera, guarded at the outer gate by the Frostfire Colossus. Clearing the Frostfire Titan unseals the molten gate leading directly into Inferno (and unlocks the Inferno portal back in THE KEEP).",
    "check": {
     "type": "realm_cleared",
     "realm": "frost"
@@ -193,7 +192,7 @@
   {
    "id": "m_frost_secrets",
    "title": "Frostreach secrets",
-   "text": "[LORE PENDING — Misty]",
+   "text": "Find The Spire of Ymir, The Frozen Throne of Ullr, The Shattered Keep Outpost and The Frostfire Caldera, the hidden totems, the caches and the three carvings and whispers.",
    "check": {
     "type": "explore_secrets",
     "realm": "frost"
@@ -202,26 +201,16 @@
   {
    "id": "m_pele_trial",
    "title": "Pele's crate",
-   "text": "[LORE PENDING — Misty]",
+   "text": "Light the frozen braziers in the hidden trial and free Pele from the chained Void Crate.",
    "check": {
     "type": "explore_trial",
     "realm": "frost"
    }
   },
   {
-   "id": "m_inferno_gate",
-   "title": "Open the Gate to Inferno",
-   "text": "Use Pele's Lava Vortex on the ice",
-   "check": {
-    "type": "explore_gate",
-    "realm": "frost",
-    "gate": "gate_inferno"
-   }
-  },
-  {
    "id": "m_inferno_clear",
    "title": "Clear Inferno",
-   "text": "[LORE PENDING — Misty]",
+   "text": "Fight through Inferno. Ignis-Kael, the Cinder Sovereign, waits there.",
    "check": {
     "type": "realm_cleared",
     "realm": "inferno"
@@ -230,7 +219,7 @@
   {
    "id": "m_blight_clear",
    "title": "Clear The Blight",
-   "text": "[LORE PENDING — Misty]",
+   "text": "Fight through The Blight. Morvath, the Mire-Father, waits there.",
    "check": {
     "type": "realm_cleared",
     "realm": "blight"
@@ -239,7 +228,7 @@
   {
    "id": "m_tartarus_clear",
    "title": "Clear Tartarus",
-   "text": "[LORE PENDING — Misty]",
+   "text": "Fight through Tartarus. Vorag-Nul, the Chain-Warden, waits there.",
    "check": {
     "type": "realm_cleared",
     "realm": "tartarus"
@@ -247,8 +236,8 @@
   },
   {
    "id": "m_final_clear",
-   "title": "FINAL ARENA [NAME PENDING — Misty]",
-   "text": "[LORE PENDING — Misty]",
+   "title": "THE CONVERGENCE",
+   "text": "Aether-Vex, the Unmaker, fuses the remnants of all four realms inside THE CONVERGENCE.",
    "check": {
     "type": "realm_cleared",
     "realm": "final"
@@ -275,30 +264,46 @@
    "content": "none (coming soon)"
   },
   "final": {
-   "name": "FINAL ARENA [NAME PENDING — Misty]",
-   "content": "Fused-god gauntlet (data/keep/final_gauntlet.tres)"
+   "name": "THE CONVERGENCE",
+   "content": "Five-phase god gauntlet (data/keep/final_gauntlet.tres): Kryos-Vane, Ignis-Kael, Morvath, Vorag-Nul, then Aether-Vex. [FUSED ART PENDING — Misty]"
+  },
+  "void": {
+   "name": "The Void",
+   "content": "Final phase of THE CONVERGENCE"
   }
  },
  "final_arena": {
-  "display_name": "FINAL ARENA [NAME PENDING — Misty]",
+  "display_name": "THE CONVERGENCE",
   "realms": [
    "frost",
    "inferno",
    "blight",
-   "tartarus"
+   "tartarus",
+   "void"
   ],
   "fused_gods": [
-   "",
-   "",
-   "",
-   ""
+   "void_god_3",
+   "void_god_2",
+   "void_god_4",
+   "void_god_5",
+   "void_god_1"
   ],
   "standins": [
    "void_god_1",
    "void_god_2",
    "void_god_3",
-   "void_god_4"
+   "void_god_4",
+   "void_god_5"
   ],
-  "pending_text": "[PENDING — Misty]"
+  "art_models": [
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "pending_text": "[PENDING — Misty]",
+  "art_pending_text": "[FUSED ART PENDING — Misty]",
+  "phase_breather": 2.5
  }
 }
