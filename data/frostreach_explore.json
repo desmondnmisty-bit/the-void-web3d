@@ -1,0 +1,540 @@
+{
+ "version": 1,
+ "realm": "frost",
+ "notes": "Shared by Godot (res://data/explore/frostreach_explore.json) and web (data/frostreach_explore.json). Map metres: x east, z south, same frame as OverworldLayout / void913-world.js. Names are existing names only; unwritten text is [LORE PENDING — Misty].",
+ "pending": "[LORE PENDING — Misty]",
+ "tuning": {
+  "stream_radius": 42.0,
+  "despawn_radius": 55.0,
+  "discover_radius": 16.0,
+  "interact_radius": 2.6,
+  "checkpoint_respawn_delay": 1.6,
+  "trial_leash_radius": 26.0
+ },
+ "landmarks": [
+  {
+   "id": "lm_ymir",
+   "name": "Ymir",
+   "model": "ice_monster",
+   "height": 16.0,
+   "x": -66.0,
+   "z": 78.0,
+   "yaw": 1.57,
+   "collide": 3.2,
+   "light": "#7fd8ff",
+   "beam": false,
+   "checkpoint": [
+    -58.0,
+    80.0
+   ]
+  },
+  {
+   "id": "lm_ullr_totem",
+   "name": "Ullr's Totem",
+   "model": "ullr_idol",
+   "height": 13.0,
+   "x": -64.0,
+   "z": 152.0,
+   "yaw": 0.6,
+   "collide": 2.6,
+   "light": "#bfeaff",
+   "beam": true,
+   "checkpoint": [
+    -56.0,
+    146.0
+   ]
+  },
+  {
+   "id": "lm_building",
+   "name": "Frostreach Building",
+   "model": "",
+   "height": 14.0,
+   "x": -69.0,
+   "z": 124.0,
+   "yaw": 0.0,
+   "collide": 0.0,
+   "light": "#5fd0ff",
+   "beam": false,
+   "checkpoint": [
+    -58.0,
+    116.0
+   ],
+   "existing": true,
+   "_note": "The valley already has this landmark (SceneryDef.LANDMARKS frost); the exploration layer only lights it and adds discovery + checkpoint."
+  },
+  {
+   "id": "lm_inferno_gate",
+   "name": "Gate to Inferno",
+   "model": "",
+   "height": 12.0,
+   "x": 74.0,
+   "z": 58.0,
+   "yaw": -1.5708,
+   "collide": 0.0,
+   "light": "#ff5a14",
+   "beam": true,
+   "checkpoint": [
+    64.0,
+    60.0
+   ]
+  }
+ ],
+ "spur_paths": [
+  [
+   [
+    34.0,
+    72.0
+   ],
+   [
+    50.0,
+    66.0
+   ],
+   [
+    64.0,
+    60.0
+   ],
+   [
+    72.0,
+    58.0
+   ]
+  ],
+  [
+   [
+    0.0,
+    146.0
+   ],
+   [
+    -20.0,
+    152.0
+   ],
+   [
+    -48.0,
+    150.0
+   ]
+  ],
+  [
+   [
+    30.0,
+    126.0
+   ],
+   [
+    44.0,
+    140.0
+   ],
+   [
+    52.0,
+    150.0
+   ]
+  ]
+ ],
+ "totems": [
+  {
+   "id": "totem_ymir",
+   "god": "ymir",
+   "x": -73.5,
+   "z": 84.0,
+   "buff": "+15 HP",
+   "effect": {
+    "maxHp": 15.0,
+    "heal": 15.0
+   },
+   "hint": "behind Ymir"
+  },
+  {
+   "id": "totem_sekhmet",
+   "god": "sekhmet",
+   "x": -72.0,
+   "z": -34.0,
+   "buff": "+15 DMG",
+   "effect": {
+    "dmgMul": 1.15
+   },
+   "hint": "north-west corner"
+  },
+  {
+   "id": "totem_ullr",
+   "god": "ullr",
+   "x": -69.0,
+   "z": 22.0,
+   "buff": "+15 HP",
+   "effect": {
+    "maxHp": 15.0,
+    "heal": 15.0
+   },
+   "hint": "inside the Ymir-sealed pocket"
+  },
+  {
+   "id": "totem_pele",
+   "god": "pele",
+   "x": 70.0,
+   "z": 128.0,
+   "buff": "+15 DMG",
+   "effect": {
+    "dmgMul": 1.15
+   },
+   "hint": "inside the Sekhmet-sealed pocket"
+  }
+ ],
+ "caches": [
+  {
+   "id": "cache_building",
+   "model": "ice_chest",
+   "x": -74.0,
+   "z": 131.0,
+   "shards": 30
+  },
+  {
+   "id": "cache_west",
+   "model": "ice_chest",
+   "x": -70.0,
+   "z": 30.0,
+   "shards": 45
+  },
+  {
+   "id": "cache_vault",
+   "model": "gold_chest",
+   "x": -24.0,
+   "z": 160.0,
+   "shards": 40
+  },
+  {
+   "id": "cache_camp_bridge",
+   "model": "ice_chest",
+   "x": -22.0,
+   "z": 84.0,
+   "shards": 25,
+   "camp": "camp_bridge"
+  },
+  {
+   "id": "cache_camp_ridge",
+   "model": "ice_chest",
+   "x": 61.0,
+   "z": 50.0,
+   "shards": 25,
+   "camp": "camp_ridge"
+  },
+  {
+   "id": "cache_camp_north",
+   "model": "ice_chest",
+   "x": -34.0,
+   "z": -22.0,
+   "shards": 25,
+   "camp": "camp_north"
+  }
+ ],
+ "puzzles": [
+  {
+   "id": "brazier_vault",
+   "kind": "braziers",
+   "ordered": false,
+   "time_limit": 0.0,
+   "reward": "cache_vault",
+   "vault": {
+    "x": -24.0,
+    "z": 160.0,
+    "size": [
+     4.0,
+     3.2,
+     4.0
+    ]
+   },
+   "braziers": [
+    {
+     "x": -34.0,
+     "z": 154.0,
+     "rune": "I"
+    },
+    {
+     "x": -26.0,
+     "z": 165.0,
+     "rune": "II"
+    },
+    {
+     "x": -12.0,
+     "z": 160.0,
+     "rune": "III"
+    }
+   ]
+  }
+ ],
+ "trial": {
+  "id": "trial_pele",
+  "name": "[LORE PENDING — Misty]",
+  "x": 64.0,
+  "z": 156.0,
+  "radius": 9.0,
+  "opening_yaw": -2.35,
+  "opening_half": 0.32,
+  "tell": {
+   "light": "#ff6a1a",
+   "energy": 1.4,
+   "range": 14.0,
+   "pulse": 1.2
+  },
+  "puzzle": {
+   "kind": "braziers",
+   "ordered": true,
+   "time_limit": 30.0,
+   "braziers": [
+    {
+     "a": 0.2,
+     "rune": "III"
+    },
+    {
+     "a": 1.75,
+     "rune": "I"
+    },
+    {
+     "a": 3.3,
+     "rune": "IV"
+    },
+    {
+     "a": 4.85,
+     "rune": "II"
+    }
+   ],
+   "brazier_radius": 6.0
+  },
+  "combat": {
+   "hp_mul": 1.6,
+   "waves": [
+    [
+     "ice_warrior",
+     "spirit",
+     "spirit",
+     "sprite"
+    ],
+    [
+     "minion",
+     "frostreach_spider",
+     "ice_warrior",
+     "sprite",
+     "spirit"
+    ]
+   ]
+  },
+  "reward": {
+   "crate_god": "pele",
+   "crate_model": "lavacrate"
+  },
+  "fail_text": "The flames die. [LORE PENDING — Misty]",
+  "start_text": "[LORE PENDING — Misty]"
+ },
+ "lore": [
+  {
+   "id": "lore_void_intro",
+   "x": 9.0,
+   "z": 157.0,
+   "speaker": "The Void",
+   "source": "data/dialogue.json scenes.intro",
+   "text": "There is a place beneath the gods where broken realms drain. It has no name. It has me. I am the Void."
+  },
+  {
+   "id": "lore_two_realms",
+   "x": -58.0,
+   "z": 70.0,
+   "speaker": "The Void",
+   "source": "data/dialogue.json scenes.intro",
+   "text": "Two realms still twitch at my edge: Frostreach, frozen mid-song, and Inferno, which never learned to cool. I keep their gods in boxes. Like trinkets."
+  },
+  {
+   "id": "lore_frozen_song",
+   "x": 58.0,
+   "z": -36.0,
+   "speaker": "The Void",
+   "source": "data/dialogue.json scenes.frostreach",
+   "text": "FROSTREACH. A palace of ice. I froze the song myself. Lovely, isn't it?"
+  },
+  {
+   "id": "lore_bram",
+   "x": -70.0,
+   "z": 50.0,
+   "speaker": "Bram",
+   "source": "TheVoid_Docs_Lore_v001/lore_and_design/CANON_LORE_COLD_OPEN.md",
+   "text": "When the gods were sealed his homeland froze silent. He breaks the crates to wake them."
+  },
+  {
+   "id": "lore_pending_east",
+   "x": 64.0,
+   "z": 136.0,
+   "speaker": "",
+   "source": "placeholder",
+   "text": "[LORE PENDING — Misty]"
+  },
+  {
+   "id": "lore_pending_lair",
+   "x": 32.0,
+   "z": -20.0,
+   "speaker": "",
+   "source": "placeholder",
+   "text": "[LORE PENDING — Misty]"
+  }
+ ],
+ "gates": [
+  {
+   "id": "gate_inferno",
+   "kind": "realm_exit",
+   "to_realm": "inferno",
+   "name": "Gate to Inferno",
+   "x": 74.0,
+   "z": 58.0,
+   "yaw": -1.5708,
+   "width": 7.0,
+   "requires": {
+    "god": "pele",
+    "ability": "god_pele",
+    "power_name": "Lava Vortex",
+    "method": "cast_power",
+    "cast_radius": 12.0
+   },
+   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
+   "hint_ready": "Use Pele's Lava Vortex on the ice",
+   "hint_open": "Travel to Inferno",
+   "hint_open_keep": "Return to THE KEEP (the Gate to Inferno opens there)"
+  },
+  {
+   "id": "gate_west_pocket",
+   "kind": "pocket",
+   "pocket": "pk_west",
+   "name": "",
+   "x": -59.0,
+   "z": 26.0,
+   "yaw": 1.5708,
+   "width": 3.4,
+   "requires": {
+    "god": "ymir",
+    "ability": "god_ymir",
+    "power_name": "",
+    "method": "cast_power",
+    "cast_radius": 10.0
+   },
+   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
+   "hint_ready": "Use Ymir's power on the ice",
+   "hint_open": ""
+  },
+  {
+   "id": "gate_east_pocket",
+   "kind": "pocket",
+   "pocket": "pk_east",
+   "name": "",
+   "x": 59.0,
+   "z": 132.0,
+   "yaw": -1.5708,
+   "width": 3.4,
+   "requires": {
+    "god": "sekhmet",
+    "ability": "god_sekhmet",
+    "power_name": "",
+    "method": "cast_power",
+    "cast_radius": 10.0
+   },
+   "hint_locked": "Sealed by ice. [LORE PENDING — Misty]",
+   "hint_ready": "Use Sekhmet's power on the ice",
+   "hint_open": ""
+  }
+ ],
+ "pockets": [
+  {
+   "id": "pk_west",
+   "x": -66.0,
+   "z": 26.0,
+   "radius": 7.0,
+   "opening_yaw": 0.0,
+   "opening_half": 0.26
+  },
+  {
+   "id": "pk_east",
+   "x": 66.0,
+   "z": 132.0,
+   "radius": 7.0,
+   "opening_yaw": 3.14159,
+   "opening_half": 0.26
+  }
+ ],
+ "camps": [
+  {
+   "id": "camp_bridge",
+   "x": -26.0,
+   "z": 88.0,
+   "radius": 6.0,
+   "aggro": 14.0,
+   "hp_mul": 1.0,
+   "enemies": [
+    "spirit",
+    "spirit",
+    "sprite"
+   ]
+  },
+  {
+   "id": "camp_ridge",
+   "x": 56.0,
+   "z": 53.0,
+   "radius": 6.0,
+   "aggro": 14.0,
+   "hp_mul": 1.0,
+   "enemies": [
+    "ice_warrior",
+    "ice_warrior",
+    "sprite"
+   ]
+  },
+  {
+   "id": "camp_north",
+   "x": -30.0,
+   "z": -26.0,
+   "radius": 6.0,
+   "aggro": 14.0,
+   "hp_mul": 1.0,
+   "enemies": [
+    "spirit",
+    "minion",
+    "spirit"
+   ]
+  }
+ ],
+ "elite": {
+  "id": "elite_spider",
+  "enemy": "frostreach_spider",
+  "hp_mul": 2.5,
+  "speed": 2.4,
+  "aggro": 12.0,
+  "path": [
+   [
+    -20.0,
+    70.0
+   ],
+   [
+    10.0,
+    72.0
+   ],
+   [
+    14.0,
+    56.0
+   ],
+   [
+    -16.0,
+    52.0
+   ]
+  ]
+ },
+ "discover_places": [
+  "gate",
+  "arena1",
+  "arena2",
+  "crate1",
+  "crate2",
+  "shrine",
+  "lair"
+ ],
+ "future_exits": [
+  {
+   "id": "exit_inferno_blight",
+   "realm": "inferno",
+   "to": "The Blight",
+   "x": 0.0,
+   "z": -38.0,
+   "locked": true,
+   "text": "[LORE PENDING — Misty]"
+  }
+ ]
+}

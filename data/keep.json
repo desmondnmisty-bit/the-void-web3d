@@ -1,0 +1,304 @@
+{
+ "id": "keep",
+ "name": "THE KEEP",
+ "_note": "THE KEEP is the hub (Misty, Dec 8). 'The Void' is the antagonist, never the hub. Shared by Godot (res://data/keep/keep.json) and the web build (data/keep.json), byte-identical. Text beyond existing names is a placeholder.",
+ "tuning": {
+  "interact_radius": 3.2,
+  "gate_radius": 4.5,
+  "heal_amount": 1.0
+ },
+ "size": [
+  84,
+  84
+ ],
+ "spawn": [
+  0.0,
+  30.0
+ ],
+ "spawn_yaw": 0.0,
+ "walls": {
+  "height": 10.0,
+  "thickness": 2.5,
+  "gap": 9.0
+ },
+ "towers": [
+  {
+   "x": -42,
+   "z": -42
+  },
+  {
+   "x": 42,
+   "z": -42
+  },
+  {
+   "x": -42,
+   "z": 42
+  },
+  {
+   "x": 42,
+   "z": 42
+  }
+ ],
+ "gates": [
+  {
+   "id": "gate_frost",
+   "realm": "frost",
+   "name": "Frostreach",
+   "style": "ice",
+   "x": 0.0,
+   "z": -42.0,
+   "yaw": 0.0,
+   "content": "ready",
+   "requires": {
+    "type": "open"
+   },
+   "requires_text": "Open",
+   "launch": "frost"
+  },
+  {
+   "id": "gate_inferno",
+   "realm": "inferno",
+   "name": "Inferno",
+   "style": "fire",
+   "x": 42.0,
+   "z": 0.0,
+   "yaw": -1.5708,
+   "content": "ready",
+   "requires": {
+    "type": "explore_gate",
+    "realm": "frost",
+    "gate": "gate_inferno"
+   },
+   "requires_text": "Requires Pele · Lava Vortex (the sealed gate in Frostreach)",
+   "launch": "inferno"
+  },
+  {
+   "id": "gate_blight",
+   "realm": "blight",
+   "name": "The Blight",
+   "style": "blight",
+   "x": -42.0,
+   "z": 0.0,
+   "yaw": 1.5708,
+   "content": "coming_soon",
+   "requires": {
+    "type": "realm_cleared",
+    "realm": "inferno"
+   },
+   "requires_text": "Clear Inferno",
+   "coming_soon_text": "Coming soon · [LORE PENDING — Misty]",
+   "launch": "blight"
+  },
+  {
+   "id": "gate_tartarus",
+   "realm": "tartarus",
+   "name": "Tartarus",
+   "style": "abyss",
+   "x": 0.0,
+   "z": 42.0,
+   "yaw": 3.14159,
+   "content": "coming_soon",
+   "requires": {
+    "type": "realm_cleared",
+    "realm": "blight"
+   },
+   "requires_text": "Clear The Blight",
+   "coming_soon_text": "Coming soon · [LORE PENDING — Misty]",
+   "launch": "tartarus"
+  },
+  {
+   "id": "gate_final",
+   "realm": "final",
+   "name": "FINAL ARENA [NAME PENDING — Misty]",
+   "style": "final",
+   "x": 0.0,
+   "z": 0.0,
+   "yaw": 0.0,
+   "content": "ready",
+   "requires": {
+    "type": "realm_cleared",
+    "realm": "tartarus"
+   },
+   "requires_text": "Clear Tartarus",
+   "launch": "final"
+  }
+ ],
+ "stations": [
+  {
+   "id": "st_upgrade",
+   "kind": "upgrade",
+   "name": "UPGRADING",
+   "x": -20.0,
+   "z": -20.0,
+   "model": "f_rune_stone",
+   "color": "#b873ff",
+   "shop_tab": 0
+  },
+  {
+   "id": "st_purchase",
+   "kind": "purchase",
+   "name": "PURCHASING",
+   "x": 20.0,
+   "z": -20.0,
+   "model": "gold_chest",
+   "color": "#ffd56a",
+   "shop_tab": 1
+  },
+  {
+   "id": "st_sell",
+   "kind": "sell",
+   "name": "SELLING",
+   "x": 20.0,
+   "z": 20.0,
+   "model": "void_chest",
+   "color": "#7fe0ff"
+  },
+  {
+   "id": "st_heal",
+   "kind": "heal",
+   "name": "HEALING",
+   "x": -20.0,
+   "z": 20.0,
+   "model": "waterfall_cliff",
+   "color": "#6affb4"
+  }
+ ],
+ "board": {
+  "id": "board",
+  "name": "MISSIONS",
+  "x": 9.0,
+  "z": 30.0,
+  "yaw": 0.0
+ },
+ "sell": {
+  "rate": 0.5,
+  "min": 5,
+  "kinds": [
+   "GEAR",
+   "WEAPON",
+   "RELIC"
+  ],
+  "relic_value": 40
+ },
+ "missions": [
+  {
+   "id": "m_frost_clear",
+   "title": "Clear Frostreach",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "realm_cleared",
+    "realm": "frost"
+   }
+  },
+  {
+   "id": "m_frost_secrets",
+   "title": "Frostreach secrets",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "explore_secrets",
+    "realm": "frost"
+   }
+  },
+  {
+   "id": "m_pele_trial",
+   "title": "Pele's crate",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "explore_trial",
+    "realm": "frost"
+   }
+  },
+  {
+   "id": "m_inferno_gate",
+   "title": "Open the Gate to Inferno",
+   "text": "Use Pele's Lava Vortex on the ice",
+   "check": {
+    "type": "explore_gate",
+    "realm": "frost",
+    "gate": "gate_inferno"
+   }
+  },
+  {
+   "id": "m_inferno_clear",
+   "title": "Clear Inferno",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "realm_cleared",
+    "realm": "inferno"
+   }
+  },
+  {
+   "id": "m_blight_clear",
+   "title": "Clear The Blight",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "realm_cleared",
+    "realm": "blight"
+   }
+  },
+  {
+   "id": "m_tartarus_clear",
+   "title": "Clear Tartarus",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "realm_cleared",
+    "realm": "tartarus"
+   }
+  },
+  {
+   "id": "m_final_clear",
+   "title": "FINAL ARENA [NAME PENDING — Misty]",
+   "text": "[LORE PENDING — Misty]",
+   "check": {
+    "type": "realm_cleared",
+    "realm": "final"
+   }
+  }
+ ],
+ "realms": {
+  "frost": {
+   "name": "Frostreach",
+   "content": "Open-world valley: 2 arenas, 2 god crates, God-Merge shrine, boss lair, exploration layer (landmarks, totems, caches, lore, camps, elite, Pele trial)",
+   "bosses_realm": "frost"
+  },
+  "inferno": {
+   "name": "Inferno",
+   "content": "Mirrored open-world valley: 2 arenas (Inferno waves incl. horned_blight_demon, tartarus_crystal_golem, runebound_abyssal_warden), crates, shrine, boss lair",
+   "bosses_realm": "inferno"
+  },
+  "blight": {
+   "name": "The Blight",
+   "content": "none (coming soon)"
+  },
+  "tartarus": {
+   "name": "Tartarus",
+   "content": "none (coming soon)"
+  },
+  "final": {
+   "name": "FINAL ARENA [NAME PENDING — Misty]",
+   "content": "Fused-god gauntlet (data/keep/final_gauntlet.tres)"
+  }
+ },
+ "final_arena": {
+  "display_name": "FINAL ARENA [NAME PENDING — Misty]",
+  "realms": [
+   "frost",
+   "inferno",
+   "blight",
+   "tartarus"
+  ],
+  "fused_gods": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "standins": [
+   "void_god_1",
+   "void_god_2",
+   "void_god_3",
+   "void_god_4"
+  ],
+  "pending_text": "[PENDING — Misty]"
+ }
+}
