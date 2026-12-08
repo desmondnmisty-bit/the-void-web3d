@@ -8,7 +8,7 @@
   function tick() {
     requestAnimationFrame(tick);
     const hud = document.getElementById('hud'), sig = document.getElementById('vmSig'), rush = document.getElementById('vgRush');
-    if (hud && sig && sig.parentNode !== hud) hud.insertBefore(sig, rush ? rush.nextSibling : null);
+    if (hud && sig && sig.parentNode !== hud && !(sig.parentNode && sig.parentNode.id === "vhStatus") && (!rush || rush.parentNode === hud)) hud.insertBefore(sig, rush ? rush.nextSibling : null); // v12.08: VoidHUD status panel owns it once adopted
     const bb = document.getElementById('bossbar'); if (!bb) return;
     let ph = document.getElementById('bossPhase');
     if (!ph) { ph = document.createElement('div'); ph.id = 'bossPhase'; bb.appendChild(ph); }
@@ -22,8 +22,8 @@
   // Godot window/stretch canvas_items + expand: UI scale = min(w / 1280, h / 720)
   const gs = () => document.documentElement.style.setProperty('--gs', String(Math.min(innerWidth / 1280, innerHeight / 720)));
   gs(); addEventListener('resize', gs);
-  // UiKit.button("Shop  ·  Tab") text (upper-cased by CSS)
-  const sb = () => { const b = document.getElementById('vmShopBtn'); if (b && b.textContent !== 'Shop  ·  Tab') b.textContent = 'Shop  ·  Tab'; };
+  // UiKit.button("Shop  ·  Tab") text; v12.08: Misty's label "SHOP - TAB"
+  const sb = () => { const b = document.getElementById('vmShopBtn'); if (b && b.textContent !== 'SHOP - TAB') b.textContent = 'SHOP - TAB'; };
   setInterval(sb, 1000);
   // hud.gd show_banner: UiKit.spaced(title) (a space between every character) and the 0.35 + 0.6 / 1.8 / 0.5 s timing
   // (fade-out starts 2.4 s after the banner appears; the bundle's own timer is 2.6 s).

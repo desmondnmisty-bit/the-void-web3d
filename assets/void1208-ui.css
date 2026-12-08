@@ -1,0 +1,105 @@
+/* v12.08 Misty's TitleMenuController + VoidHUDController (Godot scripts/ui/title_menu_controller.gd,
+   scripts/ui/void_hud_controller.gd). Godot sizes are logical px at 1280x720 (canvas_items / expand), so every
+   size here is N * var(--gs) with --gs = min(innerWidth / 1280, innerHeight / 720) (hud919.js). */
+:root { --tvObs: 11, 12, 16; --tvPink: #FF2D92; --tvCyan: #3AEDFF; --tvText: #F4F7FA; --tvMuted: #B8C0CC; --g: var(--gs, 1); }
+
+/* ---------------- title */
+html body #menu.tmc.screen { display: none; position: fixed; inset: 0; padding: 0 !important; margin: 0; overflow: hidden; background: none !important; box-shadow: none !important; justify-content: initial; }
+html body #menu.tmc.screen.show { display: block !important; }
+#menu.tmc .tmcHeader, #menu.tmc .tmcFooter { box-sizing: border-box; position: absolute; text-align: center; pointer-events: none; }
+#menu.tmc .tmcHeader {
+  left: 50%; top: calc(28px * var(--g)); width: calc(620px * var(--g)); transform: translateX(-50%);
+  padding: calc(8px * var(--g)) calc(14px * var(--g)); background: rgba(var(--tvObs), 0.84); border: calc(1px * var(--g)) solid var(--tvPink); border-radius: calc(8px * var(--g));
+  display: flex; flex-direction: column; gap: calc(4px * var(--g));
+}
+#menu.tmc .tmcHeader > * { margin: 0 !important; padding: 0; font-family: var(--tvSerif, Georgia), serif; font-weight: 400; letter-spacing: 0 !important; line-height: 1.3; text-transform: none;
+  text-shadow: calc(1px * var(--g)) calc(1px * var(--g)) 0 rgba(0, 0, 0, 0.8) !important; filter: none !important; animation: none !important; background: none !important; -webkit-text-fill-color: currentColor; }
+#menu.tmc .tmcStudio { font-size: calc(12px * var(--g)) !important; color: var(--tvCyan) !important; }
+#menu.tmc .tmcTitle { font-size: calc(46px * var(--g)) !important; color: var(--tvText) !important; }
+#menu.tmc .tmcTitle::before, #menu.tmc .tmcTitle::after { content: none !important; display: none !important; }
+#menu.tmc .tmcSub { font-size: calc(14px * var(--g)) !important; color: var(--tvPink) !important; }
+html body #menu.tmc.screen .menu-btns.tmcMenu {
+  position: absolute; left: 50%; top: 50%; width: calc(330px * var(--g)) !important; min-width: 0 !important; margin: 0 !important;
+  display: flex !important; flex-direction: column; gap: calc(10px * var(--g)) !important; grid-template-columns: none !important;
+  transform-origin: 50% 50%; transform: translate(-50%, calc(var(--tmcY, 20px) - 50%)) scale(var(--tmcK, 1));
+}
+html body #menu.tmc.screen .menu-btns.tmcMenu button {
+  box-sizing: border-box; width: 100% !important; max-width: none !important; min-width: 0 !important; min-height: calc(44px * var(--g)) !important; height: auto !important; max-height: none !important; margin: 0 !important; zoom: 1 !important;
+  padding: calc(8px * var(--g)) calc(14px * var(--g)) !important; font: 400 calc(15px * var(--g))/1.25 var(--tvSerif, Georgia), serif !important; letter-spacing: 0 !important;
+  text-transform: uppercase; color: var(--tvText) !important; text-shadow: none !important; box-shadow: none !important;
+  background: rgba(var(--tvObs), 0.90) !important; border: calc(1px * var(--g)) solid rgba(59, 217, 255, 0.45) !important; border-radius: calc(4px * var(--g)) !important;
+  transition: none !important; transform: none !important; cursor: pointer; outline: none;
+}
+html body #menu.tmc.screen .menu-btns.tmcMenu button.tmcPrimary { border: calc(2px * var(--g)) solid var(--tvPink) !important; }
+html body #menu.tmc.screen .menu-btns.tmcMenu button:hover,
+html body #menu.tmc.screen .menu-btns.tmcMenu button:focus-visible { background: rgba(var(--tvObs), 0.96) !important; border: calc(2px * var(--g)) solid var(--tvCyan) !important; color: #fff !important; }
+html body #menu.tmc.screen .menu-btns.tmcMenu button:active { background: rgba(var(--tvObs), 1) !important; border: calc(2px * var(--g)) solid var(--tvPink) !important; }
+#menu.tmc .tmcFooter {
+  left: calc(24px * var(--g)); right: calc(24px * var(--g)); bottom: calc(10px * var(--g));
+  padding: calc(8px * var(--g)) calc(14px * var(--g)); background: rgba(var(--tvObs), 0.86); border: calc(1px * var(--g)) solid rgba(255, 255, 255, 0.14); border-radius: calc(4px * var(--g));
+}
+html body #menu.tmc .tmcFooter .disclaimer { position: static !important; left: auto !important; bottom: auto !important; transform: none !important; zoom: 1 !important; text-align: center !important; left: auto !important; bottom: auto !important; transform: none !important; zoom: 1 !important; text-align: center !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; background: none !important; border: 0 !important;
+  font: 400 calc(10px * var(--g))/1.3 var(--tvSerif, Georgia), serif !important; letter-spacing: 0 !important; text-transform: uppercase; color: var(--tvMuted) !important; opacity: 1 !important;
+  text-shadow: calc(1px * var(--g)) calc(1px * var(--g)) 0 rgba(0, 0, 0, 0.8) !important; white-space: normal; overflow: visible; }
+/* the site-wide footer copy of the disclaimer is not shown over Misty's title footer */
+body.tmc-title #siteFooter { display: none !important; }
+html body #menu.tmc.screen .menu-btns.tmcMenu button.tmcFocus { background: rgba(var(--tvObs), 0.96) !important; border: calc(2px * var(--g)) solid var(--tvCyan) !important; color: #fff !important; }
+
+/* ---------------- HUD (VoidHUDController, layer 10) */
+body.vh1208 #hud #buffs { display: none !important; }
+body.vh1208 .vhPanel { box-sizing: border-box; background: rgba(var(--tvObs), 0.80); border: calc(1px * var(--g)) solid rgba(255, 255, 255, 0.18); border-radius: calc(6px * var(--g)); padding: calc(8px * var(--g)) calc(10px * var(--g)); }
+body.vh1208 .vhPanel.vhCyan { border-color: var(--tvCyan); }
+body.vh1208 #vhStatus { position: fixed; left: calc(20px * var(--g)); top: calc(18px * var(--g)); min-width: calc(310px * var(--g)); max-width: calc(310px * var(--g)); z-index: 10;
+  display: flex; flex-direction: column; gap: calc(6px * var(--g)); pointer-events: none; font-family: var(--tvSerif, Georgia), serif; transform: none !important; }
+body.vh1208 #vhStatus .bars { position: static !important; display: flex !important; flex-direction: column; gap: calc(6px * var(--g)); width: calc(286px * var(--g)) !important; margin: 0 !important; transform: none !important; zoom: 1 !important; }
+body.vh1208 #vhStatus .bars > div { position: relative !important; width: calc(286px * var(--g)) !important; margin: 0 !important; left: auto !important; top: auto !important; overflow: hidden; box-shadow: none !important; }
+body.vh1208 #vhStatus .bars .hp { height: calc(20px * var(--g)) !important; background: rgba(20, 23, 31, 0.95) !important; border: 0 !important; border-radius: calc(3px * var(--g)) !important; }
+body.vh1208 #vhStatus .bars .hp i { background: var(--tvPink) !important; border-radius: calc(3px * var(--g)) !important; box-shadow: none !important; }
+body.vh1208 #vhStatus .bars .hp span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 calc(12px * var(--g))/1 var(--tvSerif, Georgia), serif !important; color: var(--tvText) !important; letter-spacing: 0 !important; text-shadow: calc(1px * var(--g)) calc(1px * var(--g)) 0 rgba(0, 0, 0, 0.8) !important; }
+body.vh1208 #vhStatus .bars .st, body.vh1208 #vhStatus .bars .ch { height: calc(8px * var(--g)) !important; background: rgba(20, 23, 31, 0.95) !important; border: 0 !important; border-radius: calc(2px * var(--g)) !important; }
+body.vh1208 #vhStatus .bars .st i { background: #CFD2D5 !important; box-shadow: none !important; }
+body.vh1208 #vhStatus .bars .ch i { background: var(--tvCyan) !important; box-shadow: none !important; }
+body.vh1208 #vhStatus #stage { position: static !important; margin: 0 !important; transform: none !important; zoom: 1 !important; font: 400 calc(14px * var(--g))/1.3 var(--tvSerif, Georgia), serif !important; letter-spacing: 0 !important; text-transform: none; color: var(--tvCyan) !important; text-shadow: calc(1px * var(--g)) calc(1px * var(--g)) 0 rgba(0, 0, 0, 0.8) !important; }
+body.vh1208 #vhStatus #vgRush, body.vh1208 #vhStatus #vmSig { position: static !important; margin: 0 !important; transform: none !important; zoom: 1 !important; font-size: calc(13px * var(--g)) !important; letter-spacing: 0 !important; max-width: calc(286px * var(--g)); }
+body.vh1208 #vhBuffs { display: flex; flex-direction: column; gap: calc(2px * var(--g)); width: calc(286px * var(--g)); }
+body.vh1208 #vhBuffs:empty { display: none; }
+body.vh1208 .vhBuff { font: 400 calc(12px * var(--g))/1.3 var(--tvSerif, Georgia), serif; color: var(--tvText); text-shadow: calc(1px * var(--g)) calc(1px * var(--g)) 0 rgba(0, 0, 0, 0.8); overflow-wrap: break-word; }
+body.vh1208 #vhRight { position: fixed; right: calc(20px * var(--g)); top: calc(18px * var(--g)); width: calc(190px * var(--g)); z-index: 12; display: flex; flex-direction: column; gap: calc(8px * var(--g)); pointer-events: none; font-family: var(--tvSerif, Georgia), serif; }
+body.vh1208 #vhRight > * { pointer-events: auto; }
+body.vh1208 .vhAutoP { padding: 0 calc(10px * var(--g)) !important; }
+body.vh1208 #vhAuto { all: unset; box-sizing: border-box; width: 100%; min-height: calc(48px * var(--g)); display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 400 calc(13px * var(--g))/1 var(--tvSerif, Georgia), serif; color: var(--tvText); }
+body.vh1208 #vhAuto i { display: block; width: calc(38px * var(--g)); height: calc(20px * var(--g)); border-radius: 999px; background: rgba(184, 192, 204, 0.35); position: relative; }
+body.vh1208 #vhAuto i::after { content: ''; position: absolute; top: 15%; left: 6%; width: 38%; height: 70%; border-radius: 50%; background: var(--tvText); }
+body.vh1208 #vhAuto.on i { background: var(--tvPink); }
+body.vh1208 #vhAuto.on i::after { left: auto; right: 6%; }
+body.vh1208 #vhRight #vmHud { position: static !important; transform: none !important; inset: auto !important; display: none; flex-direction: column; align-items: stretch !important; gap: calc(8px * var(--g)) !important; z-index: auto; }
+body.vh1208.vm-play #vhRight #vmHud { display: flex !important; }
+body.vh1208.vm-open #vhRight #vmHud { display: none !important; }
+body.vh1208 #vhRight #vmShopBtn, body.vh1208 #vhRight #vfLootBtn { box-sizing: border-box; width: 100% !important; min-width: 0 !important; min-height: calc(48px * var(--g)) !important; margin: 0 !important;
+  padding: calc(8px * var(--g)) calc(10px * var(--g)) !important; font: 400 calc(14px * var(--g))/1 var(--tvSerif, Georgia), serif !important; letter-spacing: 0 !important; text-transform: uppercase; white-space: pre; color: var(--tvText) !important;
+  background: rgba(var(--tvObs), 0.80) !important; border: calc(1px * var(--g)) solid var(--tvPink) !important; border-radius: calc(6px * var(--g)) !important; box-shadow: none !important; text-shadow: none !important; }
+body.vh1208 #vhRight #vmShopBtn:hover { border-color: var(--tvCyan) !important; }
+body.vh1208 #vhRight #vmShopBtn:active { border-width: calc(2px * var(--g)) !important; }
+body.vh1208 #vhRight #vfLootBtn { border-color: var(--tvCyan) !important; }
+body.vh1208 #vhRight #vfLootBtn:hover { border-width: calc(2px * var(--g)) !important; }
+body.vh1208 #vhRight #vfLootBtn:active { border: calc(2px * var(--g)) solid var(--tvPink) !important; }
+body.vh1208 #vhRight #vmShards { text-align: right; font: 400 calc(13px * var(--g))/1.2 var(--tvSerif, Georgia), serif !important; color: var(--tvCyan) !important; letter-spacing: 0 !important; transform: none !important; }
+body.vh1208 #vhRight #vmPop { text-align: right; }
+body.vh1208 #vhMap { transform-origin: 100% 0; display: flex; flex-direction: column; gap: calc(4px * var(--g)); min-height: calc(175px * var(--g)); align-items: center; }
+body.vh1208 .vhMapTitle { font: 400 calc(11px * var(--g))/1.2 var(--tvSerif, Georgia), serif; color: var(--tvText); text-align: center; }
+body.vh1208 #vhMap #tvwMap { position: static !important; inset: auto !important; transform: none !important; align-items: center !important; }
+
+/* ---------------- touch (her action cluster; touch_controls.gd positions for RUSH / GOD / cycle / pause) */
+body.vh1208 #tc #tcAuto { display: none !important; }
+body.vh1208 #tc #tcAtk, body.vh1208 #tc #tcDash, body.vh1208 #tc #tcUse, body.vh1208 #tc #tcMagic, body.vh1208 #tc #tcSwap, body.vh1208 #tc #tcCycle, body.vh1208 #tc #tcPause {
+  color: var(--tvText); background: rgba(var(--tvObs), 0.90); border: calc(2px * var(--g)) solid var(--tvCyan); }
+body.vh1208 #tc #tcAtk { right: calc(34px * var(--g)); bottom: calc(31.2px * var(--g)); width: calc(117.6px * var(--g)); height: calc(117.6px * var(--g)); font-size: calc(16.8px * var(--g)); background: rgba(255, 45, 146, 0.90); border: calc(2.8px * var(--g)) solid var(--tvText); }
+body.vh1208 #tc #tcDash { right: calc(174px * var(--g)); bottom: calc(38.2px * var(--g)); width: calc(86.8px * var(--g)); height: calc(86.8px * var(--g)); font-size: calc(16.8px * var(--g)); border: calc(2.8px * var(--g)) solid var(--tvText); }
+body.vh1208 #tc #tcUse, body.vh1208 #tc #tcUse.ready { right: calc(49.4px * var(--g)); bottom: calc(168.4px * var(--g)); width: calc(75.6px * var(--g)); height: calc(75.6px * var(--g)); font-size: calc(16.8px * var(--g)); background: rgba(var(--tvObs), 0.90); border: calc(2.8px * var(--g)) solid var(--tvCyan); }
+body.vh1208 #tc #tcMagic { right: calc(390px * var(--g)); bottom: calc(80px * var(--g)); width: calc(70px * var(--g)); height: calc(70px * var(--g)); }
+body.vh1208 #tc #tcSwap { right: calc(300px * var(--g)); bottom: calc(80px * var(--g)); border-color: var(--tcGod, var(--tvCyan)); background: var(--tcGodBg, rgba(var(--tvObs), 0.90)); }
+body.vh1208 #tc #tcCycle { right: calc(302px * var(--g)); bottom: calc(184px * var(--g)); }
+body.vh1208 #tc #tcPause { right: calc(300px * var(--g)); top: calc(18px * var(--g)); }
+body.vh1208 #tc .tc-btn.hit, body.vh1208 #tc .tc-btn.on, body.vh1208 #tc #tcAtk.on { background: var(--tvPink); border-color: #ff4da6; color: var(--tvText); }
+body.vh1208 #vhStatus .bars { order: 0; } body.vh1208 #vhStatus #stage { order: 1; } body.vh1208 #vhStatus #vgRush, body.vh1208 #vhStatus #vmSig { order: 2; } body.vh1208 #vhBuffs { order: 3; }
+body.vh1208 #vhRight #vmShards * { font-size: inherit !important; width: auto; height: 1em; vertical-align: -0.1em; }
