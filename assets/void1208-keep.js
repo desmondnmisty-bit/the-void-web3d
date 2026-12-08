@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const PENDING = '[LORE PENDING — Misty]';
-  const SETS = ['discovered', 'totems', 'caches', 'puzzles', 'lore', 'gates', 'cleared', 'stations'];
+  const SETS = ['discovered', 'totems', 'caches', 'puzzles', 'lore', 'gates', 'cleared', 'stations', 'lairs'];
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
   const REALM_OF_BOSS = { colossus: 'frost', lyra: 'frost', golem: 'inferno', enchantress: 'inferno' };
 

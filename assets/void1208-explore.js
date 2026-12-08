@@ -563,7 +563,7 @@
     const t3 = T3(), D = K().explore, w = W().state; if (!D) return;
     const tun = D.tuning || {};
     const ex = S.ex = {
-      built: true, data: D, P, nodes: {}, gates: {}, braziers: {}, campLive: {}, campsCleared: {}, totemsUsed: {}, elite: null, eliteAggro: false, eliteSeg: 0, elitePos: null, eliteDefeated: false,
+      built: true, data: D, P, nodes: {}, gates: {}, braziers: {}, campLive: {}, pocketCircles: {}, campsCleared: {}, totemsUsed: {}, elite: null, eliteAggro: false, eliteSeg: 0, elitePos: null, eliteDefeated: false,
       trialEnemies: [], vaults: {}, dyn: [], crate: null, steam: [], escort: [], choices: {}, prompt: '', act: null, wasRoam: false, respawnPending: false, t: 0,
       streamR: tun.stream_radius ?? 42, despawnR: tun.despawn_radius ?? 55, discoverR: tun.discover_radius ?? 16, interactR: tun.interact_radius ?? 2.6, gateHintR: 6, respawnDelay: tun.checkpoint_respawn_delay ?? 1.6, leash: tun.trial_leash_radius ?? 26, clearingMargin: 10,
       save: exSave('frost'), runIndex: gameSave().runs | 0, keepMode: !!(S.hub && S.hub.inExpedition), futureExits: [],
@@ -617,7 +617,7 @@
       const pid = d.id; pz.on.changed = (lit) => lit.forEach((on, i) => setBrazier(`${pid}_${i}`, on)); pz.on.solved = () => { ex.save.add('puzzles', pid); openVault(pid, true); sfx('victory'); toast('The vault opens', 0xffd973); if (d.solved_text) toast(d.solved_text, ICE); };
     }
     // pockets + gates
-    for (const d of D.pockets || []) { const r = node(d.id, d.x, d.z); ringWalls(d.x, d.z, d.radius, d.opening_yaw, d.opening_half, r, 5.0); }
+    for (const d of D.pockets || []) { const r = node(d.id, d.x, d.z); const c0 = W().state.circles.length; ringWalls(d.x, d.z, d.radius, d.opening_yaw, d.opening_half, r, 5.0); ex.pocketCircles[d.id] = W().state.circles.slice(c0); }
     for (const d of D.gates || []) {
       const r = node(d.id, d.x, d.z); r.rotation.y = d.yaw || 0; const wdt = d.width || 4, exit = d.kind === 'realm_exit', h = exit ? 9 : 5;
       const molten = d.style === 'molten' || d.style === 'magma_vent';
@@ -919,12 +919,20 @@
     for (const id in ex.choices) { const c = ex.choices[id], dd = Math.hypot(hp.x - c.x, hp.z - c.z); if (dd < ir) consider('choice', id, dd, 'Take'); }
     for (const key in ex.braziers) { const b = ex.braziers[key], dd = Math.hypot(hp.x - b.x, hp.z - b.z); if (dd < ir && !b.flame.visible) consider('brazier', key, dd, 'Light'); }
     if (crateAvailable()) { const t = D.trial, dd = Math.hypot(hp.x - t.x, hp.z - t.z); if (dd < ex.crate.radius) consider('crate', 'crate', dd, ex.crate.label || 'Open'); }
+    // in-realm Void god lair altars (ExploreWorld): challenge once the pocket gate is open, until the god is beaten
+    let lairHint = '';
+    for (const d of D.god_lairs || []) {
+      const ld = Math.hypot(hp.x - d.x, hp.z - d.z); if (ld > ir + 1.0) continue;
+      if (d.requires_gate && !ex.save.has('gates', d.requires_gate)) continue;
+      if (ex.save.has('lairs', d.id)) { lairHint = `${d.name || ''} defeated`; continue; }
+      consider('lair', d.id, ld, `Challenge ${d.name || ''}`);
+    }
     for (const d of D.gates || []) {
       const dd = Math.hypot(hp.x - d.x, hp.z - d.z); if (dd > ex.gateHintR) continue;
       if (ex.save.has('gates', d.id)) { if (d.kind === 'realm_exit') consider('exit', d.id, dd, (ex.keepMode ? d.hint_open_keep : d.hint_open) || d.hint_open || 'Travel'); continue; }
       hint = gateGods(d).some((g) => runSigs().includes(g)) ? (d.hint_ready || '') : (d.hint_locked || PENDING);
     }
-    if (!best) { ex.prompt = hint; return; }
+    if (!best) { ex.prompt = hint || lairHint; return; }
     ex.act = best; ex.prompt = (touch() ? 'USE · ' : '[E / Y] ') + text;
   }
   // RunState.apply_effect subset used by totems and Totem Choice shards (maxHp + heal, dmgMul, speed)
@@ -956,6 +964,7 @@
       const pz = ex.vaultPuzzles[base]; if (pz) pz.light(idx);
     } else if (kind === 'crate') openCrate();
     else if (kind === 'choice') takeChoice(id);
+    else if (kind === 'lair') godLairFight(id).catch((e) => console.warn('[TVex] lair fight failed', e));
     else if (kind === 'exit') { const d = (D.gates || []).find((q) => q.id === id); if (d && S.exit && TV().state === 'play' && !TV().cine) { const r = S.exit; S.exit = null; r(d.to_realm || ''); } else if (d) toast(d.hint_open || 'Travel', ICE); }
   }
   function onGodPower(gid, hp) {
@@ -1021,6 +1030,7 @@
     // tests / tools
     state: S, cam: CAMX, sprintCfg: SPRINT, market: Market, forceMode, toast, markers: () => (S.keep && S.keep.on ? keepMarkers() : S.ex ? exMarkers() : []),
     inKeep: () => !!(S.keep && S.keep.on), keep: () => S.keep, explore: () => S.ex,
+    lairBusy: () => lairBusy, setLairArena,
     launch(realm) { const k = S.keep; if (!k || !k.on) return false; const pr = K().progress(), g = pr.gate(realm); if (!g || pr.gateState(g.id) !== 'open') return false; k.choice = g.launch || g.realm; return true; },
     keepUse, exUse, openGate: (id) => S.ex && openGate(id), openPanel, closePanel, panelOpen, panelSell, heroTo(x, z) { const h = FX().hero(); if (!h) return; const P = S.ex && S.ex.built && W().state.on ? W().state.P.position : { x: 0, z: 0 }; h.root.position.set(x + P.x, 0, z + P.z); },
     // explore_shots.gd _place_keep / _place_ow: hero at map (x,z) looking at (lx,lz), camera snapped behind
@@ -1064,8 +1074,10 @@
     if (dest !== 'frost' && dest !== 'inferno') return 'keep';
     S.hub.inExpedition = true;
     const exitP = new Promise((res) => { S.exit = res; });
-    const r = await Promise.race([api.At(dest, null).then(() => 'clear'), exitP.then((to) => 'exit:' + to)]);
-    S.exit = null; S.hub.inExpedition = false;
+    const quitP = new Promise((res) => { S.lairQuit = () => res('quit'); });
+    const r = await Promise.race([api.At(dest, null).then(() => 'clear'), exitP.then((to) => 'exit:' + to), quitP]);
+    S.exit = null; S.lairQuit = null; S.hub.inExpedition = false;
+    if (r === 'quit') { const L = TV(); L.onPlayerDeath = null; try { despawnStreamed(); } catch (_) {} return 'quit'; }
     if (r.startsWith('exit:')) { const L = TV(); L.onPlayerDeath = null; try { despawnStreamed(); } catch (_) {} return 'keep'; }
     K().recordCleared(dest);
     return 'clear';
@@ -1096,6 +1108,54 @@
     K().recordCleared('final');
     api.win(fa.display_name || last);
     return 'win';
+  }
+  // RunDirector._god_lair_fight (web parity): the in-realm Void god boss (Kryos-Vane, roster god 3) at its lair altar.
+  // The floating origin moves to the altar, so the boss rig (hero (0,0,10), boss (0,0,-8), built around the world
+  // origin) fights in place inside the pocket; afterwards the hero and the previous origin are restored.
+  let lairBusy = false;
+  // Lair boss fight: the standard boss rig stands hero (0,0,10) / boss (0,0,-8) around the altar, outside the pocket's
+  // 7 m ring wall, so the ring is hidden and its collision circles switched off for the fight (Godot ExploreWorld.set_lair_arena).
+  function setLairArena(id, on) {
+    const ex = S.ex; if (!ex) return;
+    const d = (ex.data.god_lairs || []).find((q) => q.id === id); if (!d) return;
+    for (const pk of ex.data.pockets || []) {
+      if (Math.hypot(pk.x - d.x, pk.z - d.z) > 0.5) continue;
+      const r = ex.nodes[pk.id]; if (r) r.visible = !on;
+      for (const c of ex.pocketCircles[pk.id] || []) { if (on) { if (c.__r0 === undefined) c.__r0 = c.r; c.r = -1000; } else if (c.__r0 !== undefined) { c.r = c.__r0; delete c.__r0; } }
+    }
+  }
+  async function godLairFight(id) {
+    const ex = S.ex, api = S.hub; if (!ex || !ex.built || !api || lairBusy) return;
+    const d = (ex.data.god_lairs || []).find((q) => q.id === id); if (!d || ex.save.has('lairs', id)) return;
+    if (d.requires_gate && !ex.save.has('gates', d.requires_gate)) return;
+    lairBusy = true;
+    const w = W(), f = FX(), L = TV();
+    const returnMap = ex.heroMap();
+    const anchor = { x: -w.state.P.position.x, z: -w.state.P.position.z };
+    const idx = Math.max(0, window.TVfg && TVfg.GODS ? TVfg.GODS.findIndex((g) => g.key === d.god) : 0);
+    const def = window.TVfg ? TVfg.build(idx) : api.$e.colossus;
+    let r = 'abort';
+    try {
+      await api.we(true);
+      api.vt(); try { despawnStreamed(); } catch (_) {}
+      w.recenter(d.x, d.z);
+      setLairArena(id, true);
+      const h = f.hero(); if (h) { h.alive = true; h.hp = Math.max(h.hp, f.maxHp() * 0.6); h.root.position.set(0, 0, 10); h.root.rotation.y = Math.PI; h.facing = Math.PI; }
+      snapCam(0);
+      await api.we(false);
+      r = await api.kt(def, '');
+    } catch (e) { if (e === api.Q) r = 'quit'; else console.warn('[TVex] lair fight failed', e); }
+    if (r === 'clear') { ex.save.add('lairs', id); if (L.beaten && !L.beaten.includes(def.id)) L.beaten.push(def.id); }
+    await api.we(true);
+    api.vt();
+    w.recenter(anchor.x, anchor.z);
+    setLairArena(id, false);
+    const h2 = f.hero(); if (h2 && returnMap) { h2.alive = true; h2.root.position.set(returnMap.x + w.state.P.position.x, 0, returnMap.z + w.state.P.position.z); }
+    snapCam(0);
+    try { api.sfx.playMusic(w.state.realm || 'frost'); } catch (_) {}
+    await api.we(false);
+    lairBusy = false;
+    if (r === 'quit' && S.lairQuit) { const q = S.lairQuit; S.lairQuit = null; q(); } // ends the expedition back in THE KEEP
   }
   async function runHub(api) {
     S.hub = api; installCam();
