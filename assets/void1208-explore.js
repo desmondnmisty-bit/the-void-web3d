@@ -206,7 +206,9 @@
     C.scanT -= dt;
     if (C.scanT <= 0) {
       C.scanT = 0.1;
-      if (C.mode === 'combat') { if (enemyWithin(CAMX.exit) || boss) C.exitT = 0; else { C.exitT += 0.1; if (C.exitT >= CAMX.exitDelay) setMode('explore'); } }
+      // exitT counts wall-clock seconds: headless swiftshader (~0.6 fps) clamps the frame dt to 0.05 s, so game time crawls.
+      const now = performance.now() / 1000;
+      if (C.mode === 'combat') { if (enemyWithin(CAMX.exit) || boss || !C.calmSince) { C.exitT = 0; C.calmSince = now; } else { C.exitT = now - C.calmSince; if (C.exitT >= CAMX.exitDelay) setMode('explore'); } }
       else if (enemyWithin(CAMX.enter) || boss) { C.exitT = 0; setMode('combat'); }
     }
     C.blend = toward(C.blend, C.mode === 'combat' ? 1 : 0, CAMX.blend * dt);
