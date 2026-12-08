@@ -835,9 +835,9 @@
   // the trial crate appears: a short camera pull onto it (RunDirector._on_explore_reveal: SHOWCASE 1.8 s)
   function reveal(wp) {
     const L = TV(), f = FX(), B = f.cam; if (L.cine) return;
-    const h = f.hero(), from = h ? h.root.position.clone() : wp.clone(), t0 = L.time;
+    const h = f.hero(), from = h ? h.root.position.clone() : wp.clone(), t0 = performance.now(); // wall clock: game time may not advance during a cine
     L.cine = { skip: false, advance: false, camFn: () => { const dx = from.x - wp.x, dz = from.z - wp.z, l = Math.hypot(dx, dz) || 1; B.pos.lerp(V3(wp.x + dx / l * 7, 4.2, wp.z + dz / l * 7), 0.08); B.look.lerp(V3(wp.x, 1.2, wp.z), 0.12); B.fov += (46 - B.fov) * 0.06; } };
-    const iv = setInterval(() => { if (L.time - t0 >= 1.8 || L.state !== 'play') { clearInterval(iv); if (L.cine && L.cine.camFn && !L.cine.lines) L.cine = null; } }, 50);
+    const iv = setInterval(() => { if (performance.now() - t0 >= 1800 || L.state !== 'play' || (L.cine && L.cine.skip)) { clearInterval(iv); if (L.cine && L.cine.camFn && !L.cine.lines) L.cine = null; } }, 50);
   }
   function openCrate() {
     const ex = S.ex; if (!crateAvailable()) return;
