@@ -8,7 +8,7 @@
 // Rewards: Void Shards through TVx.grant, rolled items through TVx.grantItem (owned / locked = consolation shards), same tables as chests.
 (() => {
   'use strict';
-  const URL_BUNDLE = new URL('../battle/battle.js', import.meta.url).href + '?v=1206';
+  const URL_BUNDLE = new URL('../battle/battle.js', import.meta.url).href + '?v=1208';
   const Q = new URLSearchParams(location.search);
   const FX = () => window.TVfx, W = () => window.TVw;
   let mod = null, loading = null, openNow = false;
