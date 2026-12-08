@@ -289,18 +289,20 @@
     }
   }
 
-  // ------------------------------------------------------------------ close action camera (Godot parity, v9.19)
-  // Exact port of Godot close_action_camera.gd (VoidCloseActionCamera) + camera_rig.gd FOLLOW mode:
-  // shoulder (0.55,1.75,0), 2.85 m arm (zoom 1.4..4.5 step 0.35, RMB+wheel), FOV 46 minus 4 x charge,
-  // pitch -0.20 (RMB drag -0.85..0.25, sensitivity 0.0035), auto-follow yaw 3.5 / min 1.2 m/s / teleport 40,
-  // follow smoothness 18; boss on the field: arm >= 4.5 m, pitch <= -0.45, look leans 0.5 toward the boss at
+  // ------------------------------------------------------------------ side-follow action camera (Godot parity, v9.20, Dec 8 2026)
+  // Exact port of Godot close_action_camera.gd (VoidCloseActionCamera) + camera_rig.gd FOLLOW mode.
+  // Misty (Dec 8): "back the camera way up and more from the side ... over the shoulder sucks". The arm now pivots on
+  // the hero's body centre (0, 1.0, 0), 7.0 m long (zoom 5..11 step 0.5, RMB+wheel), FOV 50 minus 4 x charge,
+  // pitch -0.38 rad (RMB / touch drag -1.0..0.0, sensitivity 0.0035), and the lens is swung sideAngle 0.7 rad
+  // (~40 deg) off the follow yaw for a 3/4 side view. Auto-follow yaw 2.0 / min 1.2 m/s / teleport 40, follow
+  // smoothness 10; boss on the field: arm >= 10 m, pitch <= -0.5, look leans 0.5 toward the boss at
   // height + 1.5 x max(1, scale) + 1. SpringArm3D sphere (0.28) pulls the lens in against world colliders.
-  // v9.13.2's wide 22 m chase camera, the portrait lens and the Classic/Auto-follow pause toggles were web-only
-  // and are gone (Godot has none of them).
+  // Movement / aim stay relative to the follow yaw (C.sYaw), not the lens yaw, exactly like Godot's
+  // PlayerInput.view_yaw, so auto-follow never spirals.
   const CAM = {
-    shoulder: [0.55, 1.75, 0], distance: 2.85, minDistance: 1.4, maxDistance: 4.5, zoomStep: 0.35, fov: 46,
-    mouseSensitivity: 0.0035, autoFollowSpeed: 3.5, autoFollowMinSpeed: 1.2, followSmoothness: 18,
-    pitchMin: -0.85, pitchMax: 0.25, pitch0: -0.20, teleportSpeed: 40, bossDistance: 4.5, bossPitch: -0.45,
+    shoulder: [0, 1.0, 0], distance: 7.0, minDistance: 5.0, maxDistance: 11.0, zoomStep: 0.5, fov: 50,
+    mouseSensitivity: 0.0035, autoFollowSpeed: 2.0, autoFollowMinSpeed: 1.2, followSmoothness: 10,
+    pitchMin: -1.0, pitchMax: 0.0, pitch0: -0.38, sideAngle: 0.7, teleportSpeed: 40, bossDistance: 10.0, bossPitch: -0.5,
     collisionRadius: 0.28, bossFrameWeight: 0.5, bossLookLift: 1.5, chargeFovDrop: 4.0,
   };
   const C = {
@@ -342,7 +344,7 @@
     C.boss = !!boss;
     const wantDist = C.boss ? Math.max(C.dist, CAM.bossDistance) : C.dist; // spring_length is set, not smoothed
     const wantPitch = C.boss ? Math.min(C.pitch, CAM.bossPitch) : C.pitch;
-    const ry = V.root.rotation.y, so = [-CAM.shoulder[0], CAM.shoulder[1], CAM.shoulder[2]]; // Godot _local_shoulder(): x mirrored (over the right shoulder)
+    const ry = V.root.rotation.y, so = [-CAM.shoulder[0], CAM.shoulder[1], CAM.shoulder[2]]; // Godot _local_shoulder(): x mirrored (body centre since Dec 8)
     const piv = new T.V3(p.x + so[0] * Math.cos(ry) + so[2] * Math.sin(ry), p.y + so[1], p.z - so[0] * Math.sin(ry) + so[2] * Math.cos(ry));
     if (!C.init || !C.pivot) { C.pivot = piv.clone(); C.sYaw = C.yaw; C.sPitch = wantPitch; C.init = true; C.look = null; }
     else if (dt > 0) {
@@ -350,7 +352,8 @@
       C.sYaw = lerpAngle(C.sYaw, C.yaw, k); C.sPitch = lerp(C.sPitch, wantPitch, k);
     }
     C.sDist = wantDist;
-    const cp = Math.cos(C.sPitch), dx = Math.sin(C.sYaw) * cp, dy = -Math.sin(C.sPitch), dz = Math.cos(C.sYaw) * cp;
+    const vy = C.sYaw + CAM.sideAngle; // lens yaw = follow yaw swung to the side (Godot view_yaw())
+    const cp = Math.cos(C.sPitch), dx = Math.sin(vy) * cp, dy = -Math.sin(C.sPitch), dz = Math.cos(vy) * cp;
     C.hit = armHit(C.pivot.x, C.pivot.y, C.pivot.z, dx, dy, dz, C.sDist);
     B.pos.set(C.pivot.x + dx * C.hit, C.pivot.y + dy * C.hit, C.pivot.z + dz * C.hit);
     // look: the arm's focus (instant); in a boss fight lean toward the boss, smoothed by follow_smoothness

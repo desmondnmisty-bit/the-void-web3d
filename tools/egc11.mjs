@@ -67,7 +67,7 @@ await pg.goto(Q('auto=druid&nocut=1')); await loaded(pg); await toPlay(pg);
 const dr = await pg.evaluate(() => { const h = TVdbg.player(); return { hero: h.hero, hp: h.maxHp, dressed: !!h.druid, bands: h.druid && h.druid.bands.length, cam: TVx.cam.on, auto: TVx.cam.auto }; });
 ok('Druid run starts: orc placeholder body, 160 HP, hammer + 4 rune bands, close camera + auto-follow on by default', dr.hero === 'druid' && dr.hp === 160 && dr.dressed && dr.bands === 4 && dr.cam && dr.auto, dr);
 const camv = await pg.evaluate(() => { const f = TVfx, c = f.cam, h = TVdbg.player(); const d = c.pos.distanceTo(c.look); return { d: +d.toFixed(2), fov: +document.querySelector('canvas') && +TVx.camCfg.fov, pitch: TVx.cam.sPitch, cfg: TVx.camCfg }; });
-ok('close camera: 2.85 m arm (1.4–4.5), FOV 46, pitch −0.20 rad (−0.85..0.25), smoothing 18, auto-follow 3.5 / min 1.2', Math.abs(camv.d - 2.85) < 0.6 && camv.cfg.fov === 46 && camv.cfg.minDistance === 1.4 && camv.cfg.maxDistance === 4.5 && camv.cfg.pitchMin === -0.85 && camv.cfg.pitchMax === 0.25 && camv.cfg.followSmoothness === 18 && camv.cfg.autoFollowSpeed === 3.5 && camv.cfg.autoFollowMinSpeed === 1.2, camv);
+ok('side-follow camera (Dec 8): 7.0 m arm (5–11), FOV 50, pitch −0.38 rad (−1.0..0.0), side angle 0.7, smoothing 10, auto-follow 2.0 / min 1.2', camv.d > 4.5 && camv.d < 7.8 && camv.cfg.fov === 50 && camv.cfg.distance === 7 && camv.cfg.minDistance === 5 && camv.cfg.maxDistance === 11 && camv.cfg.pitchMin === -1 && camv.cfg.pitchMax === 0 && camv.cfg.pitch0 === -0.38 && camv.cfg.sideAngle === 0.7 && camv.cfg.followSmoothness === 10 && camv.cfg.autoFollowSpeed === 2 && camv.cfg.autoFollowMinSpeed === 1.2, camv);
 await pg.screenshot({ path: OUT + 'v912_22_druid_close_camera.png' });
 // auto-follow: walk right for a while, yaw turns toward the move direction
 await toPlay(pg); const y0 = await pg.evaluate(() => TVx.cam.yaw);
@@ -77,8 +77,8 @@ ok('auto-follow eases the yaw behind the movement direction', Math.abs(y1 - y0) 
 // manual orbit disables auto-follow while held
 await pg.evaluate(() => { TVx.cam.rmb = true; }); const ym = await pg.evaluate(() => TVx.cam.yaw);
 await pg.keyboard.down('KeyD'); await gameSleep(pg, 0.6); await pg.keyboard.up('KeyD');
-const ym2 = await pg.evaluate(() => { const y = TVx.cam.yaw; TVx.orbit(0, 9999); const p = TVx.cam.pitch; TVx.orbit(0, -99999); const p2 = TVx.cam.pitch; TVx.cam.rmb = false; TVx.zoom(-99); const z = TVx.cam.dist; TVx.zoom(99); const z2 = TVx.cam.dist; TVx.zoom(-1.65); return { y, p, p2, z, z2 }; });
-ok('right-drag orbit holds the yaw (no auto-follow), pitch clamps −0.85..0.25, zoom clamps 1.4..4.5', Math.abs(ym2.y - ym) < 1e-6 && ym2.p === -0.85 && ym2.p2 === 0.25 && ym2.z === 1.4 && ym2.z2 === 4.5, ym2);
+const ym2 = await pg.evaluate(() => { const y = TVx.cam.yaw; TVx.orbit(0, 9999); const p = TVx.cam.pitch; TVx.orbit(0, -99999); const p2 = TVx.cam.pitch; TVx.cam.rmb = false; TVx.zoom(-99); const z = TVx.cam.dist; TVx.zoom(99); const z2 = TVx.cam.dist; TVx.zoom(-4); return { y, p, p2, z, z2 }; });
+ok('right-drag orbit holds the yaw (no auto-follow), pitch clamps −1.0..0.0, zoom clamps 5..11', Math.abs(ym2.y - ym) < 1e-6 && ym2.p === -1 && ym2.p2 === 0 && ym2.z === 5 && ym2.z2 === 11, ym2);
 // settings toggle
 const st = await pg.evaluate(() => ({ btns: [...document.querySelectorAll('#pause .menu-btns button, #menu .menu-btns button')].map((b) => b.textContent), cam: TVx.cam.on, auto: TVx.cam.auto }));
 ok('v9.19 Godot parity: no Camera / Auto-follow toggles in pause or title (Godot pause = Resume, Sound, Auto-attack, Quit); close camera + auto-follow always on', !st.btns.some((t) => /^Camera:|^Auto-follow:/.test(t)) && st.cam === true && st.auto === true, st);

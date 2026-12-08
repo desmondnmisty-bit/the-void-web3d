@@ -31,7 +31,7 @@ const BCS = { uniforms: { tDiffuse: { value: null }, contrast: { value: 1.08 }, 
 
 const BASE = new URL('../', import.meta.url);
 const BATTLE_ONLY = new Set(['frostfire_colossus', 'frostfire_titan', 'infernal_harpwarden', 'neon_abyss_queen', 'ice_sprite', 'ice_warrior', 'frostfire_titan_clips']);
-export const modelUrl = (name) => new URL(BATTLE_ONLY.has(name) ? `models/battle/${name}.glb?v=1206` : `models/${name}.glb?v=1206`, BASE).href; // ?v=1206: smoothed characters bust the cache
+export const modelUrl = (name) => new URL(BATTLE_ONLY.has(name) ? `models/battle/${name}.glb?v=1208` : `models/${name}.glb?v=1208`, BASE).href; // ?v=1206: smoothed characters bust the cache
 export const artUrl = (p) => new URL(p, BASE).href;
 const C = (a) => new THREE.Color(a[0], a[1], a[2]);
 const lerpExp = (rate, dt) => 1 - Math.exp(-dt * rate);
@@ -348,7 +348,7 @@ export class Stage {
       if (i % 2 === 0) { const l = new THREE.PointLight(D.accent, 10, 14, 1.8); l.position.set(x, h + 0.6, z); g.add(l); this.flicker.push(l); }
     }
     // backdrops (Arena._build_backdrops)
-    const model = (k) => loadGLB(new URL(`models/${k}.glb?v=1206`, BASE).href).then((gl) => (this.realm === realm ? gl : null)).catch(() => null);
+    const model = (k) => loadGLB(new URL(`models/${k}.glb?v=1208`, BASE).href).then((gl) => (this.realm === realm ? gl : null)).catch(() => null);
     const prep = (m) => m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
     const backdrop = async (k, height, radius, angle, pushOut = true) => {
       const gl = await model(k); if (!gl) return; const m = SkeletonUtils.clone(gl.scene), box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());

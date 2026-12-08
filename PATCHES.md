@@ -180,3 +180,30 @@ that owns its own WebGL canvas, so the game's minified bundle is untouched. `sit
 - v9.18 void918-ui.js (TVui): pause Auto-attack switch, win panel; touch-p5.js: TVtouch.auto setter, autoAim(range), 260 ms melee/druid interval; CSS in void912-p5.css.
 - Deployed as pages repo commit 78a0ae0.
 - v9.19.0 tools/patch_v919.py: see docstring (11 anchors)
+
+## v9.20 — limbs, side-follow camera, no white bloom blob (2026-12-08)
+Misty (phone, Frostreach): "the characters knees don't bend and the arms and wrists don't move, the blades just sit
+there" / "Why ... does she look like that ... back the camera way up and more from the side ... over the shoulder sucks".
+Same change set as Godot `void-all-merge-1203` (Dec 8 commit).
+- **Glow (root cause):** the overworld UnrealBloomPass (threshold 0.88) caught every near-white character surface lit by
+  the 1.9 sun + hemisphere + env; the Archer's silver hair / pale armour sat at 2-3x the threshold and dissolved into a
+  white blob (also present before the Dec 6 smoothing, so not a smoothing regression; raising the threshold to 2.0 did
+  not help). `assets/void1208-look.js` gives every material the model loader makes (heroes, enemies, bosses, gods) a soft
+  luminance shoulder on its *lit* colour (knee 0.55, ceiling 0.84). Emissive (eye glows, veins, hit flash, fused tint,
+  charge glow) is added after it, so intentional glows still bloom. One bundle anchor in `index-dls-p2.js` (`ae()`:
+  `window.__tvCharMat(e.material)`). Godot's glow (HDR threshold 1.15) never blew her out and is unchanged.
+- **Limbs:** the clips were keyed only on hips/thighs/upper arms; forearms were mostly still, hands (= the Varga dagger
+  and Druid hammer attach bones) were constant in every clip, and Idle left the legs frozen. `tools/limbfx_1208.mjs`
+  layers motion onto every humanoid clip of 12 GLBs (archer, orc, druid, enchantress, lyra, minion, colossus, golem,
+  pele, sekhmet, ullr, ymir): swing-phase knee flex timed from each clip's own thigh swing + ankle follow-through,
+  elbow bend and swing, lagging wrist sway (run/walk); breathing elbows/wrists/soft knees on still bones (idle/holds);
+  wrist cock + snap through the strike, elbow load, weight-shift knees (attacks/casts). Death/hit/dodge/respawn/intro
+  clips are untouched; Mixamo mocap rigs (Frostfire Colossus/Titan, Harpwarden, Abyss Queen, Ice Sprite) already key
+  every limb and are skipped. Run on the Godot source GLB and on the web GLB: sampled clip data is identical (0.000 deg).
+  Asset stamped `extras.limbfx1208` (idempotent). Originals: Godot tag `pre-limbcam-1208`, web tag `v9.19.1-pre-limbcam-1208`.
+- **Camera:** `void912-p6.js` CAM: arm pivots on the body centre (0,1.0,0), 7.0 m (zoom 5..11 step 0.5), FOV 50, pitch
+  -0.38 (drag -1.0..0.0), lens swung `sideAngle` 0.7 rad off the follow yaw (3/4 side view), auto-follow 2.0, smoothing
+  10, boss arm >= 10 m / pitch <= -0.5. Movement and aim stay on the follow yaw (C.sYaw) so auto-follow never spirals.
+  Collision pull-in unchanged. Cache-bust v=1208 (bundle, p6, battle loader, every GLB URL).
+- Tests: `tools/egc11.mjs` camera checks updated to the new numbers; `tools/limbcam_shots.mjs` (web twin of Godot
+  `tests/limbcam_shots.gd`).
