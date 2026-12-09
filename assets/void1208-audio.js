@@ -508,7 +508,7 @@
       const p = h.root.position;
       if (lastPos) {
         const step = Math.hypot(p.x - lastPos.x, p.z - lastPos.z);
-        if (step < 3 && step / Math.max(dt, 0.0001) >= CFG.min_step_speed && p.y < 0.15) {
+        if (step < 3 && h.cstate !== 'dodge' && step / Math.max(dt, 0.0001) >= CFG.min_step_speed && p.y < 0.15) { // no steps during the VoidPlayerController dodge burst (Godot FrostreachCombatAudio)
           walked += step;
           if (walked >= CFG.stride) { walked = 0; A.footstepCount++; A.playSpatialCue(A.buffers.hero_snow_step, { x: p.x, y: p.y + 0.05, z: p.z }, CFG.footstep_db, CFG.hero_pitch_variation, false, -7, CFG.hero_unit_size, CFG.hero_max_distance); }
         }
