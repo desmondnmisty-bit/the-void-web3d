@@ -14,7 +14,7 @@ const errors = [];
 const watch = (pg, tag) => { pg.on('pageerror', (e) => errors.push(`[${tag}] pageerror: ${e.message}`)); pg.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /TVex/.test(m.text()))) errors.push(`[${tag}] console: ${m.text()}`); }); pg.on('requestfailed', (r) => { if (!/favicon|posthog/.test(r.url())) errors.push(`[${tag}] requestfailed ${r.url()}`); }); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(pg, pred, ms, arg) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await pg.evaluate(pred, arg)) return true; await pg.evaluate(() => { if (TV.cine && TV.cine.lines !== undefined) { TV.cine.skip = true; TV.cine.advance = true; } const c = document.querySelector('#dlgChoices > *'); if (c) c.click(); if (document.getElementById('pick').classList.contains('show')) { const o = document.querySelector('#pickOpts .opt'); o && o.click(); } }); await sleep(400); } return false; }
-const shot = (pg, n) => pg.screenshot({ path: OUT + n + '.png' });
+const shot = async (pg, n) => { await pg.evaluate(() => TVex.shotMode(true)); await pg.screenshot({ path: OUT + n + '.png' }); await pg.evaluate(() => TVex.shotMode(false)); }; // toasts / lore card are hidden in screenshots so they compare with Godot's
 const st = (pg) => pg.evaluate(() => ({ state: TV.state, cine: !!TV.cine, keep: TVex.inKeep(), prompt: TVex.prompt(), toasts: TVex.state.toasts.map((t) => t.text), err: TVex.state.err || '' }));
 
 const toastHas = (pg, re) => until(pg, (r) => TVex.state.toasts.some((t) => new RegExp(r).test(t.text)), 15000, re.source);

@@ -148,8 +148,10 @@
     const g = hudCanvas(), dpr = Math.min(2, window.devicePixelRatio || 1), vw = innerWidth, vh = innerHeight;
     if (hudCv.width !== Math.round(vw * dpr) || hudCv.height !== Math.round(vh * dpr)) { hudCv.width = Math.round(vw * dpr); hudCv.height = Math.round(vh * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh);
-    for (const t of S.toasts) t.left -= dt; S.toasts = S.toasts.filter((t) => t.left > 0);
-    S.lore.left = Math.max(0, S.lore.left - dt);
+    // toast / lore timers run on wall-clock time: headless swiftshader clamps the frame dt to 0.05 s (game time crawls), which left toasts on screen for minutes
+    const wnow = performance.now() / 1000, wdt = S.hudW ? Math.min(Math.max(wnow - S.hudW, 0), 2) : 0; S.hudW = wnow;
+    for (const t of S.toasts) t.left -= Math.max(dt, wdt); S.toasts = S.toasts.filter((t) => t.left > 0);
+    S.lore.left = Math.max(0, S.lore.left - Math.max(dt, wdt));
     const L = TV(), src = S.keep && S.keep.on ? S.keep : S.ex && S.ex.built ? S.ex : null;
     if (!src || !L || L.state !== 'play' || L.cine || !roaming()) return;
     if ($('hud') && $('hud').classList.contains('hidden')) return;
@@ -166,9 +168,9 @@
       markDir(g, r, yaw, dx / d, dz / d, glyph, hexs(m.color), false);
     }
     if (src === S.ex && hp) for (const fe of S.ex.futureExits) { const dx = fe.x - hp.x, dz = fe.z - hp.z, d = Math.hypot(dx, dz) || 1; markDir(g, r, yaw, dx / d, dz / d, '▣', 'rgb(153,153,166)', false); }
-    // toasts, newest at the bottom, under the compass
+    // toasts, newest at the bottom, under the compass (S.shotMode hides toasts + lore card for parity screenshots)
     let y = HUDC.compassTop + HUDC.compassH + 30; g.font = `20px ${serif()}`;
-    for (const t of S.toasts) {
+    for (const t of (S.shotMode ? [] : S.toasts)) {
       const a = clamp(t.left / 0.4, 0, 1), tw = g.measureText(t.text).width;
       g.fillStyle = `rgba(11,12,16,${0.7 * a})`; g.fillRect((vw - tw) / 2 - 12, y - 20, tw + 24, 28);
       g.globalAlpha = a; g.fillStyle = t.color; g.fillText(t.text, (vw - tw) / 2, y); g.globalAlpha = 1; y += 32;
@@ -176,7 +178,7 @@
     if (src === S.ex && S.ex.trial && S.ex.trial.state === 'PUZZLE' && S.ex.trial.puzzle.running) {
       g.font = `22px ${serif()}`; g.fillStyle = 'rgb(255,140,64)'; g.fillText(Math.ceil(S.ex.trial.puzzle.timeLeft) + ' s', x0 + w + 12, HUDC.compassTop + 22);
     }
-    if (S.lore.left > 0) {
+    if (S.lore.left > 0 && !S.shotMode) {
       const a = clamp(S.lore.left / 0.5, 0, 1), cw = Math.min(640, vw - 80), bx = (vw - cw) / 2, by = vh - 230;
       g.fillStyle = `rgba(11,12,16,${0.82 * a})`; g.fillRect(bx, by, cw, 120); g.strokeStyle = `rgba(94,209,255,${0.6 * a})`; g.lineWidth = 1.5; g.strokeRect(bx, by, cw, 120);
       g.globalAlpha = a;
@@ -1037,6 +1039,7 @@
     launch(realm) { const k = S.keep; if (!k || !k.on) return false; const pr = K().progress(), g = pr.gate(realm); if (!g || pr.gateState(g.id) !== 'open') return false; k.choice = g.launch || g.realm; return true; },
     keepUse, exUse, openGate: (id) => S.ex && openGate(id), openPanel, closePanel, panelOpen, panelSell, heroTo(x, z) { const h = FX().hero(); if (!h) return; const P = S.ex && S.ex.built && W().state.on ? W().state.P.position : { x: 0, z: 0 }; h.root.position.set(x + P.x, 0, z + P.z); },
     // explore_shots.gd _place_keep / _place_ow: hero at map (x,z) looking at (lx,lz), camera snapped behind
+    shotMode(on) { S.shotMode = !!on; },
     place(x, z, lx, lz) {
       const h = FX().hero(); if (!h) return; TVex.heroTo(x, z); const dx = lx - x, dz = lz - z;
       h.root.rotation.y = Math.atan2(dx, dz); h.facing = h.root.rotation.y; snapCam(Math.atan2(-dx, -dz));
