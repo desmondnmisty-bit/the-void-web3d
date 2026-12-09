@@ -69,14 +69,16 @@ const hit = await pg.evaluate(async () => {
   if (e) { const d = e.root.position.clone().sub(p.root.position); p.facing = Math.atan2(d.x, d.z); TVfx.hit(e, 1, d.normalize(), false); }
   return { fired: TVx.atmo.flashes - before, dur: TVx.atmo.lastFlash, bloom: TVfx.bloom.strength, vig: TVfx.post.uniforms.vig.value };
 });
-ok('impact flash on landed hit = 0.12 s, glow + vignette boosted', hit.fired === 1 && Math.abs(hit.dur - 0.12) < 1e-9 && hit.bloom > 0.6 && hit.vig > 1, JSON.stringify(hit));
+// the realm look (FROST_LOOK: bloom 0.4, vignette 0) is the flash base since round 5 (void912-p5 ATMO no longer forces bloom 0.6 / vignette 1.0)
+const base = await pg.evaluate(() => ({ bloom: TVx.atmo.baseBloom, vig: TVx.atmo.baseVig }));
+ok('impact flash on landed hit = 0.12 s, glow + vignette boosted over the realm base', hit.fired === 1 && Math.abs(hit.dur - 0.12) < 1e-9 && hit.bloom > base.bloom && hit.vig > base.vig, JSON.stringify({ ...hit, base }));
 const heavy = await pg.evaluate(() => { const e = TV.enemies.find((x) => x.alive); const d = e.root.position.clone().sub(TVdbg.player().root.position).normalize(); TVfx.hit(e, 1, d, true); return TVx.atmo.lastFlash; });
 ok('heavy hit flash = 0.12 x 1.4', Math.abs(heavy - 0.168) < 1e-9, String(heavy));
 await pg.evaluate(() => TVx.flash(5)); await sleep(150);
 await pg.screenshot({ path: OUT + 'v912_04_frost_flash_held.png' });
 await pg.evaluate(() => TVx.flash(0)); await sleep(100);
 const restored = await pg.evaluate(() => ({ bloom: TVfx.bloom.strength, vig: TVfx.post.uniforms.vig.value }));
-ok('flash restores to base glow 0.6 / vignette 1.0', Math.abs(restored.bloom - 0.6) < 1e-6 && restored.vig === 1, JSON.stringify(restored));
+ok('flash restores to the realm base glow / vignette (Frostreach 0.4 / 0)', Math.abs(restored.bloom - base.bloom) < 1e-6 && Math.abs(restored.vig - base.vig) < 1e-6, JSON.stringify({ ...restored, base }));
 const dodge = await pg.evaluate(async () => { TVdbg.player().stam = 100; TVdbg.player().dodgeT = 0; TVdbg.inp().ze(); return TVx.atmo.lastFlash; });
 ok('dodge flash = 0.08', Math.abs(dodge - 0.08) < 1e-9, String(dodge));
 // clear the field -> idle after 3.5 s
