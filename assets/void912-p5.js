@@ -455,7 +455,7 @@
   const ATMO = {
     // Godot: frost rim (0.22,0.78,1.0) idle, surge (0.55,0.92,1.0) x1.25 in combat. Web keeps its 1.2 rim
     // intensity as the base (the v9.11.4 ice floor is tuned for it) and applies the same x1.25.
-    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 0.6,
+    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5,
     idleRate: 120, combatRate: 260,
     // Godot glow 0.52 (+0.36 on hit) and vignette 0.28 (+0.14). Same ratios on the web's own bloom (0.6)
     // and vignette (1.0); the bloom threshold stays at 0.88 so the ice floor is never pushed into bloom.
@@ -476,6 +476,10 @@
     // lands back on the v9.11.4 rim (1.2) and the ice floor does not wash out. Other realms keep their base.
     const base = f.L.realmKey === 'frost' ? A.baseRimI * ATMO.frostRimBase : A.baseRimI;
     f.rim.intensity = base * (A.combat ? ATMO.combatLightMul : 1);
+    // Godot's frost fill (0.75 cyan, 20 deg above the horizon) lights the shadowed wall faces of Frostreach; the web needs ~3x its rim for those walls (shot 14 -21 % -> -10 %),
+    // which blows out the up-facing snow, so the frost rim is flattened (y 10 -> 1.5, still from the same side) so it hits walls, not the ground
+    if (A.rimY0 === undefined) A.rimY0 = f.rim.position.y;
+    f.rim.position.y = f.L.realmKey === 'frost' ? ATMO.frostRimY : A.rimY0;
   }
   function snowCount(rate) { const n = FX().snowN; return Math.max(Math.round(n * 0.27), Math.min(n, Math.round(n * rate / ATMO.combatRate))); }
   function applySnow() { const f = FX(); if (!f) return; f.snowGeo.setDrawRange(0, snowCount(A.combat ? ATMO.combatRate : ATMO.idleRate)); }
