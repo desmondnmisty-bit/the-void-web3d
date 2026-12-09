@@ -1148,6 +1148,8 @@
   function lairRigTick() {
     if (!lairRig) return;
     const h = FX().hero(), b = TV().boss;
+    // Godot keeps the HUD up through the lair fight; the bundle's boss intro hides #hud and never restores it for this fight, so it comes back as soon as the intro cinematic ends
+    { const hd = $('hud'), L = TV(); if (hd && !L.cine && L.state === 'play' && hd.classList.contains('hidden')) hd.classList.remove('hidden'); }
     if (h && Math.abs(h.root.position.x) < 0.01 && Math.abs(h.root.position.z - 10) < 0.01) { h.root.position.z = -10; h.root.rotation.y = 0; h.facing = 0; }
     const x = X(); if (x && x.cam && !lairCamSet) { lairCamSet = true; x.cam.yaw = x.cam.sYaw = Math.PI; } // lens south of the hero (Godot: follow yaw = hero yaw + PI)
     if (b && b.root && Math.abs(b.root.position.x) < 0.01 && Math.abs(b.root.position.z + 8) < 0.01) b.root.position.z = 8;
@@ -1185,6 +1187,7 @@
     snapCam(0);
     try { api.sfx.playMusic(w.state.realm || 'frost'); } catch (_) {}
     await api.we(false);
+    { const hd = $('hud'); if (hd) hd.classList.remove('hidden'); } // the boss death cinematic hides it too
     lairBusy = false;
     if (r === 'quit' && S.lairQuit) { const q = S.lairQuit; S.lairQuit = null; q(); } // ends the expedition back in THE KEEP
   }

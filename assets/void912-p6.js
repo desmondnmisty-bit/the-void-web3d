@@ -329,6 +329,14 @@
       const disc = B * B - 4 * A * Cc; if (disc < 0) continue;
       const t = (-B - Math.sqrt(disc)) / (2 * A); if (t >= 0 && t < best) best = t;
     }
+    // Overworld._build_borders: one 12 m high collider slab per side outside the layout bounds (nothing tunnels out), so the lens sphere stops at the border
+    const bd = S.lay && S.lay.bounds; if (bd) {
+      const r = CAM.collisionRadius;
+      for (const [o, d, lim] of [[ox, dx, bd.x1 - r], [-ox, -dx, -bd.x0 - r], [oz, dz, bd.z1 - r], [-oz, -dz, -bd.z0 - r]]) {
+        if (d <= 1e-9 || o > lim) continue; // moving away, or the pivot is already past the face
+        const t = (lim - o) / d; if (t >= 0 && t < best) best = t;
+      }
+    }
     const bxs = window.TVex && TVex.armBoxes ? TVex.armBoxes() : null; // exploration gate seals / vaults: Godot StaticBody3D boxes (void1208-explore.js dyn list), swept by the same lens sphere
     if (bxs) for (const bx of bxs) {
       const cs = Math.cos(bx.yaw), sn = Math.sin(bx.yaw), rx = ox - bx.x, rz = oz - bx.z, lx = rx * cs - rz * sn, lz = rx * sn + rz * cs, ldx = dx * cs - dz * sn, ldz = dx * sn + dz * cs;
@@ -467,7 +475,7 @@
       druidBegin, druidSlam, druidTick, druidDash, druidMagic, druidStats: STATS, druidCfg: DR,
       lineupBoss, rollLineup, realmCleared, fusionInfo, run: RUN, fusions: FUSIONS,
       variability: () => loadV(), druidUnlocked: () => !!loadV().druid, noRepeatWindow: NO_REPEAT_WINDOW,
-      camFollow, camRel, toWorld, camForward, cam: C, camCfg: CAM, orbit, zoom, setCamera, setAutoFollow, camReset,
+      camFollow, camRel, toWorld, camForward, cam: C, camCfg: CAM, clr: CLR, orbit, zoom, setCamera, setAutoFollow, camReset,
       setTouchOrbit(on) { C.touchManual = !!on; },
     });
     syncDruidCard(); settingsButtons();
