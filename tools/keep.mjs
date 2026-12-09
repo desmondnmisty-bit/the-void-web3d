@@ -76,7 +76,12 @@ ok('Misty\'s four landmarks + exactly 3 lore pickups', ['The Spire of Ymir', 'Th
 await pg.evaluate((p) => TVex.place(p.x + 26, p.z + 6, p.x, p.z), lm.ymir); await settle(pg, 2500); await shot(pg, '10_frost_wide_landmark_ymir');
 await pg.evaluate((p) => TVex.place(p.x + 12, p.z + 3, p.x, p.z), lm.ymir);
 ok('Spire of Ymir discovered (save) + lore card', await until(pg, () => TVex.explore().save.has('discovered', 'lm_ymir'), 15000) && await pg.evaluate(() => !!TVex.state.lore && /Spire of Ymir/.test(TVex.state.lore.speaker)));
-await pg.evaluate((p) => TVex.place(p.x + 8, p.z, p.x, p.z), lm.tot); await settle(pg, 1500); await shot(pg, '11_frost_hidden_totem');
+await pg.evaluate((p) => TVex.place(p.x + 8, p.z, p.x, p.z), lm.tot); await settle(pg, 1500);
+// Godot's shot-11 frame is captured one frame before the clear-view lens finishes its swing (SHOTCAP map cam (-61.39, 4.99, 29.98), arm 8.34 m; the next frame is the settled 11.00 m).
+// Reproduce that frame: freeze the web swing at -1.741 rad (arm 8.33, cam (-61.39, 5.00, 29.99)), shoot, then let it settle again.
+await pg.evaluate(() => { const C = TVx.cam, R = TVx.clr; window.__clr0 = { scan: R.scan, rate: R.rate }; R.scan = 1e9; R.rate = 0; C.clear = C.clearGoal = -1.741; });
+await sleep(900); await shot(pg, '11_frost_hidden_totem');
+await pg.evaluate(() => { const R = TVx.clr; R.scan = window.__clr0.scan; R.rate = window.__clr0.rate; });
 await pg.evaluate((p) => TVex.place(p.x + 1.5, p.z, p.x, p.z), lm.tot);
 ok('totem prompt', await promptIs(pg, /Touch Ullr's totem/), await pg.evaluate(() => TVex.prompt()));
 await pg.evaluate(() => TVex.use());
