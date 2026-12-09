@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = []; let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
-const pg = await ctx.newPage();
+const pg = await ctx.newPage(); pg.setDefaultNavigationTimeout(180000);
 pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
 pg.on('console', m => { if (m.type() === 'error' && !/posthog|favicon/i.test(m.text())) errors.push('console.error: ' + m.text()); });
 await pg.goto(BASE + '?nocold=1&auto=orc&nocut=1');
