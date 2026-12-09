@@ -635,7 +635,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     for (const d of D.gates || []) {
       const r = node(d.id, d.x, d.z); r.rotation.y = d.yaw || 0; const wdt = d.width || 4, exit = d.kind === 'realm_exit', h = exit ? 9 : 5;
       const molten = d.style === 'molten' || d.style === 'magma_vent';
-      const ice = mesh(box(wdt, h, 0.8), molten ? glow(0xff7320, 1.6, 0.85) : iceM.clone(), 0, h / 2, 0, r);
+      const ice = mesh(box(wdt, h, 0.8), molten ? glow(0xff7320, 0.3, 0.85) : iceM.clone(), 0, h / 2, 0, r);
       const dyn = { kind: 'box', x: d.x, z: d.z, hw: (wdt + 0.6) / 2, hd: 0.7, yaw: d.yaw || 0, on: true }; ex.dyn.push(dyn);
       if (exit) {
         for (const sd of [-1, 1]) { mesh(cyl(0.8, 1.3, 12, 6), stoneM, sd * (wdt / 2 + 1.2), 6, 0, r); const c = Math.cos(d.yaw || 0), s = Math.sin(d.yaw || 0), lx = sd * (wdt / 2 + 1.2); addCircle(d.x + lx * c, d.z - lx * s, 1.3); }
