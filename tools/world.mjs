@@ -58,7 +58,11 @@ ok('frost overworld on, hero at the gate', await pg.evaluate(() => { const w = T
 // layout sanity: every path is walkable (no collider on it) and every location is free
 const lay = await pg.evaluate(() => {
   const S = TVw.state, bad = []; const t = { x: 0, z: 0 };
-  const test = (x, z, tag) => { const h = TV3.P(); const e = { x: x + h.position.x, z: z + h.position.z }; const hit = TVw.collide(e, 0.5); const mx = e.x - h.position.x, mz = e.z - h.position.z; if (Math.hypot(mx - x, mz - z) > 0.05) bad.push(tag + ' ' + x.toFixed(1) + ',' + z.toFixed(1)); };
+  // Godot rule: tests/overworld_test.gd checks the layout (river, ridges, border) only, and the Godot paths are 5 m ribbons (Overworld.path_width) whose centre line
+  // runs 0.9 m / 1.2 m from the crate1 / crate2 pillar-ring pillars (collider r 0.8). A path sample is walkable when a body (r 0.5) fits somewhere within half the
+  // path width of it; locations must be free at their centre.
+  const free = (x, z) => { const h = TV3.P(); const e = { x: x + h.position.x, z: z + h.position.z }; TVw.collide(e, 0.5); return Math.hypot(e.x - h.position.x - x, e.z - h.position.z - z) <= 0.05; };
+  const test = (x, z, tag) => { let ok = free(x, z); if (!ok && tag === 'path') for (const r of [1.0, 1.75, 2.5]) { for (let k = 0; k < 8 && !ok; k++) ok = free(x + r * Math.cos(k * Math.PI / 4), z + r * Math.sin(k * Math.PI / 4)); if (ok) break; } if (!ok) bad.push(tag + ' ' + x.toFixed(1) + ',' + z.toFixed(1)); };
   for (const pl of S.lay.paths) for (let i = 0; i < pl.length - 1; i++) { const [ax, az] = pl[i], [bx, bz] = pl[i + 1], L = Math.hypot(bx - ax, bz - az); for (let s = 0; s <= L; s += 1) test(ax + (bx - ax) * s / L, az + (bz - az) * s / L, 'path'); }
   for (const k in S.lay.locs) { if (k === 'lair') continue; const l = S.lay.locs[k]; test(l.x, l.z, k); }
   return { bad: bad.slice(0, 12), n: bad.length, circles: S.circles.length };
