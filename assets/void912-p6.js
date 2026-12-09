@@ -305,12 +305,16 @@
     pitchMin: -1.0, pitchMax: 0.0, pitch0: -0.38, sideAngle: 0.7, teleportSpeed: 40, bossDistance: 10.0, bossPitch: -0.5,
     collisionRadius: 0.28, bossFrameWeight: 0.5, bossLookLift: 1.5, chargeFovDrop: 4.0,
   };
+  // Dec 8 parity round (Godot VoidCloseActionCamera "Clear View"): scenery that pulls the arm in under minArm would leave the lens in the hero's face,
+  // so the lens swings round the hero (lens-only; the follow / control yaw C.sYaw is untouched) to the nearest angle with a goodArm-long arm.
+  const CLR = { enabled: true, minArm: 3.5, goodArm: 5.0, step: 0.35, steps: 5, rate: 5.0, releaseMargin: 0.75, scan: 0.1 };
   const C = {
+    clear: 0, clearGoal: 0, clearAt: 0,
     on: true, auto: true,
     yaw: 0, pitch: CAM.pitch0, dist: CAM.distance, sYaw: 0, sPitch: CAM.pitch0, sDist: CAM.distance,
     manual: false, touchManual: false, rmb: false, last: null, pivot: null, look: null, init: false, boss: false, hit: CAM.distance,
   };
-  function camReset() { C.yaw = C.sYaw = 0; C.pitch = C.sPitch = CAM.pitch0; C.dist = C.sDist = CAM.distance; C.last = null; C.init = false; }
+  function camReset() { C.clear = C.clearGoal = 0; C.clearAt = 0; C.clearInit = false; C.yaw = C.sYaw = 0; C.pitch = C.sPitch = CAM.pitch0; C.dist = C.sDist = CAM.distance; C.last = null; C.init = false; }
   function orbit(dx, dy) { C.yaw -= dx * CAM.mouseSensitivity; C.pitch = clamp(C.pitch - dy * CAM.mouseSensitivity, CAM.pitchMin, CAM.pitchMax); }
   function zoom(delta) { C.dist = clamp(C.dist + delta, CAM.minDistance, CAM.maxDistance); }
   // SpringArm3D (sphere radius 0.28, world layer only): first contact of the swept sphere with a world collider.
@@ -325,8 +329,32 @@
       const disc = B * B - 4 * A * Cc; if (disc < 0) continue;
       const t = (-B - Math.sqrt(disc)) / (2 * A); if (t >= 0 && t < best) best = t;
     }
+    const bxs = window.TVex && TVex.armBoxes ? TVex.armBoxes() : null; // exploration gate seals / vaults: Godot StaticBody3D boxes (void1208-explore.js dyn list), swept by the same lens sphere
+    if (bxs) for (const bx of bxs) {
+      const cs = Math.cos(bx.yaw), sn = Math.sin(bx.yaw), rx = ox - bx.x, rz = oz - bx.z, lx = rx * cs - rz * sn, lz = rx * sn + rz * cs, ldx = dx * cs - dz * sn, ldz = dx * sn + dz * cs;
+      const ex = bx.hw + CAM.collisionRadius, ez = bx.hd + CAM.collisionRadius; if (Math.abs(lx) < ex && Math.abs(lz) < ez) continue; // pivot already inside
+      let t0 = 0, t1 = best, okb = true;
+      for (const [o, d, e] of [[lx, ldx, ex], [lz, ldz, ez]]) {
+        if (Math.abs(d) < 1e-9) { if (Math.abs(o) >= e) { okb = false; break; } continue; }
+        let ta = (-e - o) / d, tb = (e - o) / d; if (ta > tb) { const tt = ta; ta = tb; tb = tt; }
+        t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) { okb = false; break; }
+      }
+      if (okb && t0 >= 0 && t0 < best) best = t0;
+    }
     if (py + dy * best < CAM.collisionRadius && dy < 0) best = Math.min(best, (py - CAM.collisionRadius) / -dy); // floor
     return Math.max(0, best);
+  }
+  function armLenAt(yv, pitch, want) { const cp = Math.cos(pitch); return armHit(C.pivot.x, C.pivot.y, C.pivot.z, Math.sin(yv) * cp, -Math.sin(pitch), Math.cos(yv) * cp, want); }
+  function pickClear(baseYaw, pitch, want) {
+    const baseLen = armLenAt(baseYaw, pitch, want), need = Math.min(want, CLR.minArm) + (Math.abs(C.clearGoal) > 0.001 ? CLR.releaseMargin : 0);
+    if (baseLen >= need) return 0;
+    const first = Math.abs(C.clearGoal) > 0.001 ? Math.sign(C.clearGoal) : 1; let bestOff = 0, bestLen = baseLen;
+    for (let k = 1; k <= CLR.steps; k++) for (const sg of [first, -first]) {
+      const off = sg * k * CLR.step, l = armLenAt(baseYaw + off, pitch, want);
+      if (l >= Math.min(want, CLR.goodArm)) return off;
+      if (l > bestLen) { bestLen = l; bestOff = off; }
+    }
+    return bestLen >= Math.min(want, CLR.minArm) ? bestOff : 0;
   }
   function camFollow(dt, B, V, L) {
     if (!C.on) return false;
@@ -339,6 +367,7 @@
       const sp = Math.hypot(mx, mz) / Math.max(1e-4, dt);
       if (sp >= CAM.autoFollowMinSpeed && sp < CAM.teleportSpeed) C.yaw = lerpAngle(C.yaw, Math.atan2(-mx, -mz), clamp(CAM.autoFollowSpeed * dt, 0, 1));
     }
+    if (C.last && dt > 0 && Math.hypot(p.x - C.last.x, p.z - C.last.z) / Math.max(1e-4, dt) >= CAM.teleportSpeed) C.snapClear = true;
     C.last = { x: p.x, z: p.z };
     const boss = L.boss && L.boss.alive ? L.boss : null;
     C.boss = !!boss;
@@ -352,7 +381,16 @@
       C.sYaw = lerpAngle(C.sYaw, C.yaw, k); C.sPitch = lerp(C.sPitch, wantPitch, k);
     }
     C.sDist = wantDist;
-    const vy = C.sYaw + CAM.sideAngle; // lens yaw = follow yaw swung to the side (Godot view_yaw())
+    { // clear view (scan on wall-clock time like the explore camera's exit timer: headless frames are slow and the game dt is clamped)
+      const now = performance.now() / 1000, snapNow = !C.clearInit || (dt > 0 && C.snapClear);
+      if (!CLR.enabled) { C.clear = C.clearGoal = 0; }
+      else {
+        if (snapNow || now - C.clearAt >= CLR.scan) { C.clearAt = now; C.clearGoal = pickClear(C.sYaw + CAM.sideAngle, wantPitch, wantDist); }
+        if (snapNow) C.clear = C.clearGoal; else C.clear += (C.clearGoal - C.clear) * clamp(CLR.rate * Math.max(dt, 0), 0, 1);
+      }
+      C.clearInit = true; C.snapClear = false;
+    }
+    const vy = C.sYaw + CAM.sideAngle + C.clear; // lens yaw = follow yaw swung to the side (Godot view_yaw()) + the clear-view swing
     const cp = Math.cos(C.sPitch), dx = Math.sin(vy) * cp, dy = -Math.sin(C.sPitch), dz = Math.cos(vy) * cp;
     C.hit = armHit(C.pivot.x, C.pivot.y, C.pivot.z, dx, dy, dz, C.sDist);
     B.pos.set(C.pivot.x + dx * C.hit, C.pivot.y + dy * C.hit, C.pivot.z + dz * C.hit);

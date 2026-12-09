@@ -1042,6 +1042,7 @@
     keepUse, exUse, openGate: (id) => S.ex && openGate(id), openPanel, closePanel, panelOpen, panelSell, heroTo(x, z) { const h = FX().hero(); if (!h) return; const P = S.ex && S.ex.built && W().state.on ? W().state.P.position : { x: 0, z: 0 }; h.root.position.set(x + P.x, 0, z + P.z); },
     // explore_shots.gd _place_keep / _place_ow: hero at map (x,z) looking at (lx,lz), camera snapped behind
     shotMode(on) { S.shotMode = !!on; },
+    armBoxes() { return S.ex && S.ex.built && S.ex.dyn ? S.ex.dyn.filter((b) => b.on) : null; }, // lens-sphere sweep targets for the close camera (gate seals, vaults)
     place(x, z, lx, lz) {
       const h = FX().hero(); if (!h) return; TVex.heroTo(x, z); const dx = lx - x, dz = lz - z;
       h.root.rotation.y = Math.atan2(dx, dz); h.facing = h.root.rotation.y; snapCam(Math.atan2(-dx, -dz));
