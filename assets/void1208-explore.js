@@ -412,7 +412,8 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       const m = model(s.model || 'f_rune_stone', s.kind !== 'heal' ? 2.6 : 4.0); if (m) { m.position.y = 0.5; sr.add(m); }
       const halo = mesh(new t3.ro(2.825, 0.125, 8, 48), glow(col, 2.0), 0, 0.55, 0, sr); halo.rotation.x = -Math.PI / 2;
       halo.material.color.multiplyScalar(0.5); // Godot's ring is a flat mint torus (unshaded, ACES + glow threshold 1.15); the web's overshooting colour (x1.65) bloomed into a white halo
-      glowCard(col, 4.5, 0, 3.0, 0, sr, 0.5);
+      if (s.kind === 'heal') light(col, 1.8, 10, 0, 3.0, 0, sr); // Godot keep_world._build_stations: OmniLight (col, 1.8, range 10) at y 3, no billboard glow card (the card was the green glow behind the healing monolith, shot 05 +12.3 %)
+      else glowCard(col, 4.5, 0, 3.0, 0, sr, 0.5);
       label(s.name, col, 48, 0, 5.2, 0, sr);
     }
     // MISSIONS board
