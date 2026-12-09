@@ -8,7 +8,7 @@ async function until(pg, pred, ms) { const t0 = Date.now(); while (Date.now() - 
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => { if (!sessionStorage.getItem('p')) { try { localStorage.clear(); } catch (_) {} sessionStorage.setItem('p', '1'); } });
 let pg = await ctx.newPage(); pg.on('pageerror', (e) => console.log('PAGEERR', e.message));
-const shot = (n) => pg.screenshot({ path: OUT + n + '.png' });
+const shot = async (n) => { await pg.evaluate(() => window.TVex && TVex.shotMode(true)); await pg.screenshot({ path: OUT + n + '.png' }); await pg.evaluate(() => window.TVex && TVex.shotMode(false)); }; // parity fix 6: toasts / lore card hidden, like keep.mjs
 // THE KEEP
 pg = await ctx.newPage();
 await pg.goto(BASE + '?nocold=1&nocut=1'); await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
