@@ -455,7 +455,7 @@
   const ATMO = {
     // Godot: frost rim (0.22,0.78,1.0) idle, surge (0.55,0.92,1.0) x1.25 in combat. Web keeps its 1.2 rim
     // intensity as the base (the v9.11.4 ice floor is tuned for it) and applies the same x1.25.
-    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5,
+    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5, frostVignette: 0.08,
     idleRate: 120, combatRate: 260,
     // Godot glow 0.52 (+0.36 on hit) and vignette 0.28 (+0.14). Same ratios on the web's own bloom (0.6)
     // and vignette (1.0); the bloom threshold stays at 0.88 so the ice floor is never pushed into bloom.
@@ -504,9 +504,29 @@
     if (!A.flashOn) { A.baseBloom = f.bloom.strength; f.post.uniforms.vig.value = A.baseVig; }
     applyLight(); applySnow();
   }
+  // Godot FrostAtmosphere vignette (frost_vignette.gdshader): CanvasLayer 8 overlay, tint (0.02,0.05,0.10), alpha = smoothstep(0.62, 1.17, r) * 0.28 with r = length((uv*2-1) * (1.05, 1)).
+  // The web grade vignette multiplies and starts too far out, so the same overlay is drawn as a DOM layer under the HUD (#hud is z-index 5) while Frostreach plays.
+  function frostVignette(on) {
+    let el = document.getElementById('tv-frost-vignette');
+    if (!on) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'), img = g.createImageData(320, 180);
+      for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
+        const ux = ((x + 0.5) / 320) * 2 - 1, uy = ((y + 0.5) / 180) * 2 - 1, r = Math.hypot(ux * 1.05, uy);
+        let t = Math.max(0, Math.min(1, (r - 0.62) / 0.55)); t = t * t * (3 - 2 * t);
+        const i = (y * 320 + x) * 4; img.data[i] = 5; img.data[i + 1] = 13; img.data[i + 2] = 26; img.data[i + 3] = Math.round(255 * t * ATMO.frostVignette);
+      }
+      g.putImageData(img, 0, 0);
+      el = document.createElement('div'); el.id = 'tv-frost-vignette';
+      el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;background-size:100% 100%;background-image:url(' + c.toDataURL() + ')';
+      document.body.appendChild(el);
+    }
+    el.style.display = 'block';
+  }
   function atmoTick(real, scaled) {
     const f = FX();
     atmoRealm();
+    frostVignette(f.L.realmKey === 'frost' && f.L.state === 'play' && !(window.TVex && TVex.inKeep && TVex.inKeep()));
     if (A.flashOn) { A.flashLeft -= real; if (A.flashLeft <= 0) restoreFlash(); }
     if (f.L.paused) return;
     const playing = f.L.state === 'play';
