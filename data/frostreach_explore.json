@@ -225,7 +225,7 @@
    "id": "cache_camp_bridge",
    "model": "ice_chest",
    "x": -22.0,
-   "z": 84.0,
+   "z": 87.0,
    "shards": 25,
    "camp": "camp_bridge"
   },

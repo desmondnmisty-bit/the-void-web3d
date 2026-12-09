@@ -551,6 +551,7 @@
     const out = [], P = (x, z, r) => out.push({ x, z, r });
     for (const d of D.landmarks || []) P(d.x, d.z, Math.max(d.collide || 0, 2) + 4);
     for (const d of D.pockets || []) P(d.x, d.z, d.radius + 4);
+    for (const d of D.god_lairs || []) P(d.x, d.z - 13, 10); // lair fight rig: hero 10 m south of the altar, lens behind it (no scatter trees on the arm)
     for (const d of D.camps || []) P(d.x, d.z, d.radius + 3);
     for (const k of ['totems', 'caches', 'lore']) for (const d of D[k] || []) P(d.x, d.z, 3);
     for (const d of D.gates || []) P(d.x, d.z, (d.width || 4) / 2 + 3);
@@ -659,7 +660,7 @@
     // in-realm Void god lairs (Kryos-Vane in the west pocket): altar + name; the fight hook is the next step
     for (const d of D.god_lairs || []) {
       const r = node(d.id, d.x, d.z), ring = mesh(new t3.ro(2.4, 0.2, 8, 48), glow(ICE, 2.0), 0, 0.08, 0, r); ring.rotation.x = -Math.PI / 2;
-      mesh(cyl(0.9, 1.3, 1.2), stoneM, 0, 0.6, 0, r); addCircle(d.x, d.z, 1.3); label(d.name || '', ICE, 44, 0, 3.2, 0, r, 40);
+      mesh(cyl(0.9, 1.3, 1.2), stoneM, 0, 0.6, 0, r); addCircle(d.x, d.z, 1.3); r.userData.nameLabel = label(d.name || '', ICE, 44, 0, 3.2, 0, r, 40);
     }
     for (const fe of D.future_exits || []) if (fe.realm === 'frost') ex.futureExits.push(fe);
     // checkpoint from the save
@@ -1117,9 +1118,16 @@
   let lairBusy = false;
   // Lair boss fight: the standard boss rig stands hero (0,0,10) / boss (0,0,-8) around the altar, outside the pocket's
   // 7 m ring wall, so the ring is hidden and its collision circles switched off for the fight (Godot ExploreWorld.set_lair_arena).
+  // Every gate the save marks open hides its seal and drops its collider (Godot ExploreWorld.sync_open_gates).
+  function syncOpenGates() { const ex = S.ex; if (!ex) return; for (const gid in ex.gates) { const g = ex.gates[gid]; if (ex.save.has('gates', gid) && (g.ice.visible || g.dyn.on)) openGateFx(gid, false); } }
   function setLairArena(id, on) {
     const ex = S.ex; if (!ex) return;
     const d = (ex.data.god_lairs || []).find((q) => q.id === id); if (!d) return;
+    // the altar's floating name label sits over the boss spot: hidden for the fight (the boss bar names the god)
+    const lr = ex.nodes[id]; if (lr && lr.userData.nameLabel) lr.userData.nameLabel.visible = !on;
+    // the fight opens on the full combat rig (Godot snaps the boss camera): no half-blended explore arm swinging into the pocket trees
+    if (on) forceMode('combat');
+    syncOpenGates();
     for (const pk of ex.data.pockets || []) {
       if (Math.hypot(pk.x - d.x, pk.z - d.z) > 0.5) continue;
       const r = ex.nodes[pk.id]; if (r) r.visible = !on;
