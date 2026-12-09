@@ -32,8 +32,10 @@
   const GOD_NAME = { ymir: 'Ymir', ullr: 'Ullr', pele: 'Pele', sekhmet: 'Sekhmet' };
   const GOD_GLOW = { ymir: 0x9fdcff, ullr: 0xbfeaff, pele: 0xff5a14, sekhmet: 0xffc040 };
   // Keep realm look (Godot RealmDef "keep", stone dusk; Dec 8 fix: neutral stone ambient, torch rim — no pink cast).
-  const KEEP_REALM = { name: 'THE KEEP', sub: '', bgTop: 0x2b1d3a, bgBot: 0x07050c, fog: 0x18151c, fogD: 0.006, hemiS: 0x9c968c, hemiG: 0x24201c, hemiI: 0.55,
-    sun: 0xffd2a0, sunI: 1.0, rim: 0xffb070, accent: 0xffd56a, ground: 0x6a665f, rough: 0.9, metal: 0.05, ptc: 'ember', music: 'menu', tint: [1, 0.99, 0.97], exp: 0.85 };
+  // Dec 8 parity fix 4: Godot's Forward/Compatibility lights are unscaled (no 1/pi) and its keep adds torch OmniLights, so the same RealmDef numbers read ~1.7x brighter and warmer there;
+  // sunI / hemiI / tint / exp are calibrated so the courtyard flagstones measure the same warm tan as the Godot shots (mean RGB at shots 01/04 within ~5%).
+  const KEEP_REALM = { name: 'THE KEEP', sub: '', bgTop: 0x2b1d3a, bgBot: 0x07050c, fog: 0x18151c, fogD: 0.006, hemiS: 0x9c968c, hemiG: 0x24201c, hemiI: 1.7,
+    sun: 0xffd2a0, sunI: 3.9, rim: 0xffb070, accent: 0xffd56a, ground: 0x6a665f, rough: 0.9, metal: 0.05, ptc: 'ember', music: 'menu', tint: [1.13, 0.95, 0.82], exp: 0.95 };
 
   // ilive state
   const S = {
