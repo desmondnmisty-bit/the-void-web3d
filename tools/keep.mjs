@@ -15,6 +15,10 @@ const watch = (pg, tag) => { pg.on('pageerror', (e) => errors.push(`[${tag}] pag
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(pg, pred, ms, arg) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await pg.evaluate(pred, arg)) return true; await pg.evaluate(() => { if (TV.cine && TV.cine.lines !== undefined) { TV.cine.skip = true; TV.cine.advance = true; } const c = document.querySelector('#dlgChoices > *'); if (c) c.click(); if (document.getElementById('pick').classList.contains('show')) { const o = document.querySelector('#pickOpts .opt'); o && o.click(); } }); await sleep(400); } return false; }
 const camSettle = async (pg) => { const pos = () => pg.evaluate(() => { const c = TV3.f.position; return [c.x, c.y, c.z]; }), frames = () => pg.evaluate(() => new Promise((r) => { let n = 0; const f = () => (++n >= 3 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); })); for (let k = 0; k < 80; k++) { const a = await pos(); await frames(); const b = await pos(); if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.02) return k; } return -1; }; // headless swiftshader runs ~1 fps with dt clamped to 0.05, so the camera smoothing needs frames, not wall time: wait until the lens stops moving
+// round 6: headless swiftshader runs ~1 fps with dt clamped to 0.05 s, so a wall-clock settle advances only ~0.05-0.15 s of
+// game time. Godot's SceneTreeTimer(1.5) is 1.5 s of game time, in which the camp_ridge ice_warrior walks into the left edge of
+// shot 12. simSettle waits until TV.time (game clock) advanced by `sec`, so moving streamed enemies match Godot's shot timing.
+const simSettle = async (pg, sec) => { const t0 = await pg.evaluate(() => TV.time); const w0 = Date.now(); while (Date.now() - w0 < 240000) { const t = await pg.evaluate(() => TV.time); if (t - t0 >= sec) return +(t - t0).toFixed(2); await sleep(250); } return -1; };
 const shot = async (pg, n) => { await camSettle(pg); await pg.evaluate(() => TVex.shotMode(true)); await pg.screenshot({ path: OUT + n + '.png' }); await pg.evaluate(() => TVex.shotMode(false)); }; // toasts / lore card are hidden in screenshots so they compare with Godot's
 const st = (pg) => pg.evaluate(() => ({ state: TV.state, cine: !!TV.cine, keep: TVex.inKeep(), prompt: TVex.prompt(), toasts: TVex.state.toasts.map((t) => t.text), err: TVex.state.err || '' }));
 
@@ -79,7 +83,7 @@ await pg.evaluate(() => TVex.use());
 ok('totem found toast + save', await toastHas(pg, /^Found Ullr's totem/) && await pg.evaluate(() => TVex.explore().save.has('totems', 'totem_ullr')));
 await pg.evaluate((p) => TVex.place(p.x + 10, p.z + 28, p.x, p.z), lm.camp);
 ok('camp streamed in dormant (not in the fight list yet)', await until(pg, () => { const c = TVex.explore().campLive.camp_ridge; return !!c && c.enemies.length > 0 && !c.aggro; }, 15000), JSON.stringify(await pg.evaluate(() => { const c = TVex.explore().campLive.camp_ridge, x = TVex.explore(); return { c: c && { n: c.enemies.length, aggro: c.aggro }, hm: x.heroMap(), cleared: x.save.sets.cleared, hp: TVfx.hero().hp, st: TV.state }; })));
-await pg.evaluate((p) => TVex.place(p.x - 10, p.z, p.x, p.z), lm.gate); await settle(pg, 1500); await shot(pg, '12_frost_gate_to_inferno_sealed');
+await pg.evaluate((p) => TVex.place(p.x - 10, p.z, p.x, p.z), lm.gate); console.log('shot 12 sim settle', await simSettle(pg, 1.5)); await shot(pg, '12_frost_gate_to_inferno_sealed');
 await pg.evaluate((p) => TVex.place(p.x - 4, p.z, p.x, p.z), lm.gate);
 ok('molten gate hint names the Frostfire Titan', await promptIs(pg, /Frostfire Titan/), await pg.evaluate(() => TVex.prompt()));
 ok('sealed gate blocks the hero', await pg.evaluate((g) => { const P = TVw.state.P.position; const e = { x: g.x + P.x, z: g.z + P.z }; TVw.collide(e, 0.5); return Math.abs(e.x - (g.x + P.x)) > 0.5 || Math.abs(e.z - (g.z + P.z)) > 0.5; }, lm.gate));
