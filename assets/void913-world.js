@@ -287,10 +287,10 @@
     const blob = (x, z, r, col) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * M, 0, TAU); g.fill(); };
     if (frost) {
       // v12.08 parity (Godot Overworld._build_paths / _clearing_ring): solid snow-white ribbons (path_width 5, 0xc7d6e6, Catmull-Rom smoothed) and the two arena discs (the path colour darkened 12 %). No wall shading, river banks or speckle.
-      g.save(); g.strokeStyle = '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
+      g.save(); g.strokeStyle = '#dbebfd'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
       for (const pl of L.paths.concat([L.lairPath])) { const sp = smoothPts(pl); g.beginPath(); sp.forEach((q, i) => (i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1])))); g.stroke(); }
       g.restore();
-      g.fillStyle = 'rgb(175,188,202)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
     } else {
     // darken along walls (ambient occlusion feel)
     g.save(); g.strokeStyle = frost ? 'rgba(10,20,34,.55)' : 'rgba(8,3,2,.6)'; g.lineWidth = 9 * M; g.shadowColor = g.strokeStyle; g.shadowBlur = 18;

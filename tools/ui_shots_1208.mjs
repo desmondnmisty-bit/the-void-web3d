@@ -20,6 +20,11 @@ for (const s of sizes) {
   await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
   await pg.waitForFunction(() => TV.state === 'play' && !TV.cine, null, { timeout: 90000 });
   if (s.o.hasTouch) { await pg.touchscreen.tap(420, 200); }
+  // Godot's HUD shot (tests/ui_audio_shots.gd --mode=hud, probed by tests/probe_hud.gd): the run starts in the Arena I clearing, hero at map (-38, 129) facing -Z (rotation.y = PI),
+  // the close action camera in combat (arm 7.4 m, side angle 0.7). Same spot, same facing, same camera on the web.
+  await pg.waitForFunction(() => window.TVex && TVex.explore && TVex.explore() && TVex.explore().built, null, { timeout: 120000 }).catch(() => {});
+  await pg.evaluate(() => { try { TVex.cam.enabled = false; TVex.state.cam.mode = 'combat'; TVex.state.cam.blend = 1; TVex.place(-38, 129, -38, 100); TVex.setFacing(Math.PI); } catch (_) {} });
+  await sleep(3500);
   await sleep(1500);
   await pg.evaluate(() => { for (const t of ['Choice: +15% dmg', 'Choice: +15 max HP']) TV.buffs.push(t); document.getElementById('buffs').innerHTML = TV.buffs.map((e) => '• ' + e).join('<br>'); });
   await sleep(1500);
