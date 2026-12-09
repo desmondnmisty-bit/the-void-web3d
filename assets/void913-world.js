@@ -238,6 +238,15 @@
   }
 
   // ------------------------------------------------------------------ world build
+  // Catmull-Rom smoothing, the twin of Overworld._smooth (Vector2.cubic_interpolate)
+  const smoothPts = (pts, steps = 6) => {
+    if (pts.length < 3) return pts; const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      for (let k = 0; k < steps; k++) { const t = k / steps, t2 = t * t, t3_ = t2 * t, f = (a1, b1, c1, d1) => 0.5 * ((b1 * 2) + (-a1 + c1) * t + (2 * a1 - 5 * b1 + 4 * c1 - d1) * t2 + (-a1 + 3 * b1 - 3 * c1 + d1) * t3_); out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); }
+    }
+    out.push(pts[pts.length - 1]); return out;
+  };
   function free(x, z, pad) { // true when (x,z) is clear of paths, places, water, walls
     const L = S.lay, b = L.bounds;
     if (x < b.x0 + 2 || x > b.x1 - 2 || z < b.z0 + 2 || z > b.z1 - 2) return false;
@@ -257,14 +266,22 @@
     const accent = FX().realm[e].accent;
     // ---- ground + painted overlay (paths, clearings, banks)
     const GX0 = -100, GX1 = 100, GZ0 = -58, GZ1 = 182, GW = GX1 - GX0, GH = GZ1 - GZ0;
-    const gTex = tex(frost ? 'floor_ice_outer.jpg' : 'floor_lava.jpg', GW / 9, GH / 9);
-    const gMat = frost ? mat({ map: gTex, color: 0x8fa2b6, roughness: 0.9 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
+    // v12.08 parity: Frostreach ground = Godot Overworld._ground_mat (floor_ice.jpg, world-triplanar scale 0.07 -> one tile per 14.3 m, albedo 0x7f93ae, roughness 0.8)
+    const gTex = tex(frost ? 'floor_ice.jpg' : 'floor_lava.jpg', frost ? GW * 0.07 : GW / 9, frost ? GH * 0.07 : GH / 9);
+    const gMat = frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
     const ground = new t3.X(new t3.eo(GW, GH), gMat); ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, -0.03, (GZ0 + GZ1) / 2); ground.receiveShadow = true; P.add(ground);
     if (!frost) S.pulse.push({ m: gMat, base: 0.55, amp: 0.12 });
-    const cw = 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const cw = frost ? 1024 : 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d'), X = (x) => (x - GX0) / GW * cw, Z = (z) => (z - GZ0) / GH * ch, M = cw / GW;
     const stroke = (pl, w, col, blur) => { g.save(); g.strokeStyle = col; g.lineWidth = w * M; g.lineCap = g.lineJoin = 'round'; if (blur) { g.shadowColor = col; g.shadowBlur = blur; } g.beginPath(); pl.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); g.restore(); };
     const blob = (x, z, r, col) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * M, 0, TAU); g.fill(); };
+    if (frost) {
+      // v12.08 parity (Godot Overworld._build_paths / _clearing_ring): solid snow-white ribbons (path_width 5, 0xc7d6e6, Catmull-Rom smoothed) and the two arena discs (the path colour darkened 12 %). No wall shading, river banks or speckle.
+      g.save(); g.strokeStyle = '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
+      for (const pl of L.paths.concat([L.lairPath])) { const sp = smoothPts(pl); g.beginPath(); sp.forEach((q, i) => (i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1])))); g.stroke(); }
+      g.restore();
+      g.fillStyle = 'rgb(175,188,202)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
+    } else {
     // darken along walls (ambient occlusion feel)
     g.save(); g.strokeStyle = frost ? 'rgba(10,20,34,.55)' : 'rgba(8,3,2,.6)'; g.lineWidth = 9 * M; g.shadowColor = g.strokeStyle; g.shadowBlur = 18;
     g.strokeRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * M, (b.z1 - b.z0) * M); g.restore();
@@ -278,6 +295,7 @@
     // speckle noise
     for (let i = 0; i < 2600; i++) { g.fillStyle = frost ? `rgba(255,255,255,${rr(0.02, 0.07)})` : `rgba(0,0,0,${rr(0.05, 0.2)})`; const s = rr(1, 3); g.fillRect(rr(0, cw), rr(0, ch), s, s); }
     g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(X(0), Z(0), 21 * M, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    }
     const oTex = new t3.Ha(cv); oTex.colorSpace = t3.Qt; oTex.needsUpdate = true; oTex.anisotropy = 4;
     const ov = new t3.X(new t3.eo(GW, GH), mat({ map: oTex, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
     ov.rotation.x = -Math.PI / 2; ov.position.set((GX0 + GX1) / 2, 0.012, (GZ0 + GZ1) / 2); ov.receiveShadow = true; ov.renderOrder = 1; P.add(ov);
@@ -320,17 +338,26 @@
         if (row === 0 && rnd() < 0.45) rock(px, pz, rr(1.4, 2.6)); else spire(px, pz, [rr(4, 8), rr(7, 14), rr(11, 20)][row], [rr(1.2, 2), rr(1.8, 2.8), rr(2.4, 3.6)][row]);
       }
     };
+    if (frost) { // v12.08 parity: Overworld._build_borders (one staggered row of ice cones every 5.5 m, 1.5-7 m outside the walls, 12-22 m tall, base radius 2.6-4.2)
+      for (const [ax, az, ex, ez, ox, oz] of [[b.x0, b.z0, b.x1, b.z0, 0, -1], [b.x0, b.z1, b.x1, b.z1, 0, 1], [b.x0, b.z0, b.x0, b.z1, -1, 0], [b.x1, b.z0, b.x1, b.z1, 1, 0]]) {
+        const n = Math.floor(Math.hypot(ex - ax, ez - az) / 5.5);
+        for (let i = 0; i <= n; i++) { const t = i / Math.max(n, 1), d = rr(1.5, 7), h = rr(12, 22), r = rr(2.6, 4.2); spires.push({ x: ax + (ex - ax) * t + ox * d, y: h * 0.5 - 0.3, z: az + (ez - az) * t + oz * d, sx: r, sy: h, sz: r, ry: rr(0, TAU) }); }
+      }
+    } else {
     for (let x = b.x0; x <= b.x1; x += 3) { edge(x + rr(-0.8, 0.8), b.z0, 0, -1); edge(x + rr(-0.8, 0.8), b.z1, 0, 1); }
     for (let z = b.z0; z <= b.z1; z += 3) { edge(b.x0, z + rr(-0.8, 0.8), -1, 0); edge(b.x1, z + rr(-0.8, 0.8), 1, 0); }
-    for (const pl of L.ridge) for (let i = 0; i < pl.length - 1; i++) {
+    }
+    if (frost) { // v12.08 parity: Overworld._build_ridges (Catmull-Rom line, a cone every 1.4 x ridge radius, 8-14 m tall, base radius 0.95-1.25 x ridge radius)
+      for (const pl of L.ridge) { let acc = 0, prev = null; smoothPts(pl, 8).forEach((q, i) => { if (i > 0) acc += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; if (i > 0 && acc < L.ridgeR * 1.4) return; acc = 0; const h = rr(8, 14), r = L.ridgeR * rr(0.95, 1.25); spires.push({ x: q[0], y: h * 0.5, z: q[1], sx: r, sy: h, sz: r, ry: rr(0, TAU) }); }); }
+    } else for (const pl of L.ridge) for (let i = 0; i < pl.length - 1; i++) {
       const [ax, az] = pl[i], [bx2, bz2] = pl[i + 1], len = Math.hypot(bx2 - ax, bz2 - az), nx = -(bz2 - az) / len, nz = (bx2 - ax) / len;
       for (let s = 0; s <= len; s += 2.4) { const x = ax + (bx2 - ax) * s / len, z = az + (bz2 - az) * s / len; spire(x + nx * rr(-1, 1), z + nz * rr(-1, 1), rr(4.5, 9.5), rr(1.4, 2.2)); if (rnd() < 0.6) rock(x + nx * rr(-2.5, 2.5), z + nz * rr(-2.5, 2.5), rr(1, 2)); }
     }
     { const lr = L.lair; for (let a = 0; a < TAU; a += 0.085) { if (Math.abs(a - Math.PI / 2) < lr.gate + 0.04) continue; const rm = (lr.r0 + lr.r1) / 2; spire(Math.cos(a) * (rm + rr(-1, 1.2)), Math.sin(a) * (rm + rr(-1, 1.2)), rr(5, 11), rr(1.3, 2.1)); if (rnd() < 0.5) rock(Math.cos(a) * rr(lr.r0, lr.r1), Math.sin(a) * rr(lr.r0, lr.r1), rr(0.9, 1.6)); } }
-    const spMat = frost ? mat({ color: 0xffffff, roughness: 0.22, metalness: 0.08, emissive: 0x0a2236, emissiveIntensity: 0.6, flatShading: true }) : mat({ color: 0xffffff, roughness: 0.85, emissive: 0x2a0802, emissiveIntensity: 0.6, flatShading: true });
+    const spMat = frost ? mat({ color: 0x2f5f8c, roughness: 0.2, metalness: 0.1, emissive: 0x08284a, emissiveIntensity: 0.4, flatShading: true }) /* Godot Overworld._stone_mat (frost) */ : mat({ color: 0xffffff, roughness: 0.85, emissive: 0x2a0802, emissiveIntensity: 0.6, flatShading: true });
     const rkMat = frost ? mat({ color: 0xffffff, roughness: 0.6, flatShading: true }) : mat({ color: 0xffffff, roughness: 0.9, flatShading: true });
-    instancePrim(P, new t3.Xa(1, 1, 6), spMat, spires, frost ? [0x9cc4e0, 0x7fa9c9, 0xb8d8ee, 0x6d93b3] : [0x2a1f1c, 0x1f1715, 0x34241f, 0x3d2a22]);
-    instancePrim(P, new t3.Qa(1, 0), rkMat, rocks.concat(lowRocks), frost ? [0x55657a, 0x6a7d92, 0x4a586b] : [0x2b211e, 0x3a2b25, 0x241b19]);
+    instancePrim(P, new t3.Xa(1, 1, 6), spMat, spires, frost ? undefined : [0x2a1f1c, 0x1f1715, 0x34241f, 0x3d2a22]);
+    if (!frost) instancePrim(P, new t3.Qa(1, 0), rkMat, rocks.concat(lowRocks), [0x2b211e, 0x3a2b25, 0x241b19]);
 
     // ---- landmarks (Misty's scenery GLBs, outside the walls or as obstacles)
     const gx = (x) => (frost ? x : -x);
@@ -375,7 +402,32 @@
     // ---- forests + boulder fields (scatter)
     const glbTrees = [], glbTrees2 = [], glbRocks = [], pines = [], deadTrees = [], fieldRocks = [];
     let near = 0;
-    for (let i = 0; i < 2600; i++) {
+    const rockIce = [], rockRune = [];
+    if (frost) { // v12.08 parity: Overworld._build_forest / _scatter_ok. 64 snowy pines (f_pine_a / f_pine_b, 7 / 6 m x 0.85-1.25, radius 1.0) then 24 rocks (f_ice_rock / f_rune_stone, 2.6 / 3.4 m, radius 1.4); keep-out = river, ridges, lair wall, paths, clearings (+5 m margin), other blockers, exploration circles
+      const okG = (x, z, radius) => {
+        const cl = 5 + radius;
+        if (Math.abs(z - riverZ(x)) < L.river.hw + cl) return false;
+        for (const pl of L.ridge) if (polyDist(x, z, pl) < L.ridgeR + cl) return false;
+        if (Math.hypot(x, z) < L.lair.r1 + cl) return false;
+        for (const pl of L.paths) if (polyDist(x, z, pl) < 2.5 + cl) return false;
+        if (polyDist(x, z, L.lairPath) < 2.5 + cl) return false;
+        for (const k in L.locs) { const l = L.locs[k]; if (Math.hypot(x - l.x, z - l.z) < l.clear + cl) return false; }
+        for (const c of S.circles) if (Math.hypot(x - c.x, z - c.z) < c.r + radius + 1.2) return false;
+        for (const c of S.excl || []) if (Math.hypot(x - c.x, z - c.z) < c.r + radius) return false;
+        return true;
+      };
+      const treeH = [7.0, 6.0], rockH = [2.6, 3.4], nTrees = 64, total = nTrees + 24;
+      let placed = 0, tries = 0;
+      while (placed < total && tries < total * 60) {
+        tries++;
+        const x = rr(b.x0 + 6, b.x1 - 6), z = rr(b.z0 + 6, b.z1 - 6), isTree = placed < nTrees, radius = isTree ? 1.0 : 1.4;
+        if (!okG(x, z, radius)) continue;
+        const idx = rnd() < 0.5 ? 0 : 1, it = { x, z, h: (isTree ? treeH[idx] : rockH[idx]) * rr(0.85, 1.25), ry: rr(0, TAU) };
+        (isTree ? (idx ? glbTrees2 : glbTrees) : (idx ? rockRune : rockIce)).push(it);
+        addCircle(x, z, radius); placed++;
+      }
+    }
+    for (let i = 0; i < (frost ? 0 : 2600); i++) {
       const x = rr(b.x0 + 2, b.x1 - 2), z = rr(b.z0 + 2, b.z1 - 2);
       // denser towards the walls, sparser in the open middle of each zone
       const edgeD = Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z);
@@ -411,8 +463,8 @@
       instanceGLB(P, 'ruined_temple', temples);
     }
     instancePrim(P, new t3.Qa(1, 0), rkMat, fieldRocks, frost ? [0x5d6e84, 0x75889e] : [0x2e2420, 0x3b2c26]);
-    for (let i = 0; i < 26; i++) { const x = rr(b.x0 + 4, b.x1 - 4), z = rr(b.z0 + 4, b.z1 - 4); if (free(x, z, 1.2)) { glbRocks.push({ x, z, h: rr(1.6, 2.8), ry: rr(0, TAU) }); addCircle(x, z, 1.3); } }
-    instanceGLB(P, frost ? 'f_ice_rock' : 'f_lava_rock', glbRocks);
+    for (let i = 0; i < (frost ? 0 : 26); i++) { const x = rr(b.x0 + 4, b.x1 - 4), z = rr(b.z0 + 4, b.z1 - 4); if (free(x, z, 1.2)) { glbRocks.push({ x, z, h: rr(1.6, 2.8), ry: rr(0, TAU) }); addCircle(x, z, 1.3); } }
+    if (frost) { instanceGLB(P, 'f_ice_rock', rockIce); instanceGLB(P, 'f_rune_stone', rockRune); } else instanceGLB(P, 'f_lava_rock', glbRocks);
     if (frost) {
       const lo = [], hi = [], tr = [];
       for (const p of pines) { const w = p.h * 0.24; tr.push({ x: p.x, y: 0.6, z: p.z, sx: 0.28, sy: 1.2, sz: 0.28 }); lo.push({ x: p.x, y: 1 + p.h * 0.3, z: p.z, sx: w * 1.25, sy: p.h * 0.6, sz: w * 1.25, ry: rr(0, TAU) }); hi.push({ x: p.x, y: 1 + p.h * 0.62, z: p.z, sx: w * 0.85, sy: p.h * 0.5, sz: w * 0.85, ry: rr(0, TAU) }); }
