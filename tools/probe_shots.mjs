@@ -18,12 +18,27 @@ await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 120000);
 await pg.evaluate(() => TVex.launch('frost'));
 await until(pg, () => !TVex.inKeep() && TVw.state.on && TVex.explore() && TVex.explore().built && TV.state === 'play' && !TV.cine && !!TVw.state.target, 360000); await sleep(2000);
 if (process.env.NOCLEAR) await pg.evaluate(() => { TVx.clr.enabled = false; });
+
+const camProbe = (tag) => pg.evaluate((t) => {
+  const P = TVw.state.P.position, h = TVfx.hero().root, c = TV3.f.position, C = TVx.cam;
+  const hm = [h.position.x - P.x, h.position.z - P.z], cm = [c.x - P.x, c.z - P.z];
+  const dir = new h.position.constructor(0, 0, -1).applyQuaternion(TV3.f.quaternion);
+  const toHero = [hm[0] - cm[0], hm[1] - cm[1]];
+  const ang = (a, b) => Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
+  const heroFace = [Math.sin(h.rotation.y), Math.cos(h.rotation.y)];
+  return { tag: t, hero: hm.map((v) => +v.toFixed(2)), cam: cm.map((v) => +v.toFixed(2)), camY: +c.y.toFixed(2), heroYaw: +h.rotation.y.toFixed(3), sYaw: +C.sYaw.toFixed(3), yaw: +C.yaw.toFixed(3), clear: +C.clear.toFixed(3), clearGoal: +C.clearGoal.toFixed(3), hit: +C.hit.toFixed(2), sDist: +C.sDist.toFixed(2), sPitch: +C.sPitch.toFixed(3), mode: TVex.state.cam.mode, blend: +TVex.state.cam.blend.toFixed(2),
+    // angle between lens->hero and the hero's facing: ~180 deg = lens in front of the hero (hero faces camera), ~0 = lens behind her
+    lensVsFaceDeg: +(ang([dir.x, dir.z], heroFace) * 180 / Math.PI).toFixed(1),
+    armFromHeroToCam: +Math.hypot(toHero[0], toHero[1]).toFixed(2), circles: TVw.state.circles.length };
+}, tag).then((o) => console.log('PROBE', JSON.stringify(o)));
+
+await until(pg, () => !!(TVex.explore() && TVex.explore().data), 240000);
 const lm = await pg.evaluate(() => { const D = TVex.explore().data, f = (k, id) => D[k].find((q) => q.id === id), L = TVw.state.lay.locs; return { ymir: f('landmarks', 'lm_ymir'), gate: f('gates', 'gate_inferno'), west: f('gates', 'gate_west_pocket'), lair: D.god_lairs[0], trial: D.trial }; });
 const settle = (ms) => until(pg, () => false, ms);
 for (const s of WANT) {
-  if (s === 'snow') { await pg.evaluate((p) => TVex.place(p.x + 26, p.z + 6, p.x, p.z), lm.ymir); await settle(3000); await shot('10_snow'); await info('snow'); }
+  if (s === 'snow') { await pg.evaluate((p) => TVex.place(p.x + 26, p.z + 6, p.x, p.z), lm.ymir); await settle(3000); await shot('10_snow'); await info('snow'); await camProbe('10'); }
   if (s === 'gate') { await pg.evaluate((p) => TVex.place(p.x - 10, p.z, p.x, p.z), lm.gate); await settle(2500); await shot('12_gate'); await info('gate'); }
-  if (s === 'trial') { await pg.evaluate((p) => TVex.place(p.x + 12, p.z + 12, p.x, p.z), lm.trial); await settle(3000); await shot('14_trial'); await info('trial'); }
+  if (s === 'trial') { await pg.evaluate((p) => TVex.place(p.x + 12, p.z + 12, p.x, p.z), lm.trial); await camProbe('14-placed'); await settle(3000); await shot('14_trial'); await info('trial'); await camProbe('14'); }
   if (s === 'lair') {
     await pg.evaluate((p) => TVex.place(p.x, p.z - 4, p.x, p.z), lm.west); await settle(600); await pg.evaluate(() => TVex.godPower('ymir'));
     await until(pg, () => TVex.explore().save.has('gates', 'gate_west_pocket'), 8000);

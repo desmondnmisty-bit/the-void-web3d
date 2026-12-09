@@ -134,8 +134,12 @@ ok('walked into the lair, realm boss up', true, await pg.evaluate(() => TV.boss.
 await sleep(1200); await pg.screenshot({ path: OUT + 'w08_frost_boss.png' });
 ok('boss fight keeps the lair clamp (radius 19)', await pg.evaluate(async () => { if (TVw.active()) return false; clearInterval(window.__ap); const h = TVfx.hero(); h.root.position.set(0, 0, 17); for (let i = 0; i < 40; i++) { TVw.dbg.steer(0, 1); await new Promise((r) => setTimeout(r, 50)); } TVw.dbg.steer(null); const p = h.root.position; return Math.hypot(p.x, p.z) < 19.6; }));
 await pg.evaluate(AUTOPILOT);
+// Round 4 (c): the autopilot keeps steering while the realm switches, so it could walk the hero off the Inferno gate before the check below (flaky).
+// Record the hero's map position on the first poll that sees Inferno, then stop the autopilot so the check reads the arrival position.
+await pg.evaluate(() => { window.__infGate = null; clearInterval(window.__infWatch); window.__infWatch = setInterval(() => { if (window.__infGate === null && TV.realmKey === 'inferno' && TVw.state.on && TVw.state.target === 'arena1' && !TV.cine) { window.__infGate = TVw.dbg.where().hero; clearInterval(window.__ap); } }, 20); });
 await until(pg, () => { if (TV.boss && TV.boss.alive && !TV.cine) TV.boss.hp = 0; return TV.realmKey === 'inferno' && TVw.state.target === 'arena1' && !TV.cine; }, 900000);
-ok('Inferno overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); return w.on && w.realm === 'inferno' && Math.abs(w.hero.z - 146) < 0.5; }));
+await pg.evaluate(() => { clearInterval(window.__ap); clearInterval(window.__infWatch); TVw.dbg.steer && TVw.dbg.steer(null); });
+ok('Inferno overworld on, hero at the gate', await pg.evaluate(() => { const w = TVw.dbg.where(); const h = window.__infGate || w.hero; console.log('inferno gate hero', JSON.stringify({ arrival: window.__infGate, now: w.hero })); return w.on && w.realm === 'inferno' && Math.abs(h.z - 146) < 0.5; }));
 const lay2 = await pg.evaluate(() => { const S = TVw.state, bad = []; const test = (x, z, tag) => { const h = TV3.P(); const e = { x: x + h.position.x, z: z + h.position.z }; TVw.collide(e, 0.5); if (Math.hypot(e.x - h.position.x - x, e.z - h.position.z - z) > 0.05) bad.push(tag + ' ' + x.toFixed(1) + ',' + z.toFixed(1)); }; for (const pl of S.lay.paths) for (let i = 0; i < pl.length - 1; i++) { const [ax, az] = pl[i], [bx, bz] = pl[i + 1], L = Math.hypot(bx - ax, bz - az); for (let s = 0; s <= L; s += 1) test(ax + (bx - ax) * s / L, az + (bz - az) * s / L, 'path'); } return { n: bad.length, bad: bad.slice(0, 10) }; });
 ok('inferno: all paths walkable', lay2.n === 0, JSON.stringify(lay2));
 await pg.screenshot({ path: OUT + 'w09_inferno_gate.png' });
