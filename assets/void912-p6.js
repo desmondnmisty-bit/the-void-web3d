@@ -340,6 +340,25 @@
     const bxs = window.TVex && TVex.armBoxes ? TVex.armBoxes() : null; // exploration gate seals / vaults: Godot StaticBody3D boxes (void1208-explore.js dyn list), swept by the same lens sphere
     if (bxs) for (const bx of bxs) {
       const cs = Math.cos(bx.yaw), sn = Math.sin(bx.yaw), rx = ox - bx.x, rz = oz - bx.z, lx = rx * cs - rz * sn, lz = rx * sn + rz * cs, ldx = dx * cs - dz * sn, ldz = dx * sn + dz * cs;
+      if (bx.top !== undefined) {
+        // round 6 item 3: finite-height box (pocket / trial ring walls, top 4.8): Godot SpringArm3D sweeps a sphere, so the lens can slip over the
+        // top edge / corner. The expanded-AABB slab test counts the square corner and stopped the shot 11 arm at 8.28 m; Godot's cast is 11.00 m.
+        // Distance from the lens centre to the box is convex along the arm: ternary-search its minimum, then bisect the first contact.
+        const R = CAM.collisionRadius, yb = bx.bottom !== undefined ? bx.bottom : -0.2, yt = bx.top;
+        const dist = (t) => {
+          const qx0 = lx + ldx * t, qz0 = lz + ldz * t, qy = py + dy * t;
+          const qx = Math.max(Math.abs(qx0) - bx.hw, 0), qz = Math.max(Math.abs(qz0) - bx.hd, 0), qyv = Math.max(yb - qy, 0, qy - yt);
+          return Math.sqrt(qx * qx + qz * qz + qyv * qyv);
+        };
+        if (dist(0) <= R) continue; // pivot already inside (Godot excludes the starting overlap)
+        let lo = 0, hi = best;
+        for (let k = 0; k < 40; k++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (dist(m1) < dist(m2)) hi = m2; else lo = m1; }
+        if (dist((lo + hi) / 2) > R) continue;
+        let a = 0, b2 = (lo + hi) / 2;
+        for (let k = 0; k < 30; k++) { const m = (a + b2) / 2; if (dist(m) <= R) b2 = m; else a = m; }
+        if (b2 < best) best = b2;
+        continue;
+      }
       const ex = bx.hw + CAM.collisionRadius, ez = bx.hd + CAM.collisionRadius; if (Math.abs(lx) < ex && Math.abs(lz) < ez) continue; // pivot already inside
       let t0 = 0, t1 = best, okb = true;
       for (const [o, d, e] of [[lx, ldx, ex], [lz, ldz, ez]]) {

@@ -577,7 +577,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     const t3 = T3(), D = K().explore, w = W().state; if (!D) return;
     const tun = D.tuning || {};
     const ex = S.ex = {
-      built: true, data: D, P, nodes: {}, gates: {}, braziers: {}, campLive: {}, pocketCircles: {}, campsCleared: {}, totemsUsed: {}, elite: null, eliteAggro: false, eliteSeg: 0, elitePos: null, eliteDefeated: false,
+      built: true, data: D, P, nodes: {}, gates: {}, braziers: {}, campLive: {}, pocketCircles: {}, ringBoxes: [], campsCleared: {}, totemsUsed: {}, elite: null, eliteAggro: false, eliteSeg: 0, elitePos: null, eliteDefeated: false,
       trialEnemies: [], vaults: {}, dyn: [], crate: null, steam: [], escort: [], choices: {}, prompt: '', act: null, wasRoam: false, respawnPending: false, t: 0,
       streamR: tun.stream_radius ?? 42, despawnR: tun.despawn_radius ?? 55, discoverR: tun.discover_radius ?? 16, interactR: tun.interact_radius ?? 2.6, gateHintR: 6, respawnDelay: tun.checkpoint_respawn_delay ?? 1.6, leash: tun.trial_leash_radius ?? 26, clearingMargin: 10,
       save: exSave('frost'), runIndex: gameSave().runs | 0, keepMode: !!(S.hub && S.hub.inExpedition), futureExits: [],
@@ -631,7 +631,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       const pid = d.id; pz.on.changed = (lit) => lit.forEach((on, i) => setBrazier(`${pid}_${i}`, on)); pz.on.solved = () => { ex.save.add('puzzles', pid); openVault(pid, true); sfx('victory'); toast('The vault opens', 0xffd973); if (d.solved_text) toast(d.solved_text, ICE); };
     }
     // pockets + gates
-    for (const d of D.pockets || []) { const r = node(d.id, d.x, d.z); const c0 = W().state.circles.length; ringWalls(d.x, d.z, d.radius, d.opening_yaw, d.opening_half, r, 5.0); ex.pocketCircles[d.id] = W().state.circles.slice(c0); }
+    for (const d of D.pockets || []) { const r = node(d.id, d.x, d.z); const c0 = W().state.circles.length; ringWalls(d.x, d.z, d.radius, d.opening_yaw, d.opening_half, r, 5.0); ex.pocketCircles[d.id] = W().state.circles.slice(c0).concat(ex.ringBoxes.splice(0)); }
     for (const d of D.gates || []) {
       const r = node(d.id, d.x, d.z); r.rotation.y = d.yaw || 0; const wdt = d.width || 4, exit = d.kind === 'realm_exit', h = exit ? 9 : 5;
       const molten = d.style === 'molten' || d.style === 'magma_vent';
@@ -715,9 +715,10 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
   function ringWalls(cx, cz, radius, yaw, half, parent, h) {
     for (const s of ringSegments(cx, cz, radius, yaw, half)) {
       const m = mesh(box(s.len, h, 1.2), S.ex.stoneM, s.x - parent.position.x, h / 2 - 0.2, s.z - parent.position.z, parent); m.rotation.y = s.yaw;
-      // Godot BoxShape3D (len x h x 1.4): a row of circles along the segment
-      const n = Math.max(2, Math.ceil(s.len / 1.1)), c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
-      for (let i = 0; i < n; i++) { const lx = -s.len / 2 + (i + 0.5) * s.len / n; addCircle(s.x + lx * c, s.z - lx * sn, 0.75); }
+      // Godot BoxShape3D (len x h x 1.4): one oriented box per segment (round 6 item 3: the old row of r 0.75 circles bulged past the box
+      // corners, pushing the hero further out at shot 11 and blocking the lens at the -1.75 clear-view swing that Godot takes).
+      // top = collider top in world y: box centre y = h/2 - 0.2, so top = h - 0.2 (Godot _ring_walls)
+      const bx = { kind: 'box', x: s.x, z: s.z, hw: s.len / 2, hd: 0.7, yaw: s.yaw, on: true, ring: true, top: h - 0.2 }; S.ex.dyn.push(bx); if (S.ex.ringBoxes) S.ex.ringBoxes.push(bx);
     }
   }
   function refreshCache(id) { const r = S.ex.nodes[id]; if (!r) return; const opened = S.ex.save.has('caches', id); if (r.userData.glow) r.userData.glow.visible = !opened; r.scale.set(1, opened ? 0.55 : 1, 1); }
@@ -1148,7 +1149,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     for (const pk of ex.data.pockets || []) {
       if (Math.hypot(pk.x - d.x, pk.z - d.z) > 0.5) continue;
       const r = ex.nodes[pk.id]; if (r) r.visible = !on;
-      for (const c of ex.pocketCircles[pk.id] || []) { if (on) { if (c.__r0 === undefined) c.__r0 = c.r; c.r = -1000; } else if (c.__r0 !== undefined) { c.r = c.__r0; delete c.__r0; } }
+      for (const c of ex.pocketCircles[pk.id] || []) { if (c.ring) { c.on = !on; continue; } if (on) { if (c.__r0 === undefined) c.__r0 = c.r; c.r = -1000; } else if (c.__r0 !== undefined) { c.r = c.__r0; delete c.__r0; } }
     }
   }
   // Lair fight direction (Godot RunDirector._god_lair_fight): the ridge (z ~ 40) runs just north of the west pocket
@@ -1161,7 +1162,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     const h = FX().hero(), b = TV().boss;
     // Godot keeps the HUD up through the lair fight; the bundle's boss intro hides #hud and never restores it for this fight, so it comes back as soon as the intro cinematic ends
     { const hd = $('hud'), L = TV(); if (hd && !L.cine && L.state === 'play' && hd.classList.contains('hidden')) hd.classList.remove('hidden'); }
-    if (h && Math.abs(h.root.position.x) < 0.01 && Math.abs(h.root.position.z - 10) < 0.01) { h.root.position.z = -10; h.root.rotation.y = 0; h.facing = 0; }
+    if (h && Math.abs(h.root.position.x) < 0.01 && Math.abs(h.root.position.z - 10) < 0.01) { h.root.position.z = -10; h.root.rotation.y = Math.PI; h.facing = Math.PI; } // round 6 item 4: Godot sets rotation.y 0 right after respawn, but respawn leaves _facing = PI and rotation.y lerps back to PI (probe R6POSE 25 rot_y -3.142: hero faces the lens south of her)
     const x = X(); if (x && x.cam && !lairCamSet) { lairCamSet = true; x.cam.yaw = x.cam.sYaw = Math.PI; } // lens south of the hero (Godot: follow yaw = hero yaw + PI)
     if (b && b.root && Math.abs(b.root.position.x) < 0.01 && Math.abs(b.root.position.z + 8) < 0.01) b.root.position.z = 8;
   }
@@ -1183,7 +1184,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       setLairArena(id, true);
       lairRig = true; lairCamSet = false;
       rigIv = setInterval(lairRigTick, 16);
-      const h = f.hero(); if (h) { h.alive = true; h.hp = Math.max(h.hp, f.maxHp() * 0.6); h.root.position.set(0, 0, -10); h.root.rotation.y = 0; h.facing = 0; }
+      const h = f.hero(); if (h) { h.alive = true; h.hp = Math.max(h.hp, f.maxHp() * 0.6); h.root.position.set(0, 0, -10); h.root.rotation.y = Math.PI; h.facing = Math.PI; } // round 6 item 4: Godot lair hero ends facing the lens (rotation.y PI)
       await api.we(false);
       r = await api.kt(def, '');
     } catch (e) { if (e === api.Q) r = 'quit'; else console.warn('[TVex] lair fight failed', e); }
