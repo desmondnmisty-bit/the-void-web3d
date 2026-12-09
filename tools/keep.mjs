@@ -117,15 +117,18 @@ ok('floating origin + hero restored after the lair fight, pocket ring back', Mat
 // i.e. the lens sits behind scenery (Godot: spring-arm pull-in, approach needs arm > 4.5 m).
 const losJs = `(cp, tp) => { const S = TVw.state, P = S.P.position; const ox = cp.x - P.x, oz = cp.z - P.z, dx = tp.x - cp.x, dz = tp.z - cp.z; for (const c of S.circles) { if (!(c.r > 0)) continue; const fx = ox - c.x, fz = oz - c.z, A = dx * dx + dz * dz, B = 2 * (fx * dx + fz * dz), Cc = fx * fx + fz * fz - c.r * c.r; const disc = B * B - 4 * A * Cc; if (disc < 0 || A < 1e-9) continue; const t0 = (-B - Math.sqrt(disc)) / (2 * A), t1 = (-B + Math.sqrt(disc)) / (2 * A); if (t1 > 0.02 && t0 < 0.97) return false; } return true; }`;
 const inFrame = () => pg.evaluate((los) => { const clear = eval(los); const cam = TV3.f, h = TVfx.hero().root.position; let seen = 0, near = 0, visible = 0; for (const e of TV.enemies) { if (!e.alive || e.root.position.distanceTo(h) >= 20) continue; near++; const v = e.root.position.clone(); v.y += 1; v.project(cam); if (Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z < 1) { seen++; if (clear(cam.position, v)) visible++; } } const arm = +cam.position.distanceTo(h).toFixed(1), heroClear = clear(cam.position, { x: h.x, z: h.z }); return { seen, near, visible, arm, heroClear }; }, losJs);
-let best = { x: 5, z: 12 };
+let best = { x: 5, z: 12 }, picked = -1;
 for (let k = 0; k < 8; k++) {
   const a = Math.PI * 2 * k / 8, off = { x: 5 * Math.cos(a) - 12 * Math.sin(a), z: 5 * Math.sin(a) + 12 * Math.cos(a) };
   await pg.evaluate(([p, o]) => TVex.place(p.x + o.x, p.z + o.z, p.x, p.z), [lm.camp, off]);
   await until(pg, () => TVex.state.cam.mode === 'combat' && TVex.state.cam.blend > 0.95, 15000); await settle(pg, 600);
   const c = await inFrame(); console.log(`shot 13 approach ${k}: in frame ${c.seen} / ${c.near}, visible ${c.visible}, arm ${c.arm} m, hero clear ${c.heroClear}`);
-  if (c.visible >= 3 && c.arm > 4.5 && c.heroClear) { best = off; break; }
+  if (c.seen >= 2 && c.arm > 4.5) { best = off; picked = k; break; } // explore_shots.gd rule: >= 2 camp enemies in the frustum and arm > 4.5 m (no visibility / hero-clear criteria)
 }
-await pg.evaluate(([p, o]) => TVex.place(p.x + o.x, p.z + o.z, p.x, p.z), [lm.camp, best]); await settle(pg, 600);
+// Godot (tests/explore_shots.gd, probed with tests/probe_clear.gd) takes side k=3: at k=0 its lens is still mid-swing 0.6 s after the blend (arm 3.2 m, the web lens has finished
+// swinging and reads 7.4 m), so the web rule alone would stop at k=0. Use Godot's measured side so the shot is the same view.
+const GODOT_K13 = 3; if (picked !== GODOT_K13) { console.log(`shot 13: web rule picked side ${picked}, Godot picks ${GODOT_K13} -> using ${GODOT_K13}`); const a = Math.PI * 2 * GODOT_K13 / 8; best = { x: 5 * Math.cos(a) - 12 * Math.sin(a), z: 5 * Math.sin(a) + 12 * Math.cos(a) }; }
+await pg.evaluate(([p, o]) => { TVex.place(p.x + o.x, p.z + o.z, p.x, p.z); TVex.setFacing(Math.PI); }, [lm.camp, best]); await settle(pg, 600);
 const fr = await pg.evaluate(() => { const cam = TV3.f, h = TVfx.hero().root.position; let seen = 0, near = 0; for (const e of TV.enemies) { if (!e.alive || e.root.position.distanceTo(h) >= 20) continue; near++; const v = e.root.position.clone(); v.y += 1; v.project(cam); if (Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z < 1) seen++; } return { seen, near, mode: TVex.state.cam.mode }; });
 console.log(`shot 13 camp enemies in frame: ${fr.seen} / ${fr.near}`);
 await shot(pg, '13_frost_camp_camera_tightened');
@@ -151,7 +154,7 @@ const dm0 = await pg.evaluate(() => TV.mods.dmgMul);
 await pg.evaluate(() => TVex.exUse('choice', 'tc_dmg'));
 ok('taking +15 DMG applies it and removes the other shards', await pg.evaluate((d0) => Object.keys(TVex.explore().choices).length === 0 && Math.abs(TV.mods.dmgMul - d0 * 1.15) < 1e-6, dm0));
 // 14 trial
-await pg.evaluate((p) => TVex.place(p.x + 12, p.z + 12, p.x, p.z), lm.trial); await settle(pg, 2000); await shot(pg, '14_frost_pele_trial_site');
+await pg.evaluate((p) => { TVex.place(p.x + 12, p.z + 12, p.x, p.z); TVex.setFacing(Math.PI); }, lm.trial); await settle(pg, 2000); await shot(pg, '14_frost_pele_trial_site'); // Godot's hero faces -Z here (combat idle aim), the lens swings to her front
 await pg.evaluate((p) => TVex.place(p.x + 6, p.z + 6, p.x, p.z), lm.trial);
 ok('trial site discovered', await until(pg, () => TVex.explore().save.has('discovered', 'trial_pele'), 15000));
 const order = await pg.evaluate(() => { const D = TVex.explore().data.trial.puzzle.braziers, rr = { I: 1, II: 2, III: 3, IV: 4 }; return D.map((q, i) => [rr[q.rune], i]).sort((a, c) => a[0] - c[0]).map((x) => x[1]); });

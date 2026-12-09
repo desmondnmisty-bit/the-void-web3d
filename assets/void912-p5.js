@@ -462,7 +462,7 @@
     hitGlowRatio: 0.36 / 0.52, hitVigRatio: 0.14 / 0.28,
     contrast: 1.12, saturation: 1.10, idleSeconds: 3.5,
   };
-  const A = { combat: false, idle: 0, flashLeft: 0, flashOn: false, baseBloom: null, baseRimI: null, realm: null, rimBase: null, flashes: 0, maxVis: 0 };
+  const A = { combat: false, idle: 0, flashLeft: 0, flashOn: false, baseBloom: null, baseVig: 1, baseRimI: null, realm: null, rimBase: null, flashes: 0, maxVis: 0 };
   function setCombat(on) {
     A.combat = on; A.idle = on ? ATMO.idleSeconds : 0;
     applyLight(); applySnow();
@@ -483,7 +483,8 @@
     const f = FX(); if (!f) return;
     if (A.baseBloom === null) A.baseBloom = f.bloom.strength;
     f.bloom.strength = A.baseBloom * (1 + (hit ? ATMO.hitGlowRatio : 0));
-    f.post.uniforms.vig.value = Math.min(1.3, 1 + (hit ? ATMO.hitVigRatio : 0));
+    // the realm's own look (Frostreach FROST_LOOK: vignette 0) is the base; the hit pulse adds on top of it
+    f.post.uniforms.vig.value = Math.min(1.3, A.baseVig + (hit ? ATMO.hitVigRatio : 0));
   }
   function flash(dur = 0.12) { applyFlash(true); A.flashLeft = Math.max(0, dur); A.flashOn = true; A.flashes++; A.lastFlash = dur; if (A.flashLeft <= 0) restoreFlash(); }
   function restoreFlash() { A.flashOn = false; A.flashLeft = 0; applyFlash(false); }
@@ -492,7 +493,11 @@
     if (r === A.realm) return;
     A.realm = r; A.rimBase = f.realm[r] ? f.realm[r].rim : null;
     const u = f.post.uniforms;
-    if (u.con) { u.con.value = r === 'frost' ? ATMO.contrast : 1; u.sat.value = r === 'frost' ? ATMO.saturation : 1; }
+    // FROST_LOOK (void1208-explore.js, applied to the realm def by the bundle's realm switch) wins over the old v9.12 ATMO grade
+    const rl = f.realm[r] || {}, fr = r === 'frost';
+    if (u.con) { u.con.value = fr ? (rl.con != null ? rl.con : ATMO.contrast) : 1; u.sat.value = fr ? (rl.sat != null ? rl.sat : ATMO.saturation) : 1; }
+    A.baseVig = fr && rl.vig != null ? rl.vig : 1;
+    if (!A.flashOn) { A.baseBloom = f.bloom.strength; f.post.uniforms.vig.value = A.baseVig; }
     applyLight(); applySnow();
   }
   function atmoTick(real, scaled) {
