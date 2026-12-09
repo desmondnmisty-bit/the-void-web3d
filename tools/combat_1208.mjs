@@ -1,7 +1,7 @@
 // Web parity check for Misty's VoidPlayerController + EnemyDummy3D (void-combat-1208).
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8831/index.html';
-const OUT = '/workspace/void_combat_1208/shots/web/';
+const OUT = process.env.OUT || '/workspace/void_combat_1208/shots/web/';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--no-sandbox'] });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = []; let pass = 0, fail = 0;
