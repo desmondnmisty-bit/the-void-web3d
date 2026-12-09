@@ -1126,6 +1126,18 @@
       for (const c of ex.pocketCircles[pk.id] || []) { if (on) { if (c.__r0 === undefined) c.__r0 = c.r; c.r = -1000; } else if (c.__r0 !== undefined) { c.r = c.__r0; delete c.__r0; } }
     }
   }
+  // Lair fight direction (Godot RunDirector._god_lair_fight): the ridge (z ~ 40) runs just north of the west pocket
+  // (altar z 26); the default rig puts the hero 10 m north (z 36) with the lens behind the hero inside the ridge
+  // spires. Mirror the rig along Z: hero 10 m south of the altar (z 16) facing north toward Kryos-Vane, lens south.
+  // kt() places the hero at (0,0,10) and the boss at (0,0,-8) before its first await, so a watcher mirrors them.
+  let lairRig = false, lairCamSet = false;
+  function lairRigTick() {
+    if (!lairRig) return;
+    const h = FX().hero(), b = TV().boss;
+    if (h && Math.abs(h.root.position.x) < 0.01 && Math.abs(h.root.position.z - 10) < 0.01) { h.root.position.z = -10; h.root.rotation.y = 0; h.facing = 0; }
+    const x = X(); if (x && x.cam && !lairCamSet) { lairCamSet = true; x.cam.yaw = x.cam.sYaw = Math.PI; } // lens south of the hero (Godot: follow yaw = hero yaw + PI)
+    if (b && b.root && Math.abs(b.root.position.x) < 0.01 && Math.abs(b.root.position.z + 8) < 0.01) b.root.position.z = 8;
+  }
   async function godLairFight(id) {
     const ex = S.ex, api = S.hub; if (!ex || !ex.built || !api || lairBusy) return;
     const d = (ex.data.god_lairs || []).find((q) => q.id === id); if (!d || ex.save.has('lairs', id)) return;
@@ -1136,20 +1148,23 @@
     const anchor = { x: -w.state.P.position.x, z: -w.state.P.position.z };
     const idx = Math.max(0, window.TVfg && TVfg.GODS ? TVfg.GODS.findIndex((g) => g.key === d.god) : 0);
     const def = window.TVfg ? TVfg.build(idx) : api.$e.colossus;
-    let r = 'abort';
+    let r = 'abort', rigIv = 0;
     try {
       await api.we(true);
       api.vt(); try { despawnStreamed(); } catch (_) {}
       w.recenter(d.x, d.z);
       setLairArena(id, true);
-      const h = f.hero(); if (h) { h.alive = true; h.hp = Math.max(h.hp, f.maxHp() * 0.6); h.root.position.set(0, 0, 10); h.root.rotation.y = Math.PI; h.facing = Math.PI; }
-      snapCam(0);
+      lairRig = true; lairCamSet = false;
+      rigIv = setInterval(lairRigTick, 16);
+      const h = f.hero(); if (h) { h.alive = true; h.hp = Math.max(h.hp, f.maxHp() * 0.6); h.root.position.set(0, 0, -10); h.root.rotation.y = 0; h.facing = 0; }
       await api.we(false);
       r = await api.kt(def, '');
     } catch (e) { if (e === api.Q) r = 'quit'; else console.warn('[TVex] lair fight failed', e); }
     if (r === 'clear') { ex.save.add('lairs', id); if (L.beaten && !L.beaten.includes(def.id)) L.beaten.push(def.id); }
     await api.we(true);
     api.vt();
+    clearInterval(rigIv);
+    lairRig = false;
     w.recenter(anchor.x, anchor.z);
     setLairArena(id, false);
     const h2 = f.hero(); if (h2 && returnMap) { h2.alive = true; h2.root.position.set(returnMap.x + w.state.P.position.x, 0, returnMap.z + w.state.P.position.z); }
