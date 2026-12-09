@@ -20,6 +20,8 @@ const st = (pg) => pg.evaluate(() => ({ state: TV.state, cine: !!TV.cine, keep: 
 const toastHas = (pg, re) => until(pg, (r) => TVex.state.toasts.some((t) => new RegExp(r).test(t.text)), 15000, re.source);
 const promptIs = (pg, re) => until(pg, (r) => new RegExp(r).test(TVex.prompt()), 15000, re.source);
 const settle = (pg, ms = 1500) => until(pg, () => false, ms);
+// headless swiftshader runs ~1 fps and the game dt is clamped to 0.05 s, so the clear-view smoothing (rate 5/s of game time) needs rendered frames, not wall time
+const camSettle = async (pg) => { const st = () => pg.evaluate(() => { const c = TV3.f.position; return [c.x, c.y, c.z, TVx.cam.clear, TVx.cam.clearGoal]; }), frames = () => pg.evaluate(() => new Promise((r) => { let n = 0; const f = () => (++n >= 3 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); })); let still = 0; for (let k = 0; k < 120; k++) { const a = await st(); await frames(); const b = await st(); const moved = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (moved < 0.02 && Math.abs(b[3] - b[4]) < 0.005) { if (++still >= 2) return k; } else still = 0; } return -1; };
 
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => { if (!sessionStorage.getItem('tvexInit')) { try { localStorage.clear(); } catch (_) {} sessionStorage.setItem('tvexInit', '1'); } window.__tvNoLoot = true; });
@@ -32,23 +34,26 @@ await settle(pg, 2500);
 await pg.evaluate(() => TVex.launch('frost'));
 ok('Frostreach expedition builds', await until(pg, () => !TVex.inKeep() && TVw.state.on && TVex.explore() && TVex.explore().built && TV.state === 'play' && !TV.cine, 180000));
 await settle(pg, 1500);
-const heroAt = () => pg.evaluate(() => { const h = TVfx.hero().root.position, c = TV3.f.position; return { hx: h.x, hz: h.z, cx: c.x, cz: c.z, hit: TVx.cam.hit, clear: TVx.cam.clear, goal: TVx.cam.clearGoal, dist: Math.hypot(c.x - h.x, c.z - h.z) }; });
+// Godot tests/clear_view_test.gd calls arm.force_mode(&"combat"): pin the combat rig so the explore<->combat blend (side 0.18..0.7, arm 11..7)
+// cannot drift between placing the tree and reading the swing (the drift made the tree sit ~0.26 rad off the lens base -> goal -0.35, mid-swing read).
+await pg.evaluate(() => { TVex.cam.enabled = false; TVex.state.cam.mode = 'combat'; TVex.state.cam.blend = 1; });
+const heroAt = () => pg.evaluate(() => { const h = TVfx.hero().root.position, c = TV3.f.position; return { hx: h.x, hz: h.z, cx: c.x, cz: c.z, hit: TVx.cam.hit, clear: TVx.cam.clear, goal: TVx.cam.clearGoal, dist: Math.hypot(c.x - h.x, c.z - h.z), blend: +TVex.state.cam.blend.toFixed(3), mode: TVex.state.cam.mode }; });
 // open ground on the glacial road by the realm gate
 const g = await pg.evaluate(() => { const L = TVw.state.lay.locs.gate; return { x: L.x, z: L.z }; });
-await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500);
+await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500); await camSettle(pg);
 let a1 = await heroAt(); console.log('open ground', JSON.stringify(a1));
 ok('open ground: lens not swung', Math.abs(a1.clear) < 1e-6 && a1.hit >= 6.9, JSON.stringify(a1));
 // a tree-sized circle 2.5 m behind the hero along the lens arm
 const dir = { x: (a1.cx - a1.hx) / a1.dist, z: (a1.cz - a1.hz) / a1.dist };
 await pg.evaluate(([d]) => { const S = TVw.state, P = S.P.position, h = TVfx.hero().root.position; S.circles.push({ x: h.x - P.x + d.x * 2.5, z: h.z - P.z + d.z * 2.5, r: 1.0, __cv: 1 }); }, [dir]);
-await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500);
+await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500); await camSettle(pg);
 let a2 = await heroAt(); console.log('tree behind', JSON.stringify(a2));
 ok('a tree 2.5 m behind: the arm is not a face-filling close-up (>= 5 m)', a2.hit >= 5 && a2.dist >= 4.5, JSON.stringify(a2));
 ok('the lens swung round the hero by >= 0.34 rad and <= 1.75 rad', Math.abs(a2.clear) >= 0.34 && Math.abs(a2.clear) <= 1.751, 'clear=' + a2.clear.toFixed(2));
 ok('control yaw untouched by the swing', await pg.evaluate(() => Math.abs(TVx.cam.sYaw - TVx.cam.yaw) < 0.5));
 await shot(pg, 'cv_swung');
 await pg.evaluate(() => { const S = TVw.state; S.circles = S.circles.filter((c) => !c.__cv); });
-await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500);
+await pg.evaluate((p) => TVex.place(p.x + 6, p.z - 30, p.x, p.z), g); await settle(pg, 2500); await camSettle(pg);
 let a3 = await heroAt(); console.log('cleared', JSON.stringify(a3));
 ok('swings back when the way is clear', Math.abs(a3.clear) < 1e-6 && a3.hit >= 6.9, JSON.stringify(a3));
 await b.close();
