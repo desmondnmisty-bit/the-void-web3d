@@ -16,7 +16,7 @@ await pg.goto(BASE + '?nocold=1&nocut=1'); await pg.waitForFunction(() => !docum
 await pg.evaluate(() => document.querySelector('[data-act=play]').click()); await sleep(700); await pg.click('.hero[data-hero=archer]');
 await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 120000); await sleep(2500);
 await pg.evaluate(() => TVex.launch('frost'));
-await until(pg, () => !TVex.inKeep() && TVw.state.on && TVex.explore() && TVex.explore().built && TV.state === 'play' && !TV.cine && !!TVw.state.target, 180000); await sleep(2000);
+await until(pg, () => !TVex.inKeep() && TVw.state.on && TVex.explore() && TVex.explore().built && TV.state === 'play' && !TV.cine && !!TVw.state.target, 360000); await sleep(2000);
 if (process.env.NOCLEAR) await pg.evaluate(() => { TVx.clr.enabled = false; });
 const lm = await pg.evaluate(() => { const D = TVex.explore().data, f = (k, id) => D[k].find((q) => q.id === id), L = TVw.state.lay.locs; return { ymir: f('landmarks', 'lm_ymir'), gate: f('gates', 'gate_inferno'), west: f('gates', 'gate_west_pocket'), lair: D.god_lairs[0], trial: D.trial }; });
 const settle = (ms) => until(pg, () => false, ms);
