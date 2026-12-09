@@ -16,6 +16,9 @@ for (const s of sizes) {
   pg.on('pageerror', (e) => errors.push(`[${s.n}] ${e.message}`));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push(`[${s.n}] console.error: ${m.text()}`); });
   await pg.goto(BASE + '?nocold=1'); await loaded(pg); await sleep(3000);
+  // Godot's title backdrop (CameraRig MENU) orbits at 0.08 rad per second of its own clock; the shot (tests/probe_title.gd) is taken at clock 3.96 s = camera (19.0, 7, 6.23). The web orbit
+  // runs on wall-clock seconds since page load, so the shot used to show another side of the arena (the near pillar gem filled the frame as a big cyan orb). Pin the same phase.
+  await pg.evaluate(() => { window.TVmenuT = 3.96; }); await sleep(600);
   await pg.screenshot({ path: `${OUT}web_title_${s.n}_${TAG}.png` });
   await pg.goto(BASE + '?nocold=1&auto=archer&nocut=1'); await loaded(pg);
   await pg.waitForFunction(() => TV.state === 'play' && !TV.cine, null, { timeout: 90000 });
