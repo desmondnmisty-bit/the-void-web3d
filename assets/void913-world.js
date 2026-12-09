@@ -262,10 +262,10 @@
   }
   // v12.09 parity: Godot's exact Frostreach scenery (tests/dump_frost_scatter.tscn -> data/frost_scatter.json): pines, rocks, border + ridge cones, lair wall, pillar rings, landmarks, new scenery
   let SCJ = null;
-  try { fetch('./data/frost_scatter.json?v=1209a').then((r) => r.json()).then((j) => { if (SCJ === null) SCJ = j; }).catch(() => {}); } catch (_) {}
+  try { fetch('./data/frost_scatter.json?v=1209b').then((r) => r.json()).then((j) => { if (SCJ === null) SCJ = j; }).catch(() => {}); } catch (_) {}
   function loadScatter() {
     if (SCJ) return SCJ;
-    try { const x = new XMLHttpRequest(); x.open('GET', './data/frost_scatter.json?v=1209a', false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
+    try { const x = new XMLHttpRequest(); x.open('GET', './data/frost_scatter.json?v=1209b', false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
     return SCJ;
   }
   function buildWorld(e, P) {
@@ -276,6 +276,8 @@
     const GX0 = -100, GX1 = 100, GZ0 = -58, GZ1 = 182, GW = GX1 - GX0, GH = GZ1 - GZ0;
     // v12.08 parity: Frostreach ground = Godot Overworld._ground_mat (floor_ice.jpg, world-triplanar scale 0.07 -> one tile per 14.3 m, albedo 0x7f93ae, roughness 0.8)
     const gTex = tex(frost ? 'floor_ice.jpg' : 'floor_lava.jpg', frost ? GW * 0.07 : GW / 9, frost ? GH * 0.07 : GH / 9);
+    // v12.09 parity: Godot's world-triplanar uv is (x, z) * 0.07 from the world origin; the plane's own uv starts at the plane corner, so shift v to land on the same texel (u already lands on a whole tile)
+    if (frost) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
     const gMat = frost ? mat({ map: gTex, color: 0x587ba0, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
     const ground = new t3.X(new t3.eo(GW, GH), gMat); ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, -0.03, (GZ0 + GZ1) / 2); ground.receiveShadow = true; P.add(ground);
     if (!frost) S.pulse.push({ m: gMat, base: 0.55, amp: 0.12 });
