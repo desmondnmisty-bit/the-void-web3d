@@ -1,7 +1,7 @@
 // Headless smoke test for The Void web v9.12.2 (Chrome + SwiftShader). Usage: node tools/smoke.mjs [baseUrl]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:8792/index.html';
-const OUT = '/workspace/void_parity/shots/web/';
+const OUT = (process.env.OUT||'/workspace/void_parity/shots/web/');
 const __nc = (ctx) => ctx.addInitScript(() => { window.__tvwAutowalk = true; window.__tvNoLoot = true; }).then(() => ctx);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 const results = []; const ok = (name, pass, info = '') => { results.push({ name, pass: !!pass, info }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
@@ -51,6 +51,8 @@ ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.ge
 // ---------------------------------------------------------------- 2. start a run (Lyriel), frost idle
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
 await sleep(700); await pg.click('.hero[data-hero=archer]');
+// v12.08: Play lands in THE KEEP (hub); walk out through the Frostreach gate like a player would
+if (await pg.evaluate(() => !!window.TVex && TVex.hubOn())) { await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 300000); await pg.evaluate(() => TVex.launch('frost')); }
 await until(pg, () => TV.state === 'play' && !TV.cine && TV.enemies.length > 0 && document.body.classList.contains('vm-play'), 600000);
 const hud = await pg.evaluate(() => ({ btn: document.getElementById('vmShopBtn')?.textContent, vis: getComputedStyle(document.getElementById('vmHud')).display, shards: document.getElementById('vmShards').textContent }));
 ok('HUD Shop button visible with label "SHOP - TAB" (Misty v12.08)', /^shop - tab$/i.test(hud.btn) && hud.vis !== 'none', JSON.stringify(hud));
@@ -160,7 +162,7 @@ const beats = [];
     await sleep(400);
   }
 }
-const canonLines = JSON.parse((await import('fs')).readFileSync('/workspace/void_godot/data/dialogue.json', 'utf8')).scenes['crate_' + ban.god].lines.map((l) => l[1]);
+const canonLines = JSON.parse((await import('fs')).readFileSync(process.env.DIALOGUE_JSON || '/workspace/void_godot/data/dialogue.json', 'utf8')).scenes['crate_' + ban.god].lines.map((l) => l[1]);
 ok('four canon crate beats (Help, Anger, Sad, Free) shown verbatim', beats.length === 4 && beats.every((b, k) => b.text === canonLines[k]), beats.map((b) => b.text.slice(0, 30)).join(' | '));
 const canon = await pg.evaluate((g) => (window.__canon = null, g), ban.god);
 console.log('BEATS', JSON.stringify(beats));

@@ -1,0 +1,160 @@
+{
+ "_note": "Misty's lore (Dec 8, misty/void_lore_convergence_misty.md), her exact wording. ONE place for names and lore: Godot res://data/lore/void_lore.json and web data/void_lore.json are byte-identical (a test checks). Misty: the final arena is THE CONVERGENCE (not 'The Nexus of Ruin'); the Druid is Rowan Thorne (The Root-Binder). To swap which existing model carries which god name, swap the 'name'/'display'/'lore'/'realm' blocks between rows in 'gods' (the 'key'/'model' stay with the model).",
+ "final_arena": {
+  "name": "THE CONVERGENCE",
+  "art_pending": "[FUSED ART PENDING — Misty]"
+ },
+ "heroes": {
+  "archer": {
+   "name": "Lyriel",
+   "title": "The Rime-Strider",
+   "display": "Lyriel (The Rime-Strider)",
+   "lore": "Last sentinel of the Silver-Bough Canopy bordering Frostreach who left her fallen watchtowers to sever the chains binding Ullr and Ymir."
+  },
+  "orc": {
+   "name": "Varga",
+   "title": "The Ironbound Vanguard",
+   "display": "Varga (The Ironbound Vanguard)",
+   "lore": "Former war-chief of the Cinder-Ash Clans on Inferno's border who abandoned her cold forges and splintered tribes to shatter the crates holding Pele and Sekhmet."
+  },
+  "druid": {
+   "name": "Rowan Thorne",
+   "title": "The Root-Binder",
+   "display": "Rowan Thorne (The Root-Binder)",
+   "lore": "Former Arch-keeper of the Verdant Sanctum who left his rotting grove with his rune-carved ice hammer to decode the chained Void Crates and channel the freed gods' totems."
+  }
+ },
+ "shared_motivation": "After centuries of watching their homelands wither while their gods remained locked inside chained Void Crates, Varga, Lyriel, and Rowan Thorne united at THE KEEP to fight through Frostreach, Inferno, The Blight, and Tartarus and free their gods at last.",
+ "gods": [
+  {
+   "key": "void_god_1",
+   "model": "void_god",
+   "name": "AETHER-VEX, THE UNMAKER",
+   "display": "Aether-Vex, the Unmaker",
+   "realm": "void",
+   "realm_name": "The Void / Convergence",
+   "lore": "The fifth apex god who fuses the remnants of all four realms inside THE CONVERGENCE.",
+   "match": "The triple fusion model (fire-cracked hide, ice shards, horns and a harp from three bosses) is the most fused, apex-looking of the five. Placeholder only: the final arena waits on Misty's new fused art."
+  },
+  {
+   "key": "void_god_2",
+   "model": "void_god_2",
+   "name": "IGNIS-KAEL, THE CINDER SOVEREIGN",
+   "display": "Ignis-Kael, the Cinder Sovereign",
+   "realm": "inferno",
+   "realm_name": "Inferno / Fire",
+   "lore": "Born from the first dying star swallowed by the Void, wielding molten ash and solar wrath.",
+   "match": "Charred rock body split by glowing lava seams: the clearest molten-ash fire god."
+  },
+  {
+   "key": "void_god_3",
+   "model": "void_god_3",
+   "name": "KRYOS-VANE, THE SHATTERED MAW",
+   "display": "Kryos-Vane, the Shattered Maw",
+   "realm": "frost",
+   "realm_name": "Frostreach / Ice",
+   "lore": "A frost-forged titan bound in glacial chains who hunts alongside the Frost Huntress to freeze stray souls.",
+   "match": "Glowing blue ice shell over a black titan body: by far the iciest model."
+  },
+  {
+   "key": "void_god_4",
+   "model": "void_god_4",
+   "name": "MORVATH, THE MIRE-FATHER",
+   "display": "Morvath, the Mire-Father",
+   "realm": "blight",
+   "realm_name": "The Blight / Decay",
+   "lore": "An ancient pestilence deity whose touch turns stone to rot and breeds horned blightspawn.",
+   "match": "Gaunt, horned, ashen-grey demon: the horns fit the horned blightspawn. Close call: no model is green or brown rot."
+  },
+  {
+   "key": "void_god_5",
+   "model": "runebound_abyssal_warden",
+   "name": "VORAG-NUL, THE CHAIN-WARDEN",
+   "display": "Vorag-Nul, the Chain-Warden",
+   "realm": "tartarus",
+   "realm_name": "Tartarus / Abyss",
+   "lore": "Keeper of the deepest abyssal pit who drags fallen warriors into eternal void-shackles.",
+   "match": "The Runebound Abyssal Warden: abyssal, dark plate with purple rune-shackles, and literally a warden."
+  }
+ ],
+ "realm_bosses": {
+  "frost": {
+   "realm_boss": "frostfire_titan",
+   "realm_boss_name": "Frostfire Titan",
+   "realm_boss_note": "main realm boss, dual fire-and-ice phases",
+   "lair": "The Frostfire Caldera",
+   "outer_gate": "frostfire_colossus",
+   "outer_gate_name": "Frostfire Colossus",
+   "god": "void_god_3",
+   "god_lair": "lair_kryos_vane"
+  },
+  "inferno": {
+   "god": "void_god_2"
+  },
+  "blight": {
+   "god": "void_god_4",
+   "note": "Realm is coming soon: boss data only."
+  },
+  "tartarus": {
+   "god": "void_god_5",
+   "note": "Realm is coming soon: boss data only."
+  }
+ },
+ "enemies": {
+  "void_orc": "Corrupted vanguard brutes twisted by Void shards into relentless frontline shock troops.",
+  "void_orc_2": "Corrupted vanguard brutes twisted by Void shards into relentless frontline shock troops.",
+  "horned_blight_demon": "A spore-armored fiend spawned from the deepest rot pits of The Blight.",
+  "tartarus_crystal_golem": "A living prison of amethyst and void-quartz animated to crush intruders in Tartarus.",
+  "ice_queen": "A fallen glacial ranger bound to the five Void Gods, stalking trespassers across Frostreach with phantom arrows.",
+  "rime_warden": ""
+ },
+ "god_paths": {
+  "fire": {
+   "gods": [
+    "pele",
+    "sekhmet"
+   ],
+   "text": "Melt solid glacial ice walls and light frozen braziers to open hidden shortcuts."
+  },
+  "ice": {
+   "gods": [
+    "ullr",
+    "ymir"
+   ],
+   "text": "Freeze raging magma vents and form crystal bridges across chasms (and unlock the path from Frostreach into Inferno)."
+  },
+  "druid": {
+   "heroes": [
+    "druid"
+   ],
+   "text": "Unseals chained Void Crates and awakens dormant rune shrines."
+  }
+ },
+ "loot": {
+  "void_essence": "Void Essence (currency for SHOP - TAB upgrades)",
+  "totem_choice_shards": [
+   "+15 DMG",
+   "+15 MAX HP",
+   "+Crit/Speed"
+  ],
+  "realm_keys": "Realm Keys",
+  "relic_runes": [
+   {
+    "id": "ullr_frostcore",
+    "name": "Ullr's Frostcore",
+    "effect": "chill-on-hit"
+   },
+   {
+    "id": "pele_emberheart",
+    "name": "Pele's Emberheart",
+    "effect": "burn damage"
+   }
+  ]
+ },
+ "puzzle_story": "Players use Pele's fire spark to thaw frozen rune pillars and align Ullr's crystal beams; solving the main shrine frees a trapped Frost Spirit that reveals the hidden path to the Frostfire Titan's lair.",
+ "frost_next": "Clearing the Frostfire Titan unseals the molten gate leading directly into Inferno (and unlocks the Inferno portal back in THE KEEP).",
+ "enemy_notes": {
+  "ice_queen": "The Frost Huntress (battler id ice_queen, display name \"Frost Huntress\").",
+  "rime_warden": "Rime Warden: stand-in battler (spirit_warden model, stats and kit) until Misty sends art; no backstory yet."
+ }
+}

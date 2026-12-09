@@ -1,0 +1,7 @@
+{
+  "name": "void-web-tools",
+  "private": true,
+  "type": "module",
+  "description": "Headless checks for The Void web build (run against a local static server).",
+  "dependencies": { "playwright-core": "*" }
+}

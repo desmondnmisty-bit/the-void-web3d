@@ -248,6 +248,7 @@
     for (const pl of L.ridge) if (polyDist(x, z, pl) < L.ridgeR + 1.5 + pad) return false;
     if (Math.hypot(x, z) < L.lair.r1 + 3 + pad) return false;
     for (const c of S.circles) if (Math.hypot(x - c.x, z - c.z) < c.r + 0.6 + pad) return false;
+    for (const c of S.excl || []) if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return false; // v12.08 exploration layer keeps its spots clear (TVex)
     return true;
   }
   function buildWorld(e, P) {
@@ -567,10 +568,12 @@
       const iv = setInterval(() => {
         if (tok !== S.token) { clearInterval(iv); return; } // realm rebuilt / run left: stay pending like the bundle does
         const h = heroMap(), L = TV(); if (!h || L.state !== 'play') return;
+        if (window.TVex && TVex.lairBusy && TVex.lairBusy()) return; // a Void god lair fight is running at the altar (TVex godLairFight)
         if (Math.hypot(h.x - loc.x, h.z - loc.z) < loc.r) { clearInterval(iv); res(); }
       }, 50);
     });
     if (S.beacon) S.beacon.visible = false;
+    while (window.TVex && TVex.lairBusy && TVex.lairBusy()) await new Promise((r) => setTimeout(r, 50));
     S.target = null; S.done.add(key);
     { const st2 = document.getElementById('stage'); if (st2 && tok === S.token) st2.textContent = `${FX().realm[S.realm].name.toUpperCase()} · ${LOC_LABEL[key].toUpperCase()}`; }
     recenter(loc.x, loc.z);
@@ -624,7 +627,7 @@
     version: '9.13.3',
     on: (e) => S.on && (e === undefined || e === S.realm),
     active: () => S.on && !(window.TV && window.TV.boss),
-    build, collide, projOut, go, walk, toGate, toApproach,
+    build, collide, projOut, go, walk, toGate, toApproach, recenter,
     state: S, layout: LAYOUT,
     dbg: {
       heroMap, route,

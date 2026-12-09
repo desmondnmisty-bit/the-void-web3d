@@ -55,7 +55,7 @@
   const TABS = ['upgrades', 'weapons', 'gear'], TAB_TITLES = ['Upgrades', 'Weapons', 'Gear'];
   const MUL_KEYS = ['dmgMul', 'speed', 'stamina', 'takenMul', 'dodgeCost', 'chargeMul', 'rateMul', 'reachMul'];
   const ADD_KEYS = { maxHp: 'maxHpAdd', lifesteal: 'lifesteal', crit: 'crit', critMul: 'critMul', shopBurn: 'shopBurn' };
-  const HERO = { archer: ['Lyriel', 'Elf Archer'], orc: ['Varga', 'Orc Brawler'], druid: ['The Druid', 'Ice Hammer Druid'] };
+  const HERO = { archer: ['Lyriel', 'Elf Archer'], orc: ['Varga', 'Orc Brawler'], druid: ['Rowan Thorne (The Root-Binder)', 'Ice Hammer Druid'] }; // Misty Dec 8 (data/void_lore.json heroes.druid.display)
 
   // Signature powers (Godot god_def.gd TABLE; names are flagged name_is_proposal there).
   const GODS = {
