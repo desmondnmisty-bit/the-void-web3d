@@ -15,4 +15,9 @@ await pg.goto(BASE + '?nocold=1&nocut=1'); await pg.waitForFunction(() => !docum
 await pg.evaluate(() => document.querySelector('[data-act=play]').click()); await sleep(700); await pg.click('.hero[data-hero=archer]');
 console.log('keep', await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 300000)); await sleep(2500);
 await pg.evaluate(() => TVex.place(0, -22, 0, -42)); await sleep(2500); await shot('02_keep_frostreach_gate');
+// Godot's shot save has Frostreach + Inferno cleared, 1338 shards and the Blood Charm as the only sellable item (06 / 07 are taken at the healing station like explore_shots.gd)
+await pg.evaluate(() => { TVkeep.recordCleared('frost'); TVkeep.recordCleared('inferno'); TVx.grant(1338 - (TVx.state.shards || 0)); TVx.grantItem('blood_charm'); });
+await pg.evaluate(() => TVex.place(-14, 14, -20, 20)); await sleep(1500);
+await pg.evaluate(() => TVex.keepUse('board', 'board')); await sleep(900); await shot('06_keep_missions_board'); await pg.evaluate(() => TVex.closePanel());
+await pg.evaluate(() => TVex.keepUse('station', 'st_sell')); await sleep(900); await shot('07_keep_selling'); await pg.evaluate(() => TVex.closePanel());
 await b.close();

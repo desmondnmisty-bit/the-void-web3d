@@ -37,6 +37,9 @@
   const KEEP_REALM = { name: 'THE KEEP', sub: '', bgTop: 0x2b1d3a, bgBot: 0x07050c, fog: 0x18151c, fogD: 0.006, hemiS: 0x9c968c, hemiG: 0x24201c, hemiI: 1.7,
     sun: 0xffd2a0, sunI: 3.9, rim: 0xffb070, accent: 0xffd56a, ground: 0x6a665f, rough: 0.9, metal: 0.05, ptc: 'ember', music: 'menu', tint: [1.13, 0.95, 0.82], exp: 0.95 };
 
+  // Dec 8 parity fix 4: Frostreach light calibrated against the Godot shots (same reason as KEEP_REALM: Godot's lights are unscaled); measured on shot 10's snow disc.
+  const FROST_LOOK = { sunI: 2.7, hemiI: 2.55, tint: [0.94, 1.15, 1.18] };
+
   // ilive state
   const S = {
     hub: null, // the api handed over by the bundle (patch K4)
@@ -300,7 +303,8 @@
     const css = document.createElement('style');
     css.textContent = `#tvexPanel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,4,8,.78);font-family:var(--tvSerif,Georgia),serif}
 #tvexPanel.show{display:flex}#tvexPanel .col{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:92vw}
-#tvexPanel h2{margin:0;font-size:44px;letter-spacing:.06em;font-weight:400;text-shadow:0 0 18px rgba(255,0,128,.55),0 2px 0 rgba(0,0,0,.8)}#tvexPanel .list{width:min(760px,90vw);height:min(420px,58vh);overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
+#tvexPanel h2{margin:0;font-size:44px;letter-spacing:.06em;font-weight:400;paint-order:stroke fill;-webkit-text-stroke:10px rgba(255,0,128,.55)}/* UiKit.title: font_shadow pink @ .55 with a solid 18 px shadow outline (not a blur) */
+body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tvexPanelOn #tvexKeepMap,body.tvexPanelOn #tvexMapOv,body.tvexPanelOn #bossbar,body.tvexPanelOn #banner{visibility:hidden}/* Godot hides the HUD behind KeepPanel */#tvexPanel .list{width:min(760px,90vw);height:min(420px,58vh);overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
 #tvexPanel .row{color:#d8dcea;font-size:20px}#tvexPanel .row.done{color:#8cffa6}#tvexPanel .sub{color:#aab0c2;font-size:15px;padding-left:2.2em}
 #tvexPanel .gh{color:#ffd98c;font-size:18px;margin-top:6px}#tvexPanel .sell{display:flex;gap:12px;align-items:center;font-size:18px}#tvexPanel .sell span{flex:1 1 auto}#tvexPanel .sell button{min-width:220px;height:48px}
 #tvexPanel button{font:inherit;font-size:20px;text-transform:uppercase;min-width:280px;height:48px;padding:10px 28px;background:rgba(10,10,13,.88);color:#f4f4f8;border:1px solid rgba(192,192,200,.35);border-radius:2px;cursor:pointer}#tvexPanel button:focus{outline:2px solid #ff4da6;outline-offset:-2px}
@@ -315,7 +319,7 @@
   }
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function openPanel(mode) {
-    const p = ensurePanel(), L = TV(); p.dataset.mode = mode; p.classList.add('show'); L.paused = true; L.__tvexPanel = true;
+    const p = ensurePanel(), L = TV(); p.dataset.mode = mode; p.classList.add('show'); L.paused = true; L.__tvexPanel = true; document.body.classList.add('tvexPanelOn');
     renderPanel(); setTimeout(() => { const b = p.querySelector('[data-k=back]'); b && b.focus(); }, 0);
   }
   function renderPanel() {
@@ -338,7 +342,7 @@
     }
   }
   function panelSell(id) { const got = Market.sell(id); sfx(got > 0 ? 'pickup' : 'hurt'); if (panel.classList.contains('show') && panel.dataset.mode === 'SELL') renderPanel(); return got; }
-  function closePanel() { if (!panel || !panel.classList.contains('show')) return; panel.classList.remove('show'); const L = TV(); if (L.__tvexPanel) { L.__tvexPanel = false; L.paused = false; } sfx('click'); }
+  function closePanel() { if (!panel || !panel.classList.contains('show')) return; panel.classList.remove('show'); document.body.classList.remove('tvexPanelOn'); const L = TV(); if (L.__tvexPanel) { L.__tvexPanel = false; L.paused = false; } sfx('click'); }
   const panelOpen = () => !!(panel && panel.classList.contains('show'));
 
   // ================================================================== KEEP world (keep_world.gd)
@@ -1060,6 +1064,7 @@
     await api.we(true);
     api.vt(); closePanel();
     if (!api.b.keep) api.b.keep = KEEP_REALM;
+    if (api.b.frost && !api.b.frost.__tvexLook) { Object.assign(api.b.frost, FROST_LOOK); api.b.frost.__tvexLook = true; }
     api.I('keep');
     const P = t3.P(); // the realm group: drop the ring-arena pieces (floor disc, rim, pillars, spires) and their colliders
     for (const c of [...P.children]) P.remove(c);
