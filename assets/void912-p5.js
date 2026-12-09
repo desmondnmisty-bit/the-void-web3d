@@ -524,11 +524,42 @@
     }
     el.style.display = 'block';
   }
+  // Round 6 title (menu backdrop only, Godot probe_title): the arena ring torus and the near pillar crystal gem bloom into a soft wide ring and a pale disc.
+  // Godot: thin crisp ring, glow threshold 1.15. On the menu only: ring emissive x0.5, near gem (<= 8 m from the lens) emissive x0.3, bloom threshold 1.1, menu exposure x1.2.
+  const MENU = { ring: 0.5, gem: 0.3, pale: 0, bloomT: 1.1, expK: 1.31 };
+  const m0 = (o) => (Array.isArray(o.material) ? o.material[0] : o.material);
+  function menuLook(menu) {
+    const sc = FX().scene; if (!sc) return;
+    if (!menu && !A.menuLookOn) return;
+    A.menuLookOn = menu;
+    const cam = window.TV3 && TV3.f;
+    sc.traverse((o) => {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      const gt = o.geometry && o.geometry.type;
+      let kind = null;
+      if (gt === 'TorusGeometry') { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 15) kind = 'ring'; }
+      else if (gt === 'IcosahedronGeometry' && m0(o).type === 'MeshBasicMaterial' && m0(o).color.getHexString() === '89ffff') kind = 'pale'; // web-only pale disc behind the title panel (unlit cyan icosahedron); Godot's menu backdrop has none
+      else if (gt === 'IcosahedronGeometry' && cam && o.getWorldPosition(new TV3.W()).distanceTo(cam.position) <= 8) kind = 'gem';
+      const m = o.material;
+      if (!kind) { if (m.userData.tvMenuEm0 !== undefined) m.emissiveIntensity = m.userData.tvMenuEm0; return; }
+      if (m.userData.tvMenuEm0 === undefined) m.userData.tvMenuEm0 = m.emissiveIntensity;
+      if (kind === 'pale' || kind === 'gem') { o.visible = !menu; return; }
+      m.emissiveIntensity = menu ? m.userData.tvMenuEm0 * MENU[kind] : m.userData.tvMenuEm0;
+    });
+    const bl = FX().bloom;
+    if (bl) {
+      if (menu) { if (A.menuBloomSaved === undefined) A.menuBloomSaved = bl.threshold; bl.threshold = MENU.bloomT; }
+      else if (A.menuBloomSaved !== undefined) { bl.threshold = A.menuBloomSaved; A.menuBloomSaved = undefined; }
+    }
+    if (menu) { if (A.expK0 === undefined) A.expK0 = window.TVmenuExpK != null ? window.TVmenuExpK : 0.65; window.TVmenuExpK = A.expK0 * MENU.expK; }
+    else if (A.expK0 !== undefined) { window.TVmenuExpK = A.expK0; A.expK0 = undefined; }
+  }
   function atmoTick(real, scaled) {
     const f = FX();
     atmoRealm();
     if (A.menuRim !== (f.L.state === 'menu')) { A.menuRim = f.L.state === 'menu'; applyLight(); }
     frostVignette(f.L.realmKey === 'frost' && f.L.state === 'play' && !(window.TVex && TVex.inKeep && TVex.inKeep()));
+    menuLook(f.L.state === 'menu' && !f.L.cine);
     if (A.flashOn) { A.flashLeft -= real; if (A.flashLeft <= 0) restoreFlash(); }
     if (f.L.paused) return;
     const playing = f.L.state === 'play';
