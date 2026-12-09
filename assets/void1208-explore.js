@@ -38,7 +38,9 @@
     sun: 0xffd2a0, sunI: 3.9, rim: 0xffb070, accent: 0xffd56a, ground: 0x6a665f, rough: 0.9, metal: 0.05, ptc: 'ember', music: 'menu', tint: [1.13, 0.95, 0.82], exp: 0.95 };
 
   // Dec 8 parity fix 4: Frostreach light calibrated against the Godot shots (same reason as KEEP_REALM: Godot's lights are unscaled); measured on shot 10's snow disc.
-  const FROST_LOOK = { sunI: 2.7, hemiI: 2.55, tint: [0.94, 1.15, 1.18] };
+  // Round 4 (a): calibrated on shots 10 / 12 / 13 against Godot (mean + near-white %): less hemisphere light, Godot sun energy x pi (1.05 x pi = 3.3 -> 4.4 measured best with a lower ambient),
+  // Godot's environment map strength (0.35 - > calibrated 0.2), Godot's sun direction (-52 / -35 deg), no grade vignette (Godot has none), selective bloom (threshold 0.98) so only the bright path / snow bloom like Godot's glow.
+  const FROST_LOOK = { sunI: 4.4, hemiI: 0.7, tint: [1.1, 1.0, 1.0], exp: 0.88, con: 1.08, sat: 1.0, vig: 0, env: 0.2, bloom: 0.4, bloomT: 0.97, sunO: [-11, 24.5, 15.7] };
 
   // ilive state
   const S = {
@@ -1065,6 +1067,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     api.vt(); closePanel();
     if (!api.b.keep) api.b.keep = KEEP_REALM;
     if (api.b.frost && !api.b.frost.__tvexLook) { Object.assign(api.b.frost, FROST_LOOK); api.b.frost.__tvexLook = true; }
+
     api.I('keep');
     const P = t3.P(); // the realm group: drop the ring-arena pieces (floor disc, rim, pillars, spires) and their colliders
     for (const c of [...P.children]) P.remove(c);
