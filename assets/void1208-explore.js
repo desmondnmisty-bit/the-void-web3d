@@ -298,11 +298,11 @@
     const css = document.createElement('style');
     css.textContent = `#tvexPanel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,4,8,.78);font-family:var(--tvSerif,Georgia),serif}
 #tvexPanel.show{display:flex}#tvexPanel .col{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:92vw}
-#tvexPanel h2{margin:0;font-size:44px;letter-spacing:.06em;font-weight:400}#tvexPanel .list{width:min(760px,90vw);max-height:min(420px,58vh);overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
+#tvexPanel h2{margin:0;font-size:44px;letter-spacing:.06em;font-weight:400;text-shadow:0 0 18px rgba(255,0,128,.55),0 2px 0 rgba(0,0,0,.8)}#tvexPanel .list{width:min(760px,90vw);height:min(420px,58vh);overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
 #tvexPanel .row{color:#d8dcea;font-size:20px}#tvexPanel .row.done{color:#8cffa6}#tvexPanel .sub{color:#aab0c2;font-size:15px;padding-left:2.2em}
-#tvexPanel .gh{color:#ffd98c;font-size:18px;margin-top:6px}#tvexPanel .sell{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:18px}
-#tvexPanel button{font:inherit;font-size:16px;padding:8px 18px;background:rgba(20,22,32,.9);color:#e6e9f5;border:1px solid rgba(160,170,200,.5);cursor:pointer}
-#tvexPanel button:hover{border-color:#ffd56a}#tvexPanel .foot{color:#aab0c2;font-size:15px}`;
+#tvexPanel .gh{color:#ffd98c;font-size:18px;margin-top:6px}#tvexPanel .sell{display:flex;gap:12px;align-items:center;font-size:18px}#tvexPanel .sell span{flex:1 1 auto}#tvexPanel .sell button{min-width:220px;height:48px}
+#tvexPanel button{font:inherit;font-size:20px;text-transform:uppercase;min-width:280px;height:48px;padding:10px 28px;background:rgba(10,10,13,.88);color:#f4f4f8;border:1px solid rgba(192,192,200,.35);border-radius:2px;cursor:pointer}#tvexPanel button:focus{outline:2px solid #ff4da6;outline-offset:-2px}
+#tvexPanel button:hover{background:rgba(46,0,23,.95);border-color:#ff0080;color:#fff}#tvexPanel .foot{color:#aab0c2;font-size:15px}`;
     document.head.appendChild(css);
     panel = document.createElement('div'); panel.id = 'tvexPanel';
     panel.innerHTML = '<div class="col"><h2></h2><div class="list"></div><div class="foot"></div><button type="button" data-k="back">Back</button></div>';
@@ -314,7 +314,7 @@
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function openPanel(mode) {
     const p = ensurePanel(), L = TV(); p.dataset.mode = mode; p.classList.add('show'); L.paused = true; L.__tvexPanel = true;
-    renderPanel(); setTimeout(() => { const b = p.querySelector('button'); b && b.focus(); }, 0);
+    renderPanel(); setTimeout(() => { const b = p.querySelector('[data-k=back]'); b && b.focus(); }, 0);
   }
   function renderPanel() {
     const p = panel, mode = p.dataset.mode, h = p.querySelector('h2'), list = p.querySelector('.list'), foot = p.querySelector('.foot');
