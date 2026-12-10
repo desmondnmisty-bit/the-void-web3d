@@ -60,9 +60,9 @@ ok('HUD Shop button visible with label "SHOP - TAB" (Misty v12.08)', /^shop - ta
 // ---------------------------------------------------------------- 3. frost atmosphere
 await until(pg, () => TVx.atmo.combat === true, 300000);
 await sleep(600);
-const combat = await pg.evaluate(() => ({ combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), con: TVfx.post.uniforms.con.value, sat: TVfx.post.uniforms.sat.value, realm: TV.realmKey }));
+const combat = await pg.evaluate(() => ({ frostBase: TVx.atmo.baseRimI * TVx.atmoCfg.frostRimBase, combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), con: TVfx.post.uniforms.con.value, sat: TVfx.post.uniforms.sat.value, realm: TV.realmKey }));
 await pg.screenshot({ path: OUT + 'v912_03_frost_combat.png' });
-ok('combat state: rim surge (0.55,0.92,1.0) x1.25, snow at combat rate', combat.combat && combat.draw === 900 && Math.abs(combat.rimI - 0.9) < 1e-6 && combat.rim === '8cebff' && combat.realm === 'frost', JSON.stringify(combat));
+ok('combat state: rim surge (0.55,0.92,1.0) x1.25, snow at combat rate', combat.combat && combat.draw === 900 && Math.abs(combat.rimI - combat.frostBase * 1.25) < 1e-6 && combat.rim === '8cebff' && combat.realm === 'frost', JSON.stringify(combat));
 // landed player hit -> 0.12 flash (aim at nearest enemy and shoot)
 const hit = await pg.evaluate(async () => {
   const before = TVx.atmo.flashes; const p = TVdbg.player(); const e = TV.enemies.find((x) => x.alive);
@@ -85,10 +85,10 @@ ok('dodge flash = 0.08', Math.abs(dodge - 0.08) < 1e-9, String(dodge));
 await pg.evaluate(() => TVdbg.killAll());
 const idleT0 = Date.now();
 await pg.waitForFunction(() => TVx.atmo.combat === false || TV.enemies.some((e) => e.alive), null, { timeout: 120000 });
-const idle = await pg.evaluate(() => ({ combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), anyAlive: TV.enemies.some((e) => e.alive) }));
+const idle = await pg.evaluate(() => ({ frostBase: TVx.atmo.baseRimI * TVx.atmoCfg.frostRimBase, combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), anyAlive: TV.enemies.some((e) => e.alive) }));
 const idleSecs = (Date.now() - idleT0) / 1000;
 if (!idle.anyAlive) {
-  ok('idle 3.5 s after no living enemies: rim (0.22,0.78,1.0) x1, snow at idle rate', !idle.combat && idle.draw === 415 && Math.abs(idle.rimI - 0.72) < 1e-6 && idleSecs >= 3.3, `${idleSecs.toFixed(2)}s ${JSON.stringify(idle)}`);
+  ok('idle 3.5 s after no living enemies: rim (0.22,0.78,1.0) x1, snow at idle rate', !idle.combat && idle.draw === 415 && Math.abs(idle.rimI - idle.frostBase) < 1e-6 && idleSecs >= 3.3, `${idleSecs.toFixed(2)}s ${JSON.stringify(idle)}`);
   await pg.screenshot({ path: OUT + 'v912_02_frost_idle.png' });
 } else ok('idle check skipped (next wave spawned first)', true, `${idleSecs.toFixed(2)}s`);
 
@@ -128,8 +128,8 @@ ok('reached the Frostreach crate', /CRATE/.test(stage), stage);
 {
   const g0 = await pg.evaluate(() => TV.time);
   await until(pg, () => TVx.atmo.combat === false, 300000);
-  const idle2 = await pg.evaluate((g0) => ({ combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), alive: TV.enemies.filter((e) => e.alive).length, sinceStage: +(TV.time - g0).toFixed(2) }), g0);
-  ok('idle after no living enemies (3.5 s game time): rim (0.22,0.78,1.0) x1, snow at idle rate', !idle2.combat && idle2.alive === 0 && idle2.draw === 415 && Math.abs(idle2.rimI - 0.72) < 1e-6 && idle2.rim === '38c7ff', JSON.stringify(idle2));
+  const idle2 = await pg.evaluate((g0) => ({ frostBase: TVx.atmo.baseRimI * TVx.atmoCfg.frostRimBase, combat: TVx.atmo.combat, draw: TVfx.snowGeo.drawRange.count, rimI: TVfx.rim.intensity, rim: TVfx.rim.color.getHexString(), alive: TV.enemies.filter((e) => e.alive).length, sinceStage: +(TV.time - g0).toFixed(2) }), g0);
+  ok('idle after no living enemies (3.5 s game time): rim (0.22,0.78,1.0) x1, snow at idle rate', !idle2.combat && idle2.alive === 0 && idle2.draw === 415 && Math.abs(idle2.rimI - idle2.frostBase) < 1e-6 && idle2.rim === '38c7ff', JSON.stringify(idle2));
   await pg.screenshot({ path: OUT + 'v912_02_frost_idle.png' });
 }
 await sleep(1200);
