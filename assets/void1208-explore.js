@@ -40,7 +40,7 @@
   // Dec 8 parity fix 4: Frostreach light calibrated against the Godot shots (same reason as KEEP_REALM: Godot's lights are unscaled); measured on shot 10's snow disc.
   // Round 4 (a): calibrated on shots 10 / 12 / 13 against Godot (mean + near-white %): less hemisphere light, Godot sun energy x pi (1.05 x pi = 3.3 -> 4.4 measured best with a lower ambient),
   // Godot's environment map strength (0.35 - > calibrated 0.2), Godot's sun direction (-52 / -35 deg), no grade vignette (Godot has none), selective bloom (threshold 0.98) so only the bright path / snow bloom like Godot's glow.
-  const FROST_LOOK = { sunI: 4.4, hemiI: 0.7, tint: [1.1, 1.0, 1.0], exp: 0.88, con: 1.08, sat: 1.0, vig: 0, env: 0.2, bloom: 0.4, bloomT: 0.97, sunO: [-11, 24.5, 15.7] };
+  const FROST_LOOK = { sunI: 4.4, hemiI: 0.7, tint: [1.1, 1.0, 1.0], exp: 0.88, con: 1.08, sat: 1.0, vig: 0, env: 0.2, bloom: 0.4, bloomT: 1.4, /* round 6d shot 12: Godot glow hdr threshold 1.15; web 0.97 bloomed the snowy pine right of the hero into a white glare blob (blob region 165/185/200 vs Godot 99/131/153). 1.4 -> 107/131/146. */ sunO: [-11, 24.5, 15.7] };
 
   // ilive state
   const S = {
@@ -162,7 +162,12 @@
     const L = TV(), src = S.keep && S.keep.on ? S.keep : S.ex && S.ex.built ? S.ex : null;
     if (!src || !L || L.state !== 'play' || L.cine || !roaming()) return;
     if ($('hud') && $('hud').classList.contains('hidden')) return;
+    // round 6d: Godot mounts the Frostreach ExploreHud inside the top-right minimap box (overworld_map.gd _mount_explore_hud ->
+    // OverworldMap.get_parent() = _map_box), so its top-centre compass strip is drawn off-screen; only THE KEEP (keep_map.gd mounts it
+    // on ui.hud) shows the compass. Draw the strip in THE KEEP only, so the empty dark bar at the top centre of the frost shots goes away.
+    const showCompass = !!(S.keep && S.keep.on);
     const w = Math.min(HUDC.compassW, vw - 40), x0 = (vw - w) / 2, r = { x: x0, y: HUDC.compassTop, w, h: HUDC.compassH };
+    if (showCompass) {
     g.fillStyle = 'rgba(11,12,16,.72)'; g.fillRect(r.x, r.y, r.w, r.h); g.strokeStyle = 'rgba(94,209,255,.5)'; g.lineWidth = 1; g.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
     const yaw = viewYaw();
     for (const c of [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]]) markDir(g, r, yaw, c[1], c[2], c[0], 'rgb(217,230,255)', true);
@@ -175,6 +180,7 @@
       markDir(g, r, yaw, dx / d, dz / d, glyph, hexs(m.color), false);
     }
     if (src === S.ex && hp) for (const fe of S.ex.futureExits) { const dx = fe.x - hp.x, dz = fe.z - hp.z, d = Math.hypot(dx, dz) || 1; markDir(g, r, yaw, dx / d, dz / d, '▣', 'rgb(153,153,166)', false); }
+    }
     // toasts, newest at the bottom, under the compass (S.shotMode hides toasts + lore card for parity screenshots)
     let y = HUDC.compassTop + HUDC.compassH + 30; g.font = `20px ${serif()}`;
     for (const t of (S.shotMode ? [] : S.toasts)) {
