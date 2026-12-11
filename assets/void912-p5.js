@@ -455,7 +455,7 @@
   const ATMO = {
     // Godot: frost rim (0.22,0.78,1.0) idle, surge (0.55,0.92,1.0) x1.25 in combat. Web keeps its 1.2 rim
     // intensity as the base (the v9.11.4 ice floor is tuned for it) and applies the same x1.25.
-    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5, frostVignette: 0.08,
+    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5, frostVignette: 0.28, /* round 6e: Godot frost_atmosphere base_vignette_intensity 0.28 (was 0.08, a round-6c compromise for the HUD that then skipped FROST_LOOK) */
     idleRate: 120, combatRate: 260,
     // Godot glow 0.52 (+0.36 on hit) and vignette 0.28 (+0.14). Same ratios on the web's own bloom (0.6)
     // and vignette (1.0); the bloom threshold stays at 0.88 so the ice floor is never pushed into bloom.
