@@ -1248,12 +1248,50 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     };
     return true;
   }
+  // Round 6e: FROST_LOOK was only written onto the frost realm def inside keepPhase, so a start that skips THE KEEP
+  // (?auto=archer / ?start / ?skipTo, e.g. the ui_shots HUD capture) played Frostreach with the base frost def
+  // (sun 1.9, hemi 0.45, bloom 0.6 / 0.88). Apply it whenever Frostreach gameplay is active, whatever the entry path.
+  // The menu backdrop keeps the base frost def (title look), so the def is restored while the menu is showing.
+  let frostBaseDef = null;
+  function applyFrostLive(def, on) {
+    const G = window.TVgfx;
+    G._.intensity = on ? def.sunI : frostBaseDef.sunI;
+    G.g.intensity = on ? def.hemiI : frostBaseDef.hemiI;
+    G.r.toneMappingExposure = on ? def.exp : frostBaseDef.exp;
+    const tint = on ? def.tint : frostBaseDef.tint; G.h.uniforms.tint.value.setRGB(tint[0], tint[1], tint[2]);
+    G.h.uniforms.con.value = on && def.con != null ? def.con : 1;
+    G.h.uniforms.sat.value = on && def.sat != null ? def.sat : 1;
+    G.h.uniforms.vig.value = on && def.vig != null ? def.vig : 1;
+    G.m.strength = on && def.bloom != null ? def.bloom : 0.6;
+    G.m.threshold = on && def.bloomT != null ? def.bloomT : 0.88;
+    if (G.d.environmentIntensity !== undefined) G.d.environmentIntensity = on && def.env != null ? def.env : 0.35;
+    window.TVsunO = on && def.sunO ? def.sunO : undefined;
+  }
+  function frostLookTick() {
+    const f = FX(), L = TV(), G = window.TVgfx;
+    const def = f.realm && f.realm.frost;
+    if (!def || !G) return;
+    if (!frostBaseDef) { frostBaseDef = {}; for (const k of Object.keys(FROST_LOOK)) frostBaseDef[k] = def[k]; frostBaseDef.exp = frostBaseDef.exp != null ? frostBaseDef.exp : 0.9; }
+    const menu = L.state === 'menu';
+    if (!menu && !def.__tvexLook) { Object.assign(def, FROST_LOOK); def.__tvexLook = true; }
+    if (menu && def.__tvexLook) {
+      for (const k of Object.keys(FROST_LOOK)) { if (frostBaseDef[k] === undefined) delete def[k]; else def[k] = frostBaseDef[k]; }
+      def.__tvexLook = false;
+    }
+    // the realm switch reads the def once; if frost was switched in while the def still had the base values
+    // (auto start) or the menu restored them, push the right look onto the live lights / grade
+    const frost = L.realmKey === 'frost';
+    if (frost && !menu && def.__tvexLook && Math.abs(G._.intensity - frostBaseDef.sunI) < 1e-6) applyFrostLive(def, true);
+    if (frost && menu && !def.__tvexLook && Math.abs(G._.intensity - FROST_LOOK.sunI) < 1e-6) applyFrostLive(def, false);
+  }
+
   // ilate boot
   let last = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; S.frames = (S.frames || 0) + 1;
     if (!FX() || !T3() || !TV()) return;
+    try { frostLookTick(); } catch (err) { if (!S.errLook) { S.errLook = String(err && err.stack || err); console.warn('[TVex] frost look', err); } }
     try { installWorld(); installCam(); keepTick(dt); keepMap(); exploreTick(dt); sprintTick(dt); mapOverlay(); drawHud(dt); } catch (err) { if (!S.err) { S.err = String(err && err.stack || err); console.warn('[TVex]', err); } }
   }
   requestAnimationFrame(frame);
