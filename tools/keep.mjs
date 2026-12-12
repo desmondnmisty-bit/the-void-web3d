@@ -96,7 +96,7 @@ const seed12 = await pg.evaluate(() => {
   const ex = TVex.explore(), g = ex.gates.gate_inferno, sv = window.TVfx && TVfx.save;
   const prev = { had: ex.save.has('gates', 'gate_inferno'), ice: g.ice.visible, dyn: g.dyn.on, bosses: sv && Array.isArray(sv.bossesDefeated) ? sv.bossesDefeated.slice() : null };
   if (sv && Array.isArray(sv.bossesDefeated) && !sv.bossesDefeated.includes('colossus')) sv.bossesDefeated.push('colossus');
-  ex.save.add('gates', 'gate_inferno'); ex.refreshClearedGates(); g.ice.visible = false; g.dyn.on = false;
+  ex.save.add('gates', 'gate_inferno'); TVex.refreshClearedGates(); g.ice.visible = false; g.dyn.on = false;
   return { prev, open: ex.save.has('gates', 'gate_inferno'), ice: g.ice.visible, cleared: TVkeep.progress().cleared };
 });
 console.log('shot 12 seeded Godot gate state', JSON.stringify(seed12));
