@@ -63,9 +63,9 @@
 
   const K = window.TVkeep = { version: '12.08.0', PENDING, data: null, explore: null, openSave, Progress };
   K.load = async () => {
-    if (!K.data) K.data = await (await fetch('./data/keep.json?v=1208')).json();
+    if (!K.data) K.data = await (await fetch('./data/keep.json?v=1212a')).json();
     if (!K.explore) K.explore = await (await fetch('./data/frostreach_explore.json?v=1208')).json();
-    if (!K.lore) { K.lore = await (await fetch('./data/void_lore.json?v=1208')).json(); applyLore(K.lore); }
+    if (!K.lore) { K.lore = await (await fetch('./data/void_lore.json?v=1212a')).json(); applyLore(K.lore); }
     return K;
   };
   // Misty's names / lore (data/void_lore.json == Godot VoidLore): the five Void gods carry her names (FusedGodRoster.row

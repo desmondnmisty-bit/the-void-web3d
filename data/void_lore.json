@@ -205,6 +205,96 @@
    "realm_name": "[LORE PENDING — Misty]",
    "lore": "[LORE PENDING — Misty]",
    "match": "Misty's Meshy fused god (sent Dec 11). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_19",
+   "model": "crimson_valkyrie",
+   "name": "CRIMSON VALKYRIE",
+   "display": "Crimson Valkyrie",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_20",
+   "model": "frostfallen_valkyrie",
+   "name": "FROSTFALLEN VALKYRIE",
+   "display": "Frostfallen Valkyrie",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_21",
+   "model": "emberthorn_warden",
+   "name": "EMBERTHORN WARDEN",
+   "display": "Emberthorn Warden",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_22",
+   "model": "voidwing_archmage",
+   "name": "VOIDWING ARCHMAGE",
+   "display": "Voidwing Archmage",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_23",
+   "model": "infernal_warlord",
+   "name": "INFERNAL WARLORD",
+   "display": "Infernal Warlord",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_24",
+   "model": "frostbound_warlord",
+   "name": "FROSTBOUND WARLORD",
+   "display": "Frostbound Warlord",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_25",
+   "model": "voidhorn_warlord",
+   "name": "VOIDHORN WARLORD",
+   "display": "Voidhorn Warlord",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_26",
+   "model": "verdant_rift_demon",
+   "name": "VERDANT RIFT DEMON",
+   "display": "Verdant Rift Demon",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
+  },
+  {
+   "key": "void_god_27",
+   "model": "doomtusk_warbridge",
+   "name": "DOOMTUSK WARBRIDGE",
+   "display": "Doomtusk Warbridge",
+   "realm": "[LORE PENDING — Misty]",
+   "realm_name": "[LORE PENDING — Misty]",
+   "lore": "[LORE PENDING — Misty]",
+   "match": "Misty's Meshy fused god (sent Dec 12). Name = the Meshy name. Realm, lore and bio: [LORE PENDING — Misty]"
   }
  ],
  "realm_bosses": {

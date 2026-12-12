@@ -28,7 +28,7 @@ const pg = await ctx.newPage();
 pg.on('pageerror', (e) => errors.push('pageerror: ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error' || /model failed/.test(m.text())) errors.push(m.text().slice(0, 200)); }); pg.on('requestfailed', (r) => errors.push('requestfailed ' + r.url()));
 await pg.goto(BASE + '?nocold=1&nocut=1&gauntlet-seed=' + (process.env.SEED || '42'));
 await pg.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 280000 });
-ok('the roster has 18 rows, rotation stays 5', await pg.evaluate(() => TVfg.GODS.length >= 18 && TVfg.count() === 5 && TVfg.ROT === 5 && TVfg.valid(5) === 5 && TVfg.nextIndex() < 5));
+ok('the roster has 27 rows (Dec 12: +9 fused gods), rotation stays 5', await pg.evaluate(() => TVfg.GODS.length === 27 && TVfg.count() === 5 && TVfg.ROT === 5 && TVfg.valid(5) === 5 && TVfg.nextIndex() < 5));
 ok('new gods carry the Meshy names with [LORE PENDING — Misty] lore / realm', await pg.evaluate(async () => { await TVkeep.load(); return TVfg.GODS.slice(5).every((g) => g.display && g.lore === '[LORE PENDING — Misty]' && g.realm === '[LORE PENDING — Misty]' && g.rigged) && TVfg.GODS[13].display === 'Frostfire Colossus' && TVfg.GODS[17].display === 'Frostfire Hydra Titan' && TVfg.GODS[17].breath === true; }));
 const draws = [...fs.readFileSync(GLOG, 'utf8').matchAll(/DRAW seed=(\d+): (.*)/g)].map((m) => [+m[1], m[2].trim()]);
 const web = await pg.evaluate((seeds) => seeds.map((s) => [s, TVkeep.drawGods(s).join(',')]), draws.map((d) => d[0]));

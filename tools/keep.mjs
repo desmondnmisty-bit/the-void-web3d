@@ -216,8 +216,8 @@ await ctx.close();
 const c2 = await b.newContext({ viewport: { width: 1280, height: 720 } });
 await c2.addInitScript(() => { if (!sessionStorage.getItem('tvexInit')) { try { localStorage.clear(); localStorage.setItem('tvExplore.keep', JSON.stringify({ cleared: ['frost', 'inferno', 'blight', 'tartarus'] })); localStorage.setItem('tvExplore.frost', JSON.stringify({ gates: ['gate_inferno'], trial_done: true })); } catch (_) {} sessionStorage.setItem('tvexInit', '1'); } window.__tvNoLoot = true; });
 const p2 = await c2.newPage(); watch(p2, 'final');
-// THE CONVERGENCE draws its phase gods (draw_pool, Godot FinalGauntletDef.draw_gods); seed 5 draws Kryos-Vane first, so phase 1 / shot 20 stay comparable with the Godot reference.
-await p2.goto(BASE + '?nocold=1&nocut=1&gauntlet-seed=5');
+// THE CONVERGENCE draws its phase gods (draw_pool, Godot FinalGauntletDef.draw_gods); seed 14 draws Kryos-Vane first with the 26-god pool (was seed 5 with 17), so phase 1 / shot 20 stay comparable with the Godot reference.
+await p2.goto(BASE + '?nocold=1&nocut=1&gauntlet-seed=14');
 await p2.waitForFunction(() => !document.getElementById('loading').classList.contains('show'), null, { timeout: 240000 });
 await p2.evaluate(() => document.querySelector('[data-act=play]').click()); await sleep(700); await p2.click('.hero[data-hero=archer]');
 await until(p2, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 120000); await settle(p2, 2000);
@@ -225,7 +225,7 @@ ok('THE CONVERGENCE seal opens after Tartarus', await p2.evaluate(() => TVkeep.p
 ok('Void gods carry Misty\'s names (Aether-Vex = god 1)', await p2.evaluate(() => TVfg.GODS[0].name === 'AETHER-VEX, THE UNMAKER' && TVfg.GODS[2].name.startsWith('KRYOS-VANE')), JSON.stringify(await p2.evaluate(() => TVfg.GODS.map((g) => g.name))));
 await p2.evaluate(() => TVex.place(-8, 10, 0, 0)); await settle(p2, 1500); await shot(p2, '19_keep_final_arena_seal_open');
 await p2.evaluate(() => { window.__banners = []; const t = document.getElementById('bannerTxt'), u = document.getElementById('bannerSub'); const d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'); for (const n of [t, u]) Object.defineProperty(n, 'textContent', { get() { return d.get.call(this); }, set(v) { window.__banners.push(String(v)); d.set.call(this, v); } }); TVex.launch('final'); });
-ok('gauntlet phase 1 / 5: Kryos-Vane (Frostreach, gauntlet-seed=5)', await until(p2, () => (TVex.state.stats.finalPhase === 1) && !!TV.boss && TV.boss.def.key === 'void_god_3' && TVex.state.stats.gauntletSeed === 5, 120000));
+ok('gauntlet phase 1 / 5: Kryos-Vane (Frostreach, gauntlet-seed=14)', await until(p2, () => (TVex.state.stats.finalPhase === 1) && !!TV.boss && TV.boss.def.key === 'void_god_3' && TVex.state.stats.gauntletSeed === 14, 120000));
 console.log('banners:', JSON.stringify(await p2.evaluate(() => window.__banners)), JSON.stringify(await p2.evaluate(() => TVkeep.data.final_arena.display_name)));
 await until(p2, () => window.__banners.some((x, i, arr) => /CONVERGENCE/.test(x) && i + 1 < arr.length && /FUSED ART/.test(arr[i + 1])), 20000);
 const bn = await p2.evaluate(() => { const i = window.__banners.findIndex((x) => /CONVERGENCE/.test(x)); return i < 0 ? [] : window.__banners.slice(i, i + 2); });

@@ -52,7 +52,10 @@ ok('page loads (menu shown, add-on booted)', await pg.evaluate(() => document.ge
 await pg.evaluate(() => { document.querySelector('[data-act=play]').click(); });
 await sleep(700); await pg.click('.hero[data-hero=archer]');
 // v12.08: Play lands in THE KEEP (hub); walk out through the Frostreach gate like a player would
-if (await pg.evaluate(() => !!window.TVex && TVex.hubOn())) { await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 300000); await pg.evaluate(() => TVex.launch('frost')); }
+if (await pg.evaluate(() => !!window.TVex && TVex.hubOn())) { await until(pg, () => TVex.inKeep() && TV.state === 'play' && !TV.cine, 300000); await pg.evaluate(() => TVex.launch('frost'));
+  // Dec 12 harness fix: the Keep loop clears k.choice once, right after its banner await (void1208-explore.js buildKeep). A launch() issued
+  // before that point is wiped and the hero stays in THE KEEP, so re-issue it until the expedition actually starts.
+  for (let i = 0; i < 40 && (await pg.evaluate(() => TVex.inKeep())); i++) { await sleep(1000); if (await pg.evaluate(() => TVex.inKeep())) await pg.evaluate(() => TVex.launch('frost')); } }
 await until(pg, () => TV.state === 'play' && !TV.cine && TV.enemies.length > 0 && document.body.classList.contains('vm-play'), 600000);
 const hud = await pg.evaluate(() => ({ btn: document.getElementById('vmShopBtn')?.textContent, vis: getComputedStyle(document.getElementById('vmHud')).display, shards: document.getElementById('vmShards').textContent }));
 ok('HUD Shop button visible with label "SHOP - TAB" (Misty v12.08)', /^shop - tab$/i.test(hud.btn) && hud.vis !== 'none', JSON.stringify(hud));

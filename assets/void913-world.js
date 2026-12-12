@@ -262,10 +262,35 @@
   }
   // v12.09 parity: Godot's exact Frostreach scenery (tests/dump_frost_scatter.tscn -> data/frost_scatter.json): pines, rocks, border + ridge cones, lair wall, pillar rings, landmarks, new scenery
   let SCJ = null;
-  try { fetch('./data/frost_scatter.json?v=1209b').then((r) => r.json()).then((j) => { if (SCJ === null) SCJ = j; }).catch(() => {}); } catch (_) {}
+  // Dec 12: Misty's own tree / ice / crystal scatter (Godot MistySceneryDef, data/void_scenery_1212.json). ?oldscenery=1 = the previous
+  // filler set (Godot --oldscenery), read from the pre-Dec-12 dump frost_scatter_pre1212.json.
+  const OLDSCN = /[?&]oldscenery=1/.test(location.search), SCFILE = OLDSCN ? './data/frost_scatter_pre1212.json?v=1212a' : './data/frost_scatter.json?v=1212a';
+  let MSJ = null;
+  function loadMisty() {
+    if (MSJ !== null) return MSJ;
+    try { const x = new XMLHttpRequest(); x.open('GET', './data/void_scenery_1212.json?v=1212a', false); x.send(); MSJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { MSJ = false; }
+    return MSJ;
+  }
+  // Overworld._misty_multimesh: one InstancedMesh per model per 40 m cell, same transform chain (cell, yaw, height scale, AABB centre / floor, mesh base)
+  function mistyInstance(P, items, cell, cull) {
+    const t3 = T3(), groups = new Map();
+    for (const it of items) { const k = it.m + '|' + Math.floor(it.x / cell) + '|' + Math.floor(it.z / cell); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+    let n = 0;
+    for (const [k, arr] of groups) {
+      const pr = glbProto(arr[0].m); if (!pr) continue;
+      const M4 = pr.base.constructor, dummy = new t3.O3(), pre = new M4(), tmpM = new M4(), im = new t3.IM(pr.geo, pr.mat, arr.length);
+      pre.makeTranslation(-pr.cx, -pr.minY, -pr.cz);
+      arr.forEach((it, i) => { const sc = it.h / pr.h; dummy.position.set(it.x, it.y || 0, it.z); dummy.rotation.set(0, it.ry || 0, 0); dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); tmpM.multiplyMatrices(dummy.matrix, pre).multiply(pr.base); im.setMatrixAt(i, tmpM); });
+      im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = false; im.computeBoundingSphere && im.computeBoundingSphere(); im.name = 'misty_' + k;
+      P.add(im); n += arr.length;
+      const cx = (Math.floor(arr[0].x / cell) + 0.5) * cell, cz = (Math.floor(arr[0].z / cell) + 0.5) * cell; S.far.push({ o: im, x: cx, z: cz, d: cull });
+    }
+    return n;
+  }
+  try { fetch(SCFILE).then((r) => r.json()).then((j) => { if (SCJ === null) SCJ = j; }).catch(() => {}); } catch (_) {}
   function loadScatter() {
     if (SCJ) return SCJ;
-    try { const x = new XMLHttpRequest(); x.open('GET', './data/frost_scatter.json?v=1209b', false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
+    try { const x = new XMLHttpRequest(); x.open('GET', SCFILE, false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
     return SCJ;
   }
   function buildWorld(e, P) {
@@ -424,6 +449,14 @@
     }
     if (!SC) { const l = L.locs.shrine; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55, x = l.x + Math.cos(a) * 12.5, z = l.z + Math.sin(a) * 12.5; const p = new t3.X(new t3.Ya(0.8, 1, 7, 8), stone); p.position.set(x, 3.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.1); const c = new t3.X(new t3.Qa(0.45, 0), glow); c.position.set(x, 7.4, z); P.add(c); } }
 
+    // ---- Misty's scenery (Dec 12): her ice / trees / border crystals, Godot's exact planned transforms; colliders only where Godot has them
+    const MS = OLDSCN ? null : loadMisty(), MR = MS && MS.realms ? MS.realms[e] : null;
+    S.misty = { on: !!MR, count: 0, walls: 0 };
+    if (MR) {
+      for (const o of MR.scatter) if (o.r > 0) addCircle(o.x, o.z, o.r);
+      S.misty.count = mistyInstance(P, MR.scatter, MS.cell || 40, MS.cull || 140);
+      S.misty.walls = mistyInstance(P, (MR.walls || []).map((w) => ({ m: MS.wall_model, x: w.x, z: w.z, h: w.h, ry: w.ry, y: 0 })), MS.cell || 40, MS.cull || 140);
+    }
     // ---- forests + boulder fields (scatter)
     const glbTrees = [], glbTrees2 = [], glbRocks = [], pines = [], deadTrees = [], fieldRocks = [];
     let near = 0;
@@ -465,6 +498,7 @@
       if (kind < 0.16) { // boulder
         const r = rr(1, 2.2); if (!free(x, z, r)) continue; rock(x, z, r, fieldRocks); addCircle(x, z, r * 1.05); continue;
       }
+      if (MR) continue; // Misty's scenery replaces the filler trees (charred GLB trees + procedural dead trees)
       if (!free(x, z, 0.8)) continue;
       const h = rr(5.5, 9.5);
       if (pd < 13 && near < (frost ? 24 : 22)) { near++; (frost ? (rnd() < 0.5 ? glbTrees : glbTrees2) : glbTrees).push({ x, z, h, ry: rr(0, TAU) }); }
