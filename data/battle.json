@@ -518,7 +518,7 @@
    "cooldown": 10.0,
    "cost": 0.0,
    "damage": 26.0,
-   "description": "A wide sweep of rock and ice that chills the whole party.",
+   "description": "A wide sweep of snow and ice that chills the whole party.",
    "display_name": "Avalanche Sweep",
    "duration": 0.0,
    "effect": {
@@ -555,17 +555,17 @@
    "cooldown": 12.0,
    "cost": 0.0,
    "damage": 45.0,
-   "description": "A basalt fist straight down on one head (stun).",
-   "display_name": "Skullbreaker",
+   "description": "Glacial chains lock around one target and freeze it in place.",
+   "display_name": "Glacial Chains",
    "duration": 0.0,
    "effect": {
-    "stun": 2.0
+    "freeze": 2.0
    },
    "full_damage": 0.0,
    "icon": "",
    "id": "krg_skullbreaker",
    "radius": 0.0,
-   "sfx": "slam"
+   "sfx": "shatter"
   },
   "krg_tectonic_maw": {
    "charge_damage": 0.0,
@@ -573,18 +573,18 @@
    "cooldown": 25.0,
    "cost": 0.0,
    "damage": 30.0,
-   "description": "Signature: the floor splits like a mouth and slams shut; the party is stunned.",
-   "display_name": "Tectonic Maw",
+   "description": "Signature: the ice splits like a mouth and slams shut; the party is frozen.",
+   "display_name": "Frozen Maw",
    "duration": 0.0,
    "effect": {
-    "special": true,
-    "stun": 2.0
+    "freeze": 2.0,
+    "special": true
    },
    "full_damage": 0.0,
    "icon": "",
    "id": "krg_tectonic_maw",
    "radius": 7.0,
-   "sfx": "slam"
+   "sfx": "shatter"
   },
   "lion_pounce": {
    "charge_damage": 0.0,
@@ -608,8 +608,8 @@
    "cooldown": 22.0,
    "cost": 0.0,
    "damage": 40.0,
-   "description": "Signature: the ground under the party erupts; long, deep burns.",
-   "display_name": "Caldera Eruption",
+   "description": "Signature: solar wrath erupts under the party; long, deep burns.",
+   "display_name": "Solar Wrath",
    "duration": 0.0,
    "effect": {
     "dps": 15.0,
@@ -684,8 +684,8 @@
    "cooldown": 12.0,
    "cost": 0.0,
    "damage": 26.0,
-   "description": "A wave of slag across the floor; everyone it touches burns.",
-   "display_name": "Slag Tide",
+   "description": "A wave of molten ash across the floor; everyone it touches burns.",
+   "display_name": "Molten Ash",
    "duration": 0.0,
    "effect": {
     "dps": 10.0,
@@ -755,7 +755,7 @@
    "cooldown": 18.0,
    "cost": 0.0,
    "damage": 0.0,
-   "description": "The seals on its hide light up and drink the next blows (shield 90).",
+   "description": "The void-shackles on its hide light up and drink the next blows (shield 90).",
    "display_name": "Abyssal Ward",
    "duration": 0.0,
    "effect": {
@@ -766,7 +766,7 @@
    "icon": "",
    "id": "orv_abyssal_ward",
    "radius": 0.0,
-   "sfx": "shatter"
+   "sfx": "magic"
   },
   "orv_seal_brand": {
    "charge_damage": 0.0,
@@ -774,8 +774,8 @@
    "cooldown": 10.0,
    "cost": 0.0,
    "damage": 32.0,
-   "description": "A rune burned into the target: it can only Attack on its next turn (seal).",
-   "display_name": "Seal Brand",
+   "description": "A void-shackle closes on the target: it can only Attack on its next turn (seal).",
+   "display_name": "Void Shackle",
    "duration": 0.0,
    "effect": {
     "seal": 2.0
@@ -792,8 +792,8 @@
    "cooldown": 25.0,
    "cost": 0.0,
    "damage": 22.0,
-   "description": "Signature: seven runes close around the party; everyone it seals can only Attack.",
-   "display_name": "Seven Seals",
+   "description": "Signature: void-shackles close around the party; everyone it shackles can only Attack.",
+   "display_name": "Eternal Shackles",
    "duration": 0.0,
    "effect": {
     "seal": 2.0,
@@ -803,7 +803,7 @@
    "icon": "",
    "id": "orv_seven_seals",
    "radius": 7.0,
-   "sfx": "harp"
+   "sfx": "roar"
   },
   "orv_unsealed_verdict": {
    "charge_damage": 0.0,
@@ -811,8 +811,8 @@
    "cooldown": 20.0,
    "cost": 0.0,
    "damage": 40.0,
-   "description": "Last-seal special: everything the seals held back, on the whole party.",
-   "display_name": "Unsealed Verdict",
+   "description": "Last-shackle special: the pit opens under the whole party.",
+   "display_name": "Abyssal Pit",
    "duration": 0.0,
    "effect": {
     "special": true
@@ -864,15 +864,15 @@
    "cooldown": 12.0,
    "cost": 0.0,
    "damage": 0.0,
-   "description": "It climbs above the ash-clouds; the next blow misses.",
-   "display_name": "Ascend",
+   "description": "It sinks into the mire; the next blow misses.",
+   "display_name": "Mire Sink",
    "duration": 2.0,
    "effect": {},
    "full_damage": 0.0,
    "icon": "",
    "id": "vae_ascend",
    "radius": 0.0,
-   "sfx": "wingbeat"
+   "sfx": "magic"
   },
   "vae_black_sky": {
    "charge_damage": 0.0,
@@ -880,8 +880,8 @@
    "cooldown": 20.0,
    "cost": 0.0,
    "damage": 24.0,
-   "description": "Skyrender special: three dives in a row on one target.",
-   "display_name": "Black Sky Barrage",
+   "description": "Blightspawn special: three strikes in a row on one target.",
+   "display_name": "Blightspawn Swarm",
    "duration": 0.0,
    "effect": {
     "shots": 3,
@@ -899,8 +899,8 @@
    "cooldown": 20.0,
    "cost": 0.0,
    "damage": 78.0,
-   "description": "Signature: you hear its wings once, then it lands on you.",
-   "display_name": "Plummeting Dark",
+   "description": "Signature: the mire closes over one target and drags it under.",
+   "display_name": "Drowning Mire",
    "duration": 0.0,
    "effect": {
     "special": true
@@ -917,8 +917,8 @@
    "cooldown": 6.0,
    "cost": 0.0,
    "damage": 20.0,
-   "description": "Two passes from above, claws first.",
-   "display_name": "Raking Descent",
+   "description": "Two touches that turn what they land on to rot.",
+   "display_name": "Rotting Touch",
    "duration": 0.0,
    "effect": {
     "shots": 2
@@ -935,8 +935,8 @@
    "cooldown": 12.0,
    "cost": 0.0,
    "damage": 22.0,
-   "description": "One beat of its wings drives freezing ash across the party.",
-   "display_name": "Wingstorm",
+   "description": "A surge of mire across the party; it slows everything it touches (chill).",
+   "display_name": "Mire Surge",
    "duration": 0.0,
    "effect": {
     "chill": 2.0
@@ -945,7 +945,7 @@
    "icon": "",
    "id": "vae_wingstorm",
    "radius": 5.0,
-   "sfx": "wingbeat"
+   "sfx": "slam"
   }
  },
  "default_party": [
@@ -2393,6 +2393,7 @@
    "portrait": "battle_spirit_warden",
    "ranged": true,
    "speed": 96,
+   "stand_in_note": "Stand-in: spirit_warden model, stats and kit (art pending from Misty).",
    "status_resist": 0.6,
    "uses_fusion_name": false,
    "visual": {
@@ -2409,8 +2410,7 @@
     "speed": 3.0,
     "windup": 0.5
    },
-   "visual_key": "spirit",
-   "stand_in_note": "Stand-in: spirit_warden model, stats and kit (art pending from Misty)."
+   "visual_key": "spirit"
   },
   "runebound_abyssal_warden": {
    "ability_ids": [
@@ -3119,7 +3119,7 @@
    "phase_shield_turns": 3,
    "phase_speed_mult": 1.0,
    "phase_titles": [
-    "THE MOUNTAIN WAKES"
+    "THE MAW WAKES"
    ],
    "portrait": "battle_void_god_3",
    "ranged": false,
@@ -3154,9 +3154,9 @@
     "vae_plummeting_dark"
    ],
    "accent": [
-    1,
-    0.25,
-    0.8,
+    0.55,
+    0.85,
+    0.3,
     1
    ],
    "ai_aggression": 1.3,
@@ -3179,16 +3179,16 @@
    "model_scale_mult": 1.0,
    "model_tint_amount": 0.5,
    "move_anims": {
-    "vae_ascend": "Soar",
-    "vae_black_sky": "Dive",
-    "vae_plummeting_dark": "Dive",
-    "vae_raking_descent": "Dive",
-    "vae_wingstorm": "Soar"
+    "vae_ascend": "Channel",
+    "vae_black_sky": "Attack",
+    "vae_plummeting_dark": "Slam",
+    "vae_raking_descent": "Attack",
+    "vae_wingstorm": "Channel"
    },
    "phase_ability_ids": [
     "vae_black_sky"
    ],
-   "phase_anim": "Soar",
+   "phase_anim": "Roar",
    "phase_attack_mult": 1.0,
    "phase_defense_add": 0,
    "phase_hp_ratios": [
@@ -3198,7 +3198,7 @@
    "phase_shield_turns": 3,
    "phase_speed_mult": 1.25,
    "phase_titles": [
-    "SKYRENDER"
+    "BLIGHTSPAWN"
    ],
    "portrait": "battle_void_god_4",
    "ranged": false,
@@ -3208,9 +3208,9 @@
    "visual": {
     "attack_range": 3.4,
     "color": [
-     1.0,
-     0.25,
-     0.8
+     0.55,
+     0.85,
+     0.3
     ],
     "damage": 26.0,
     "elite": true,
@@ -3233,9 +3233,9 @@
     "orv_seven_seals"
    ],
    "accent": [
+    0.62,
+    0.38,
     1,
-    0.24,
-    0.55,
     1
    ],
    "ai_aggression": 1.3,
@@ -3278,8 +3278,8 @@
    "phase_shield_turns": 3,
    "phase_speed_mult": 1.0,
    "phase_titles": [
-    "FIRST SEAL BROKEN",
-    "LAST SEAL BROKEN"
+    "FIRST SHACKLE BROKEN",
+    "LAST SHACKLE BROKEN"
    ],
    "portrait": "battle_void_god_5",
    "ranged": false,
@@ -3289,9 +3289,9 @@
    "visual": {
     "attack_range": 3.4,
     "color": [
-     1.0,
-     0.24,
-     0.55
+     0.62,
+     0.38,
+     1.0
     ],
     "damage": 26.0,
     "elite": true,
@@ -3868,25 +3868,25 @@
    ],
    "name": "KRAGGOTH THE BASALT MAW",
    "phase_titles": [
-    "THE MOUNTAIN WAKES",
+    "THE MAW WAKES",
     "AVALANCHE"
    ],
-   "role": "Armoured stunner",
+   "role": "Armoured freezer",
    "scale_factor": 1.0,
    "speed_factor": 1.0
   },
   {
    "anims": {
-    "blink": "Soar",
-    "ring": "Soar",
-    "slam": "Dive",
+    "blink": "Channel",
+    "ring": "Channel",
+    "slam": "Slam",
     "sweep": "Attack",
-    "volley": "Soar"
+    "volley": "Attack"
    },
    "color": [
-    1.0,
-    0.25,
-    0.8
+    0.55,
+    0.85,
+    0.3
    ],
    "encounter": "void_god_4",
    "enemy": "void_god_4",
@@ -3904,10 +3904,10 @@
    ],
    "name": "VAELTHRAX THE SKYRENDER",
    "phase_titles": [
-    "SKYRENDER",
-    "BLACK SKY"
+    "BLIGHTSPAWN",
+    "PESTILENCE"
    ],
-   "role": "Aerial diver",
+   "role": "Mire ambusher",
    "scale_factor": 1.0,
    "speed_factor": 1.15
   },
@@ -3920,9 +3920,9 @@
     "triple": "Channel"
    },
    "color": [
-    1.0,
-    0.24,
-    0.55
+    0.62,
+    0.38,
+    1.0
    ],
    "encounter": "void_god_5",
    "enemy": "void_god_5",
@@ -3940,10 +3940,10 @@
    ],
    "name": "ORVANE THE SEALKEEPER",
    "phase_titles": [
-    "FIRST SEAL BROKEN",
-    "LAST SEAL BROKEN"
+    "FIRST SHACKLE BROKEN",
+    "LAST SHACKLE BROKEN"
    ],
-   "role": "Rune-seal warden (shield phases)",
+   "role": "Void-shackle warden (shield phases)",
    "scale_factor": 1.0,
    "speed_factor": 1.0
   }

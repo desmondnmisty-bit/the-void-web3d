@@ -333,7 +333,7 @@
   "krg_avalanche_sweep": {
    "id": "krg_avalanche_sweep",
    "display_name": "Avalanche Sweep",
-   "description": "A wide sweep of rock and ice that chills the whole party.",
+   "description": "A wide sweep of snow and ice that chills the whole party.",
    "sfx": "shatter",
    "cooldown": 10.0,
    "damage": 26.0,
@@ -355,25 +355,25 @@
   },
   "krg_skullbreaker": {
    "id": "krg_skullbreaker",
-   "display_name": "Skullbreaker",
-   "description": "A basalt fist straight down on one head (stun).",
-   "sfx": "slam",
+   "display_name": "Glacial Chains",
+   "description": "Glacial chains lock around one target and freeze it in place.",
+   "sfx": "shatter",
    "cooldown": 12.0,
    "damage": 45.0,
    "effect": {
-    "stun": 2.0
+    "freeze": 2.0
    }
   },
   "krg_tectonic_maw": {
    "id": "krg_tectonic_maw",
-   "display_name": "Tectonic Maw",
-   "description": "Signature: the floor splits like a mouth and slams shut; the party is stunned.",
-   "sfx": "slam",
+   "display_name": "Frozen Maw",
+   "description": "Signature: the ice splits like a mouth and slams shut; the party is frozen.",
+   "sfx": "shatter",
    "cooldown": 25.0,
    "damage": 30.0,
    "radius": 7.0,
    "effect": {
-    "stun": 2.0,
+    "freeze": 2.0,
     "special": true
    }
   },
@@ -387,15 +387,15 @@
   },
   "mol_caldera_eruption": {
    "id": "mol_caldera_eruption",
-   "display_name": "Caldera Eruption",
-   "description": "Signature: the ground under the party erupts; long, deep burns.",
+   "display_name": "Solar Wrath",
+   "description": "Signature: solar wrath erupts under the party; long, deep burns.",
    "sfx": "slam",
    "cooldown": 22.0,
    "damage": 40.0,
    "radius": 7.0,
    "effect": {
-    "ignite": 6.0,
     "dps": 15.0,
+    "ignite": 6.0,
     "special": true
    }
   },
@@ -435,15 +435,15 @@
   },
   "mol_slag_tide": {
    "id": "mol_slag_tide",
-   "display_name": "Slag Tide",
-   "description": "A wave of slag across the floor; everyone it touches burns.",
+   "display_name": "Molten Ash",
+   "description": "A wave of molten ash across the floor; everyone it touches burns.",
    "sfx": "fire_hit",
    "cooldown": 12.0,
    "damage": 26.0,
    "radius": 5.0,
    "effect": {
-    "ignite": 4.0,
-    "dps": 10.0
+    "dps": 10.0,
+    "ignite": 4.0
    }
   },
   "nyx_ashfall_dive": {
@@ -479,8 +479,8 @@
   "orv_abyssal_ward": {
    "id": "orv_abyssal_ward",
    "display_name": "Abyssal Ward",
-   "description": "The seals on its hide light up and drink the next blows (shield 90).",
-   "sfx": "shatter",
+   "description": "The void-shackles on its hide light up and drink the next blows (shield 90).",
+   "sfx": "magic",
    "cooldown": 18.0,
    "effect": {
     "shield": 90,
@@ -489,8 +489,8 @@
   },
   "orv_seal_brand": {
    "id": "orv_seal_brand",
-   "display_name": "Seal Brand",
-   "description": "A rune burned into the target: it can only Attack on its next turn (seal).",
+   "display_name": "Void Shackle",
+   "description": "A void-shackle closes on the target: it can only Attack on its next turn (seal).",
    "sfx": "magic",
    "cooldown": 10.0,
    "damage": 32.0,
@@ -500,9 +500,9 @@
   },
   "orv_seven_seals": {
    "id": "orv_seven_seals",
-   "display_name": "Seven Seals",
-   "description": "Signature: seven runes close around the party; everyone it seals can only Attack.",
-   "sfx": "harp",
+   "display_name": "Eternal Shackles",
+   "description": "Signature: void-shackles close around the party; everyone it shackles can only Attack.",
+   "sfx": "roar",
    "cooldown": 25.0,
    "damage": 22.0,
    "radius": 7.0,
@@ -513,8 +513,8 @@
   },
   "orv_unsealed_verdict": {
    "id": "orv_unsealed_verdict",
-   "display_name": "Unsealed Verdict",
-   "description": "Last-seal special: everything the seals held back, on the whole party.",
+   "display_name": "Abyssal Pit",
+   "description": "Last-shackle special: the pit opens under the whole party.",
    "sfx": "slam",
    "cooldown": 20.0,
    "damage": 40.0,
@@ -545,16 +545,17 @@
   },
   "vae_ascend": {
    "id": "vae_ascend",
-   "display_name": "Ascend",
-   "description": "It climbs above the ash-clouds; the next blow misses.",
-   "sfx": "wingbeat",
+   "display_name": "Mire Sink",
+   "description": "It sinks into the mire; the next blow misses.",
+   "sfx": "magic",
    "cooldown": 12.0,
-   "duration": 2.0
+   "duration": 2.0,
+   "effect": {}
   },
   "vae_black_sky": {
    "id": "vae_black_sky",
-   "display_name": "Black Sky Barrage",
-   "description": "Skyrender special: three dives in a row on one target.",
+   "display_name": "Blightspawn Swarm",
+   "description": "Blightspawn special: three strikes in a row on one target.",
    "sfx": "hit_big",
    "cooldown": 20.0,
    "damage": 24.0,
@@ -565,8 +566,8 @@
   },
   "vae_plummeting_dark": {
    "id": "vae_plummeting_dark",
-   "display_name": "Plummeting Dark",
-   "description": "Signature: you hear its wings once, then it lands on you.",
+   "display_name": "Drowning Mire",
+   "description": "Signature: the mire closes over one target and drags it under.",
    "sfx": "hit_big",
    "cooldown": 20.0,
    "damage": 78.0,
@@ -576,8 +577,8 @@
   },
   "vae_raking_descent": {
    "id": "vae_raking_descent",
-   "display_name": "Raking Descent",
-   "description": "Two passes from above, claws first.",
+   "display_name": "Rotting Touch",
+   "description": "Two touches that turn what they land on to rot.",
    "sfx": "swing",
    "cooldown": 6.0,
    "damage": 20.0,
@@ -587,9 +588,9 @@
   },
   "vae_wingstorm": {
    "id": "vae_wingstorm",
-   "display_name": "Wingstorm",
-   "description": "One beat of its wings drives freezing ash across the party.",
-   "sfx": "wingbeat",
+   "display_name": "Mire Surge",
+   "description": "A surge of mire across the party; it slows everything it touches (chill).",
+   "sfx": "slam",
    "cooldown": 12.0,
    "damage": 22.0,
    "radius": 5.0,

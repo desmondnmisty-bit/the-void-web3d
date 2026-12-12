@@ -290,14 +290,14 @@
       role: 'Burn attrition', lore: "A lava giant chained in the Void's furnace. The chains melted long ago; it still drags them, and everything it touches burns.",
       moves: ['slam', 'volley', 'line', 'nova', 'stomp'], anims: { slam: 'Slam', volley: 'Attack', line: 'Attack', nova: 'Roar', stomp: 'Slam' }, phase_titles: ['MOLTEN CORE', 'MELTDOWN'] },
     { key: 'void_god_3', name: 'KRAGGOTH THE BASALT MAW', model: 'void_god_3', unit: 6.55, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.35, 0.75, 1.0), enemy: 'void_god_3', encounter: 'void_god_3',
-      role: 'Armoured stunner', lore: 'A mountain of black basalt and blue rime that the Void cracked open to make a gate. The gate learned to walk.',
-      moves: ['slam', 'charge', 'stomp', 'sweep', 'line'], anims: { slam: 'Slam', charge: 'Attack', stomp: 'Slam', sweep: 'Attack', line: 'Attack' }, phase_titles: ['THE MOUNTAIN WAKES', 'AVALANCHE'] },
-    { key: 'void_god_4', name: 'VAELTHRAX THE SKYRENDER', model: 'void_god_4', unit: 7.0, hp: 0.9, scale: 1.0, speed: 1.15, color: hex(1.0, 0.25, 0.8), enemy: 'void_god_4', encounter: 'void_god_4',
-      role: 'Aerial diver', lore: 'A horned demon that hunts above the ash-clouds. You hear its wings once, right before it lands.',
-      moves: ['blink', 'volley', 'sweep', 'ring', 'slam'], anims: { blink: 'Soar', volley: 'Soar', sweep: 'Attack', ring: 'Soar', slam: 'Dive' }, phase_titles: ['SKYRENDER', 'BLACK SKY'] },
-    { key: 'void_god_5', name: 'ORVANE THE SEALKEEPER', model: 'runebound_abyssal_warden', unit: 6.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.24, 0.55), enemy: 'void_god_5', encounter: 'void_god_5',
-      role: 'Rune-seal warden (shield phases)', lore: 'The first Warden, keeper of the seals that hold the Void shut. Break a seal and it only grows stronger.',
-      moves: ['ring', 'triple', 'nova', 'slam', 'line'], anims: { ring: 'Channel', triple: 'Channel', nova: 'Roar', slam: 'Slam', line: 'Attack' }, phase_titles: ['FIRST SEAL BROKEN', 'LAST SEAL BROKEN'] },
+      role: 'Armoured freezer', lore: 'A mountain of black basalt and blue rime that the Void cracked open to make a gate. The gate learned to walk.',
+      moves: ['slam', 'charge', 'stomp', 'sweep', 'line'], anims: { slam: 'Slam', charge: 'Attack', stomp: 'Slam', sweep: 'Attack', line: 'Attack' }, phase_titles: ['THE MAW WAKES', 'AVALANCHE'] },
+    { key: 'void_god_4', name: 'VAELTHRAX THE SKYRENDER', model: 'void_god_4', unit: 7.0, hp: 0.9, scale: 1.0, speed: 1.15, color: hex(0.55, 0.85, 0.3), enemy: 'void_god_4', encounter: 'void_god_4',
+      role: 'Mire ambusher', lore: 'A horned demon that hunts above the ash-clouds. You hear its wings once, right before it lands.',
+      moves: ['blink', 'volley', 'sweep', 'ring', 'slam'], anims: { blink: 'Channel', volley: 'Attack', sweep: 'Attack', ring: 'Channel', slam: 'Slam' }, phase_titles: ['BLIGHTSPAWN', 'PESTILENCE'] },
+    { key: 'void_god_5', name: 'ORVANE THE SEALKEEPER', model: 'runebound_abyssal_warden', unit: 6.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.62, 0.38, 1.0), enemy: 'void_god_5', encounter: 'void_god_5',
+      role: 'Void-shackle warden (shield phases)', lore: 'The first Warden, keeper of the seals that hold the Void shut. Break a seal and it only grows stronger.',
+      moves: ['ring', 'triple', 'nova', 'slam', 'line'], anims: { ring: 'Channel', triple: 'Channel', nova: 'Roar', slam: 'Slam', line: 'Attack' }, phase_titles: ['FIRST SHACKLE BROKEN', 'LAST SHACKLE BROKEN'] },
   ];
   // VoidRunVariability @export: triple_hp_multiplier, triple_scale_multiplier, void_glow_color, rotation_enabled
   const CFG = { triple_hp: 1.5625, triple_scale: 1.21, glow: hex(0.65, 0.16, 1.0), rotation: true };
