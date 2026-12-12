@@ -183,15 +183,15 @@
     o.traverse((x) => { if (!x.isMesh) return; x.castShadow = false; x.material = Array.isArray(x.material) ? x.material.map((q) => q.clone()) : x.material.clone(); (Array.isArray(x.material) ? x.material : [x.material]).forEach((q) => ms.push(q)); });
     o.userData.occ = { x: c.x, z: c.z, top: b.max.y, rad, ms, a: 1, tr: false };
   }
-  function glbLandmark(P, key, h, x, z, ry, colR) {
+  function glbLandmark(P, key, h, x, z, ry, colR, raw) { // raw = Overworld._landmark exactly: the node sits at (at - scaled AABB centre) and yaws about its own origin
     const t3 = T3(), g = t3.re && t3.re[key]; if (!g) return null;
     const m = t3.clone(g.scene); m.updateMatrixWorld(true);
     const bx = new t3.Box3().setFromObject(m), sz = bx.max.y - bx.min.y || 1, sc = h / sz;
     m.scale.setScalar(sc);
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach((q) => { q.transparent = false; q.opacity = 1; q.depthWrite = true; q.alphaTest = 0; q.fog = true; if (q.emissiveIntensity !== undefined) q.emissiveIntensity = Math.min(q.emissiveIntensity, 0.5); }); });
     const cx = (bx.min.x + bx.max.x) / 2 * sc, cz = (bx.min.z + bx.max.z) / 2 * sc;
-    const piv = new t3.or(); m.position.set(-cx, -bx.min.y * sc, -cz); piv.add(m);
-    piv.position.set(x, 0, z); piv.rotation.y = ry || 0; P.add(piv); occ(piv); S.far.push({ o: piv, x, z, d: 150 });
+    const piv = new t3.or(); m.position.set(raw ? 0 : -cx, -bx.min.y * sc, raw ? 0 : -cz); piv.add(m);
+    piv.position.set(raw ? x - cx : x, 0, raw ? z - cz : z); piv.rotation.y = ry || 0; P.add(piv); occ(piv); S.far.push({ o: piv, x, z, d: 150 });
     if (colR) addCircle(x, z, colR);
     return piv;
   }
@@ -205,7 +205,7 @@
     m.transparent = false; m.opacity = 1; m.depthWrite = true; m.alphaTest = 0; m.fog = true; if (m.emissiveIntensity !== undefined) m.emissiveIntensity = Math.min(m.emissiveIntensity, 0.5);
     return { geo: mesh.geometry, mat: m, base: mesh.matrixWorld.clone(), h: bx.max.y - bx.min.y || 1, minY: bx.min.y, cx: (bx.min.x + bx.max.x) / 2, cz: (bx.min.z + bx.max.z) / 2 };
   }
-  function instanceGLB(P, key, list) { // list: [{x,z,h,ry}]
+  function instanceGLB(P, key, list, raw) { // list: [{x,z,h,ry}]; raw = Godot placement (model origin kept, only its floor lifted), no AABB centring
     const t3 = T3(), pr = glbProto(key); if (!pr || !list.length) return;
     const buckets = new Map();
     for (const it of list) { const k = Math.floor(it.x / 40) + ',' + Math.floor(it.z / 40); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(it); }
@@ -215,7 +215,7 @@
       arr.forEach((it, i) => {
         const s = it.h / pr.h;
         dummy.position.set(it.x, 0, it.z); dummy.rotation.set(0, it.ry || 0, 0); dummy.scale.set(s, s, s); dummy.updateMatrix();
-        pre.makeTranslation(-pr.cx, -pr.minY, -pr.cz);
+        pre.makeTranslation(raw ? 0 : -pr.cx, -pr.minY, raw ? 0 : -pr.cz);
         tmpM.multiplyMatrices(dummy.matrix, pre).multiply(pr.base);
         im.setMatrixAt(i, tmpM);
       });
@@ -238,6 +238,15 @@
   }
 
   // ------------------------------------------------------------------ world build
+  // Catmull-Rom smoothing, the twin of Overworld._smooth (Vector2.cubic_interpolate)
+  const smoothPts = (pts, steps = 6) => {
+    if (pts.length < 3) return pts; const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      for (let k = 0; k < steps; k++) { const t = k / steps, t2 = t * t, t3_ = t2 * t, f = (a1, b1, c1, d1) => 0.5 * ((b1 * 2) + (-a1 + c1) * t + (2 * a1 - 5 * b1 + 4 * c1 - d1) * t2 + (-a1 + 3 * b1 - 3 * c1 + d1) * t3_); out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); }
+    }
+    out.push(pts[pts.length - 1]); return out;
+  };
   function free(x, z, pad) { // true when (x,z) is clear of paths, places, water, walls
     const L = S.lay, b = L.bounds;
     if (x < b.x0 + 2 || x > b.x1 - 2 || z < b.z0 + 2 || z > b.z1 - 2) return false;
@@ -248,22 +257,41 @@
     for (const pl of L.ridge) if (polyDist(x, z, pl) < L.ridgeR + 1.5 + pad) return false;
     if (Math.hypot(x, z) < L.lair.r1 + 3 + pad) return false;
     for (const c of S.circles) if (Math.hypot(x - c.x, z - c.z) < c.r + 0.6 + pad) return false;
+    for (const c of S.excl || []) if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return false; // v12.08 exploration layer keeps its spots clear (TVex)
     return true;
   }
+  // v12.09 parity: Godot's exact Frostreach scenery (tests/dump_frost_scatter.tscn -> data/frost_scatter.json): pines, rocks, border + ridge cones, lair wall, pillar rings, landmarks, new scenery
+  let SCJ = null;
+  try { fetch('./data/frost_scatter.json?v=1209b').then((r) => r.json()).then((j) => { if (SCJ === null) SCJ = j; }).catch(() => {}); } catch (_) {}
+  function loadScatter() {
+    if (SCJ) return SCJ;
+    try { const x = new XMLHttpRequest(); x.open('GET', './data/frost_scatter.json?v=1209b', false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
+    return SCJ;
+  }
   function buildWorld(e, P) {
-    const t3 = T3(), L = S.lay, b = L.bounds, frost = e === 'frost';
+    const t3 = T3(), L = S.lay, b = L.bounds, frost = e === 'frost', SC = frost ? loadScatter() : null;
     seed = frost ? 4242 : 9157;
     const accent = FX().realm[e].accent;
     // ---- ground + painted overlay (paths, clearings, banks)
     const GX0 = -100, GX1 = 100, GZ0 = -58, GZ1 = 182, GW = GX1 - GX0, GH = GZ1 - GZ0;
-    const gTex = tex(frost ? 'floor_ice_outer.jpg' : 'floor_lava.jpg', GW / 9, GH / 9);
-    const gMat = frost ? mat({ map: gTex, color: 0x8fa2b6, roughness: 0.9 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
+    // v12.08 parity: Frostreach ground = Godot Overworld._ground_mat (floor_ice.jpg, world-triplanar scale 0.07 -> one tile per 14.3 m, albedo 0x7f93ae, roughness 0.8)
+    const gTex = tex(frost ? 'floor_ice.jpg' : 'floor_lava.jpg', frost ? GW * 0.07 : GW / 9, frost ? GH * 0.07 : GH / 9);
+    // v12.09 parity: Godot's world-triplanar uv is (x, z) * 0.07 from the world origin; the plane's own uv starts at the plane corner, so shift v to land on the same texel (u already lands on a whole tile)
+    if (frost) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
+    const gMat = frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
     const ground = new t3.X(new t3.eo(GW, GH), gMat); ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, -0.03, (GZ0 + GZ1) / 2); ground.receiveShadow = true; P.add(ground);
     if (!frost) S.pulse.push({ m: gMat, base: 0.55, amp: 0.12 });
-    const cw = 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const cw = frost ? 1024 : 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d'), X = (x) => (x - GX0) / GW * cw, Z = (z) => (z - GZ0) / GH * ch, M = cw / GW;
     const stroke = (pl, w, col, blur) => { g.save(); g.strokeStyle = col; g.lineWidth = w * M; g.lineCap = g.lineJoin = 'round'; if (blur) { g.shadowColor = col; g.shadowBlur = blur; } g.beginPath(); pl.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); g.restore(); };
     const blob = (x, z, r, col) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * M, 0, TAU); g.fill(); };
+    if (frost) {
+      // v12.08 parity (Godot Overworld._build_paths / _clearing_ring): solid snow-white ribbons (path_width 5, 0xc7d6e6, Catmull-Rom smoothed) and the two arena discs (the path colour darkened 12 %). No wall shading, river banks or speckle.
+      g.save(); g.strokeStyle = '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
+      for (const pl of L.paths.concat([L.lairPath])) { const sp = smoothPts(pl); g.beginPath(); sp.forEach((q, i) => (i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1])))); g.stroke(); }
+      g.restore();
+      g.fillStyle = 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
+    } else {
     // darken along walls (ambient occlusion feel)
     g.save(); g.strokeStyle = frost ? 'rgba(10,20,34,.55)' : 'rgba(8,3,2,.6)'; g.lineWidth = 9 * M; g.shadowColor = g.strokeStyle; g.shadowBlur = 18;
     g.strokeRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * M, (b.z1 - b.z0) * M); g.restore();
@@ -277,6 +305,7 @@
     // speckle noise
     for (let i = 0; i < 2600; i++) { g.fillStyle = frost ? `rgba(255,255,255,${rr(0.02, 0.07)})` : `rgba(0,0,0,${rr(0.05, 0.2)})`; const s = rr(1, 3); g.fillRect(rr(0, cw), rr(0, ch), s, s); }
     g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(X(0), Z(0), 21 * M, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    }
     const oTex = new t3.Ha(cv); oTex.colorSpace = t3.Qt; oTex.needsUpdate = true; oTex.anisotropy = 4;
     const ov = new t3.X(new t3.eo(GW, GH), mat({ map: oTex, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
     ov.rotation.x = -Math.PI / 2; ov.position.set((GX0 + GX1) / 2, 0.012, (GZ0 + GZ1) / 2); ov.receiveShadow = true; ov.renderOrder = 1; P.add(ov);
@@ -319,21 +348,39 @@
         if (row === 0 && rnd() < 0.45) rock(px, pz, rr(1.4, 2.6)); else spire(px, pz, [rr(4, 8), rr(7, 14), rr(11, 20)][row], [rr(1.2, 2), rr(1.8, 2.8), rr(2.4, 3.6)][row]);
       }
     };
+    if (SC) { /* v12.09: border cones come from Godot's dump (below) */ } else if (frost) { // v12.08 parity: Overworld._build_borders (one staggered row of ice cones every 5.5 m, 1.5-7 m outside the walls, 12-22 m tall, base radius 2.6-4.2)
+      for (const [ax, az, ex, ez, ox, oz] of [[b.x0, b.z0, b.x1, b.z0, 0, -1], [b.x0, b.z1, b.x1, b.z1, 0, 1], [b.x0, b.z0, b.x0, b.z1, -1, 0], [b.x1, b.z0, b.x1, b.z1, 1, 0]]) {
+        const n = Math.floor(Math.hypot(ex - ax, ez - az) / 5.5);
+        for (let i = 0; i <= n; i++) { const t = i / Math.max(n, 1), d = rr(1.5, 7), h = rr(12, 22), r = rr(2.6, 4.2); spires.push({ x: ax + (ex - ax) * t + ox * d, y: h * 0.5 - 0.3, z: az + (ez - az) * t + oz * d, sx: r, sy: h, sz: r, ry: rr(0, TAU) }); }
+      }
+    } else {
     for (let x = b.x0; x <= b.x1; x += 3) { edge(x + rr(-0.8, 0.8), b.z0, 0, -1); edge(x + rr(-0.8, 0.8), b.z1, 0, 1); }
     for (let z = b.z0; z <= b.z1; z += 3) { edge(b.x0, z + rr(-0.8, 0.8), -1, 0); edge(b.x1, z + rr(-0.8, 0.8), 1, 0); }
-    for (const pl of L.ridge) for (let i = 0; i < pl.length - 1; i++) {
+    }
+    if (SC) { /* v12.09: ridge cones come from Godot's dump (below) */ } else if (frost) { // v12.08 parity: Overworld._build_ridges (Catmull-Rom line, a cone every 1.4 x ridge radius, 8-14 m tall, base radius 0.95-1.25 x ridge radius)
+      for (const pl of L.ridge) { let acc = 0, prev = null; smoothPts(pl, 8).forEach((q, i) => { if (i > 0) acc += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; if (i > 0 && acc < L.ridgeR * 1.4) return; acc = 0; const h = rr(8, 14), r = L.ridgeR * rr(0.95, 1.25); spires.push({ x: q[0], y: h * 0.5, z: q[1], sx: r, sy: h, sz: r, ry: rr(0, TAU) }); }); }
+    } else for (const pl of L.ridge) for (let i = 0; i < pl.length - 1; i++) {
       const [ax, az] = pl[i], [bx2, bz2] = pl[i + 1], len = Math.hypot(bx2 - ax, bz2 - az), nx = -(bz2 - az) / len, nz = (bx2 - ax) / len;
       for (let s = 0; s <= len; s += 2.4) { const x = ax + (bx2 - ax) * s / len, z = az + (bz2 - az) * s / len; spire(x + nx * rr(-1, 1), z + nz * rr(-1, 1), rr(4.5, 9.5), rr(1.4, 2.2)); if (rnd() < 0.6) rock(x + nx * rr(-2.5, 2.5), z + nz * rr(-2.5, 2.5), rr(1, 2)); }
     }
-    { const lr = L.lair; for (let a = 0; a < TAU; a += 0.085) { if (Math.abs(a - Math.PI / 2) < lr.gate + 0.04) continue; const rm = (lr.r0 + lr.r1) / 2; spire(Math.cos(a) * (rm + rr(-1, 1.2)), Math.sin(a) * (rm + rr(-1, 1.2)), rr(5, 11), rr(1.3, 2.1)); if (rnd() < 0.5) rock(Math.cos(a) * rr(lr.r0, lr.r1), Math.sin(a) * rr(lr.r0, lr.r1), rr(0.9, 1.6)); } }
-    const spMat = frost ? mat({ color: 0xffffff, roughness: 0.22, metalness: 0.08, emissive: 0x0a2236, emissiveIntensity: 0.6, flatShading: true }) : mat({ color: 0xffffff, roughness: 0.85, emissive: 0x2a0802, emissiveIntensity: 0.6, flatShading: true });
+    if (!SC) { const lr = L.lair; for (let a = 0; a < TAU; a += 0.085) { if (Math.abs(a - Math.PI / 2) < lr.gate + 0.04) continue; const rm = (lr.r0 + lr.r1) / 2; spire(Math.cos(a) * (rm + rr(-1, 1.2)), Math.sin(a) * (rm + rr(-1, 1.2)), rr(5, 11), rr(1.3, 2.1)); if (rnd() < 0.5) rock(Math.cos(a) * rr(lr.r0, lr.r1), Math.sin(a) * rr(lr.r0, lr.r1), rr(0.9, 1.6)); } }
+    const spMat = frost ? mat({ color: 0x2f5f8c, roughness: 0.2, metalness: 0.1, emissive: 0x08284a, emissiveIntensity: 0.4, flatShading: true }) /* Godot Overworld._stone_mat (frost) */ : mat({ color: 0xffffff, roughness: 0.85, emissive: 0x2a0802, emissiveIntensity: 0.6, flatShading: true });
     const rkMat = frost ? mat({ color: 0xffffff, roughness: 0.6, flatShading: true }) : mat({ color: 0xffffff, roughness: 0.9, flatShading: true });
-    instancePrim(P, new t3.Xa(1, 1, 6), spMat, spires, frost ? [0x9cc4e0, 0x7fa9c9, 0xb8d8ee, 0x6d93b3] : [0x2a1f1c, 0x1f1715, 0x34241f, 0x3d2a22]);
-    instancePrim(P, new t3.Qa(1, 0), rkMat, rocks.concat(lowRocks), frost ? [0x55657a, 0x6a7d92, 0x4a586b] : [0x2b211e, 0x3a2b25, 0x241b19]);
+    instancePrim(P, new t3.Xa(1, 1, 6), spMat, spires, frost ? undefined : [0x2a1f1c, 0x1f1715, 0x34241f, 0x3d2a22]);
+    if (SC) { // Overworld._build_borders / _build_ridges (6-sided cones, top 0.2 / 0.3) and _build_lair_wall (boxes, yaw -a + PI/2), exact transforms
+      const bR = SC.borders.reduce((a, o) => a + 0.2 / o.rb, 0) / SC.borders.length, rR = SC.ridges.reduce((a, o) => a + 0.3 / o.rb, 0) / SC.ridges.length;
+      instancePrim(P, new t3.Ya(bR, 1, 1, 6), spMat, SC.borders.map((o) => ({ x: o.x, y: o.y, z: o.z, sx: o.rb, sy: o.h, sz: o.rb, ry: o.ry })));
+      instancePrim(P, new t3.Ya(rR, 1, 1, 6), spMat, SC.ridges.map((o) => ({ x: o.x, y: o.y, z: o.z, sx: o.rb, sy: o.h, sz: o.rb, ry: o.ry })));
+      instancePrim(P, new t3.Ka(1, 1, 1), spMat, SC.lair_wall.map((o) => ({ x: o.x, y: o.y, z: o.z, sx: o.w, sy: o.h, sz: o.t, ry: o.ry })));
+    }
+    if (!frost) instancePrim(P, new t3.Qa(1, 0), rkMat, rocks.concat(lowRocks), [0x2b211e, 0x3a2b25, 0x241b19]);
 
     // ---- landmarks (Misty's scenery GLBs, outside the walls or as obstacles)
     const gx = (x) => (frost ? x : -x);
-    if (frost) {
+    if (SC) { // Overworld._landmark: exact Godot list (frostreach_building is placed by TVscenery.world, below)
+      for (const l of SC.landmarks) glbLandmark(P, l.key, l.h, l.x, l.z, l.ry, l.key === 'frostreach_building' ? 4.5 : 0, true);
+      if (window.TVscenery && TVscenery.placed) TVscenery.placed.frost_open = (SC.new_scenery.map((o) => [o.key, o.x, o.y, o.z, o.ry, o.sc]));
+    } else if (frost) {
       glbLandmark(P, 'ice_palace', 26, 0, -60, 0);
       glbLandmark(P, 'ice_cliff', 18, gx(-94), 52, Math.PI / 2);
       glbLandmark(P, 'waterfall_cliff', 18, gx(-92), 103, Math.PI / 2);
@@ -350,14 +397,15 @@
     const stone = frost ? mat({ color: 0xa8c0d4, roughness: 0.4, emissive: 0x0a1c2a }) : mat({ color: 0x241a17, roughness: 0.85, emissive: 0x2a0802 });
     const glow = new (t3.Ii)({ color: new t3.J(accent).multiplyScalar(2.2) });
     const gate = L.locs.gate;
-    for (const sx of [-1, 1]) { const p = new t3.X(new t3.Ya(1.1, 1.4, 9, 8), stone); p.position.set(gate.x + sx * 5.5, 4.5, gate.z + 5); p.castShadow = true; P.add(p); addCircle(gate.x + sx * 5.5, gate.z + 5, 1.5); const c = new t3.X(new t3.Qa(0.6, 0), glow); c.position.set(gate.x + sx * 5.5, 9.6, gate.z + 5); P.add(c); }
-    { const l = new t3.X(new t3.Ka(14, 1.2, 1.8), stone); l.position.set(gate.x, 9.1, gate.z + 5); l.castShadow = true; P.add(l); }
+    if (SC) for (const sx of [-1, 1]) { const p = new t3.X(new t3.Ya(0.7, 1.2, 9, 6), spMat); p.position.set(gate.x + sx * 6, 4.5, gate.z); p.castShadow = true; P.add(p); addCircle(gate.x + sx * 6, gate.z, 1.2); } // Overworld._build_places 'gate'
+    else for (const sx of [-1, 1]) { const p = new t3.X(new t3.Ya(1.1, 1.4, 9, 8), stone); p.position.set(gate.x + sx * 5.5, 4.5, gate.z + 5); p.castShadow = true; P.add(p); addCircle(gate.x + sx * 5.5, gate.z + 5, 1.5); const c = new t3.X(new t3.Qa(0.6, 0), glow); c.position.set(gate.x + sx * 5.5, 9.6, gate.z + 5); P.add(c); }
+    if (!SC) { const l = new t3.X(new t3.Ka(14, 1.2, 1.8), stone); l.position.set(gate.x, 9.1, gate.z + 5); l.castShadow = true; P.add(l); }
     const lr = L.lair, ga = Math.PI / 2, gr = (lr.r0 + lr.r1) / 2;
-    for (const s of [-1, 1]) { const a = ga + s * (lr.gate + 0.03), x = Math.cos(a) * gr, z = Math.sin(a) * gr; const p = new t3.X(new t3.Ya(1.2, 1.5, 11, 8), stone); p.position.set(x, 5.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.6); const c = new t3.X(new t3.Qa(0.7, 0), glow); c.position.set(x, 11.6, z); P.add(c); }
-    { const w = 2 * gr * Math.sin(lr.gate) + 1; const seal = new t3.X(new t3.Ka(w, 7, 0.4), new (t3.Ii)({ color: new t3.J(accent).multiplyScalar(1.4), transparent: true, opacity: 0.38, depthWrite: false, blending: 2 })); seal.position.set(0, 3.5, gr); P.add(seal); S.seal = seal; }
+    if (!SC) for (const s of [-1, 1]) { const a = ga + s * (lr.gate + 0.03), x = Math.cos(a) * gr, z = Math.sin(a) * gr; const p = new t3.X(new t3.Ya(1.2, 1.5, 11, 8), stone); p.position.set(x, 5.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.6); const c = new t3.X(new t3.Qa(0.7, 0), glow); c.position.set(x, 11.6, z); P.add(c); }
+    { const w = SC ? 2 * lr.gate * gr + 1.6 : 2 * gr * Math.sin(lr.gate) + 1; const seal = new t3.X(new t3.Ka(w, SC ? 9 : 7, 0.4), new (t3.Ii)({ color: new t3.J(accent).multiplyScalar(1.4), transparent: true, opacity: 0.38, depthWrite: false, blending: 2 })); seal.position.set(0, SC ? 4.5 : 3.5, gr); P.add(seal); S.seal = seal; }
     // ---- location dressing: standing stones round the clearings, shrine pillars
     const stones = [], torches = [];
-    for (const k of ['arena1', 'arena2', 'crate1', 'crate2', 'shrine']) {
+    for (const k of SC ? [] : ['arena1', 'arena2', 'crate1', 'crate2', 'shrine']) {
       const l = L.locs[k], n = k.startsWith('arena') ? 7 : 5, R = l.clear + 1.5;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TAU + rr(-0.15, 0.15) + 0.3, x = l.x + Math.cos(a) * R, z = l.z + Math.sin(a) * R;
@@ -369,12 +417,45 @@
     if (frost) instancePrim(P, new t3.Ka(1, 1, 1), mat({ color: 0x8ea6ba, roughness: 0.5, emissive: 0x0c2a3c, flatShading: true }), stones.map((s) => ({ x: s.x, y: s.h / 2 - 0.2, z: s.z, sx: 1.1, sy: s.h, sz: 0.55, ry: s.ry, rx: rr(-0.08, 0.08), rz: rr(-0.08, 0.08) })));
     if (!frost) instancePrim(P, new t3.Xa(1, 1, 5), mat({ color: 0x120c0b, roughness: 0.4, metalness: 0.4, emissive: 0x3a0a02, flatShading: true }), stones.map((s) => ({ x: s.x, y: s.h / 2 + 0.3, z: s.z, sx: 0.8, sy: s.h + 0.6, sz: 0.8, ry: s.ry })));
     if (!frost) instanceGLB(P, 'dancing_flames', torches);
-    { const l = L.locs.shrine; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55, x = l.x + Math.cos(a) * 12.5, z = l.z + Math.sin(a) * 12.5; const p = new t3.X(new t3.Ya(0.8, 1, 7, 8), stone); p.position.set(x, 3.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.1); const c = new t3.X(new t3.Qa(0.45, 0), glow); c.position.set(x, 7.4, z); P.add(c); } }
+    if (SC) { // Overworld._pillar_ring: hex pillars (top 0.3 / bottom 0.8) with a glowing gem, radius-0.8 colliders
+      instancePrim(P, new t3.Ya(0.3 / 0.8, 1, 1, 6), spMat, SC.pillars.map((o) => ({ x: o.x, y: o.h / 2, z: o.z, sx: 0.8, sy: o.h, sz: 0.8, ry: 0 })));
+      instancePrim(P, new t3.Qa(0.32, 0), glow, SC.pillars.map((o) => ({ x: o.x, y: o.h + 0.5, z: o.z, sx: 1, sy: 1, sz: 1, ry: 0 })));
+      for (const o of SC.pillars) addCircle(o.x, o.z, 0.8);
+    }
+    if (!SC) { const l = L.locs.shrine; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55, x = l.x + Math.cos(a) * 12.5, z = l.z + Math.sin(a) * 12.5; const p = new t3.X(new t3.Ya(0.8, 1, 7, 8), stone); p.position.set(x, 3.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.1); const c = new t3.X(new t3.Qa(0.45, 0), glow); c.position.set(x, 7.4, z); P.add(c); } }
 
     // ---- forests + boulder fields (scatter)
     const glbTrees = [], glbTrees2 = [], glbRocks = [], pines = [], deadTrees = [], fieldRocks = [];
     let near = 0;
-    for (let i = 0; i < 2600; i++) {
+    const rockIce = [], rockRune = [];
+    if (SC) { // v12.09: Godot's 64 pines + 24 rocks, exact transforms (no per-build random generator)
+      for (const o of SC.trees) (o.key === 'f_pine_b' ? glbTrees2 : glbTrees).push({ x: o.x, z: o.z, h: o.h, ry: o.ry }), addCircle(o.x, o.z, 1.0);
+      for (const o of SC.rocks) (o.key === 'f_rune_stone' ? rockRune : rockIce).push({ x: o.x, z: o.z, h: o.h, ry: o.ry }), addCircle(o.x, o.z, 1.4);
+    } else if (frost) { // v12.08 parity: Overworld._build_forest / _scatter_ok. 64 snowy pines (f_pine_a / f_pine_b, 7 / 6 m x 0.85-1.25, radius 1.0) then 24 rocks (f_ice_rock / f_rune_stone, 2.6 / 3.4 m, radius 1.4); keep-out = river, ridges, lair wall, paths, clearings (+5 m margin), other blockers, exploration circles
+      const okG = (x, z, radius) => {
+        const cl = 5 + radius;
+        if (Math.abs(z - riverZ(x)) < L.river.hw + cl) return false;
+        for (const pl of L.ridge) if (polyDist(x, z, pl) < L.ridgeR + cl) return false;
+        if (Math.hypot(x, z) < L.lair.r1 + cl) return false;
+        for (const pl of L.paths) if (polyDist(x, z, pl) < 2.5 + cl) return false;
+        if (polyDist(x, z, L.lairPath) < 2.5 + cl) return false;
+        for (const k in L.locs) { const l = L.locs[k]; if (Math.hypot(x - l.x, z - l.z) < l.clear + cl) return false; }
+        for (const c of S.circles) if (Math.hypot(x - c.x, z - c.z) < c.r + radius + 1.2) return false;
+        for (const c of S.excl || []) if (Math.hypot(x - c.x, z - c.z) < c.r + radius) return false;
+        return true;
+      };
+      const treeH = [7.0, 6.0], rockH = [2.6, 3.4], nTrees = 64, total = nTrees + 24;
+      let placed = 0, tries = 0;
+      while (placed < total && tries < total * 60) {
+        tries++;
+        const x = rr(b.x0 + 6, b.x1 - 6), z = rr(b.z0 + 6, b.z1 - 6), isTree = placed < nTrees, radius = isTree ? 1.0 : 1.4;
+        if (!okG(x, z, radius)) continue;
+        const idx = rnd() < 0.5 ? 0 : 1, it = { x, z, h: (isTree ? treeH[idx] : rockH[idx]) * rr(0.85, 1.25), ry: rr(0, TAU) };
+        (isTree ? (idx ? glbTrees2 : glbTrees) : (idx ? rockRune : rockIce)).push(it);
+        addCircle(x, z, radius); placed++;
+      }
+    }
+    for (let i = 0; i < (frost ? 0 : 2600); i++) {
       const x = rr(b.x0 + 2, b.x1 - 2), z = rr(b.z0 + 2, b.z1 - 2);
       // denser towards the walls, sparser in the open middle of each zone
       const edgeD = Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z);
@@ -391,7 +472,7 @@
       else deadTrees.push({ x, z, h });
       addCircle(x, z, 0.75);
     }
-    if (frost) { instanceGLB(P, 'f_pine_a', glbTrees); instanceGLB(P, 'f_pine_b', glbTrees2); }
+    if (frost) { instanceGLB(P, 'f_pine_a', glbTrees, !!SC); instanceGLB(P, 'f_pine_b', glbTrees2, !!SC); }
     else instanceGLB(P, 'f_charred_tree', glbTrees);
     // v9.13.3: 3 ruined temples at Inferno arena rims (r~26-28), instanced (shared geo), solid addCircle colliders
     if (!frost) {
@@ -410,8 +491,8 @@
       instanceGLB(P, 'ruined_temple', temples);
     }
     instancePrim(P, new t3.Qa(1, 0), rkMat, fieldRocks, frost ? [0x5d6e84, 0x75889e] : [0x2e2420, 0x3b2c26]);
-    for (let i = 0; i < 26; i++) { const x = rr(b.x0 + 4, b.x1 - 4), z = rr(b.z0 + 4, b.z1 - 4); if (free(x, z, 1.2)) { glbRocks.push({ x, z, h: rr(1.6, 2.8), ry: rr(0, TAU) }); addCircle(x, z, 1.3); } }
-    instanceGLB(P, frost ? 'f_ice_rock' : 'f_lava_rock', glbRocks);
+    for (let i = 0; i < (frost ? 0 : 26); i++) { const x = rr(b.x0 + 4, b.x1 - 4), z = rr(b.z0 + 4, b.z1 - 4); if (free(x, z, 1.2)) { glbRocks.push({ x, z, h: rr(1.6, 2.8), ry: rr(0, TAU) }); addCircle(x, z, 1.3); } }
+    if (frost) { instanceGLB(P, 'f_ice_rock', rockIce, !!SC); instanceGLB(P, 'f_rune_stone', rockRune, !!SC); } else instanceGLB(P, 'f_lava_rock', glbRocks);
     if (frost) {
       const lo = [], hi = [], tr = [];
       for (const p of pines) { const w = p.h * 0.24; tr.push({ x: p.x, y: 0.6, z: p.z, sx: 0.28, sy: 1.2, sz: 0.28 }); lo.push({ x: p.x, y: 1 + p.h * 0.3, z: p.z, sx: w * 1.25, sy: p.h * 0.6, sz: w * 1.25, ry: rr(0, TAU) }); hi.push({ x: p.x, y: 1 + p.h * 0.62, z: p.z, sx: w * 0.85, sy: p.h * 0.5, sz: w * 0.85, ry: rr(0, TAU) }); }
@@ -567,10 +648,12 @@
       const iv = setInterval(() => {
         if (tok !== S.token) { clearInterval(iv); return; } // realm rebuilt / run left: stay pending like the bundle does
         const h = heroMap(), L = TV(); if (!h || L.state !== 'play') return;
+        if (window.TVex && TVex.lairBusy && TVex.lairBusy()) return; // a Void god lair fight is running at the altar (TVex godLairFight)
         if (Math.hypot(h.x - loc.x, h.z - loc.z) < loc.r) { clearInterval(iv); res(); }
       }, 50);
     });
     if (S.beacon) S.beacon.visible = false;
+    while (window.TVex && TVex.lairBusy && TVex.lairBusy()) await new Promise((r) => setTimeout(r, 50));
     S.target = null; S.done.add(key);
     { const st2 = document.getElementById('stage'); if (st2 && tok === S.token) st2.textContent = `${FX().realm[S.realm].name.toUpperCase()} · ${LOC_LABEL[key].toUpperCase()}`; }
     recenter(loc.x, loc.z);
@@ -624,7 +707,7 @@
     version: '9.13.3',
     on: (e) => S.on && (e === undefined || e === S.realm),
     active: () => S.on && !(window.TV && window.TV.boss),
-    build, collide, projOut, go, walk, toGate, toApproach,
+    build, collide, projOut, go, walk, toGate, toApproach, recenter,
     state: S, layout: LAYOUT,
     dbg: {
       heroMap, route,

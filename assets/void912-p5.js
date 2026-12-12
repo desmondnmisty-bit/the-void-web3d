@@ -55,7 +55,7 @@
   const TABS = ['upgrades', 'weapons', 'gear'], TAB_TITLES = ['Upgrades', 'Weapons', 'Gear'];
   const MUL_KEYS = ['dmgMul', 'speed', 'stamina', 'takenMul', 'dodgeCost', 'chargeMul', 'rateMul', 'reachMul'];
   const ADD_KEYS = { maxHp: 'maxHpAdd', lifesteal: 'lifesteal', crit: 'crit', critMul: 'critMul', shopBurn: 'shopBurn' };
-  const HERO = { archer: ['Lyriel', 'Elf Archer'], orc: ['Varga', 'Orc Brawler'], druid: ['The Druid', 'Ice Hammer Druid'] };
+  const HERO = { archer: ['Lyriel', 'Elf Archer'], orc: ['Varga', 'Orc Brawler'], druid: ['Rowan Thorne (The Root-Binder)', 'Ice Hammer Druid'] }; // Misty Dec 8 (data/void_lore.json heroes.druid.display)
 
   // Signature powers (Godot god_def.gd TABLE; names are flagged name_is_proposal there).
   const GODS = {
@@ -455,14 +455,14 @@
   const ATMO = {
     // Godot: frost rim (0.22,0.78,1.0) idle, surge (0.55,0.92,1.0) x1.25 in combat. Web keeps its 1.2 rim
     // intensity as the base (the v9.11.4 ice floor is tuned for it) and applies the same x1.25.
-    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 0.6,
+    normalRim: [0.22, 0.78, 1.0], surgeRim: [0.55, 0.92, 1.0], combatLightMul: 1.25, frostRimBase: 3.0, frostRimY: 1.5, frostVignette: 0.28, /* round 6e: Godot frost_atmosphere base_vignette_intensity 0.28 (was 0.08, a round-6c compromise for the HUD that then skipped FROST_LOOK) */
     idleRate: 120, combatRate: 260,
     // Godot glow 0.52 (+0.36 on hit) and vignette 0.28 (+0.14). Same ratios on the web's own bloom (0.6)
     // and vignette (1.0); the bloom threshold stays at 0.88 so the ice floor is never pushed into bloom.
     hitGlowRatio: 0.36 / 0.52, hitVigRatio: 0.14 / 0.28,
     contrast: 1.12, saturation: 1.10, idleSeconds: 3.5,
   };
-  const A = { combat: false, idle: 0, flashLeft: 0, flashOn: false, baseBloom: null, baseRimI: null, realm: null, rimBase: null, flashes: 0, maxVis: 0 };
+  const A = { combat: false, idle: 0, flashLeft: 0, flashOn: false, baseBloom: null, baseVig: 1, baseRimI: null, realm: null, rimBase: null, flashes: 0, maxVis: 0 };
   function setCombat(on) {
     A.combat = on; A.idle = on ? ATMO.idleSeconds : 0;
     applyLight(); applySnow();
@@ -474,8 +474,13 @@
     else if (A.rimBase !== null) f.rim.color.set(A.rimBase);
     // Frost uses its own lower base (Godot did the same: 0.75 instead of Unity's 2.2) so the x1.25 combat surge
     // lands back on the v9.11.4 rim (1.2) and the ice floor does not wash out. Other realms keep their base.
-    const base = f.L.realmKey === 'frost' ? A.baseRimI * ATMO.frostRimBase : A.baseRimI;
+    const frostPlay = f.L.realmKey === 'frost' && f.L.state !== 'menu'; // round 6: the Frostreach rim boost is for play only; the menu backdrop keeps the round-5 rim (title was +3.6 %)
+    const base = frostPlay ? A.baseRimI * ATMO.frostRimBase : A.baseRimI;
     f.rim.intensity = base * (A.combat ? ATMO.combatLightMul : 1);
+    // Godot's frost fill (0.75 cyan, 20 deg above the horizon) lights the shadowed wall faces of Frostreach; the web needs ~3x its rim for those walls (shot 14 -21 % -> -10 %),
+    // which blows out the up-facing snow, so the frost rim is flattened (y 10 -> 1.5, still from the same side) so it hits walls, not the ground
+    if (A.rimY0 === undefined) A.rimY0 = f.rim.position.y;
+    f.rim.position.y = frostPlay ? ATMO.frostRimY : A.rimY0;
   }
   function snowCount(rate) { const n = FX().snowN; return Math.max(Math.round(n * 0.27), Math.min(n, Math.round(n * rate / ATMO.combatRate))); }
   function applySnow() { const f = FX(); if (!f) return; f.snowGeo.setDrawRange(0, snowCount(A.combat ? ATMO.combatRate : ATMO.idleRate)); }
@@ -483,7 +488,8 @@
     const f = FX(); if (!f) return;
     if (A.baseBloom === null) A.baseBloom = f.bloom.strength;
     f.bloom.strength = A.baseBloom * (1 + (hit ? ATMO.hitGlowRatio : 0));
-    f.post.uniforms.vig.value = Math.min(1.3, 1 + (hit ? ATMO.hitVigRatio : 0));
+    // the realm's own look (Frostreach FROST_LOOK: vignette 0) is the base; the hit pulse adds on top of it
+    f.post.uniforms.vig.value = Math.min(1.3, A.baseVig + (hit ? ATMO.hitVigRatio : 0));
   }
   function flash(dur = 0.12) { applyFlash(true); A.flashLeft = Math.max(0, dur); A.flashOn = true; A.flashes++; A.lastFlash = dur; if (A.flashLeft <= 0) restoreFlash(); }
   function restoreFlash() { A.flashOn = false; A.flashLeft = 0; applyFlash(false); }
@@ -492,12 +498,68 @@
     if (r === A.realm) return;
     A.realm = r; A.rimBase = f.realm[r] ? f.realm[r].rim : null;
     const u = f.post.uniforms;
-    if (u.con) { u.con.value = r === 'frost' ? ATMO.contrast : 1; u.sat.value = r === 'frost' ? ATMO.saturation : 1; }
+    // FROST_LOOK (void1208-explore.js, applied to the realm def by the bundle's realm switch) wins over the old v9.12 ATMO grade
+    const rl = f.realm[r] || {}, fr = r === 'frost';
+    if (u.con) { u.con.value = fr ? (rl.con != null ? rl.con : ATMO.contrast) : 1; u.sat.value = fr ? (rl.sat != null ? rl.sat : ATMO.saturation) : 1; }
+    A.baseVig = fr && rl.vig != null ? rl.vig : 1;
+    if (!A.flashOn) { A.baseBloom = f.bloom.strength; f.post.uniforms.vig.value = A.baseVig; }
     applyLight(); applySnow();
+  }
+  // Godot FrostAtmosphere vignette (frost_vignette.gdshader): CanvasLayer 8 overlay, tint (0.02,0.05,0.10), alpha = smoothstep(0.62, 1.17, r) * 0.28 with r = length((uv*2-1) * (1.05, 1)).
+  // The web grade vignette multiplies and starts too far out, so the same overlay is drawn as a DOM layer under the HUD (#hud is z-index 5) while Frostreach plays.
+  function frostVignette(on) {
+    let el = document.getElementById('tv-frost-vignette');
+    if (!on) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'), img = g.createImageData(320, 180);
+      for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
+        const ux = ((x + 0.5) / 320) * 2 - 1, uy = ((y + 0.5) / 180) * 2 - 1, r = Math.hypot(ux * 1.05, uy);
+        let t = Math.max(0, Math.min(1, (r - 0.62) / 0.55)); t = t * t * (3 - 2 * t);
+        const i = (y * 320 + x) * 4; img.data[i] = 5; img.data[i + 1] = 13; img.data[i + 2] = 26; img.data[i + 3] = Math.round(255 * t * ATMO.frostVignette);
+      }
+      g.putImageData(img, 0, 0);
+      el = document.createElement('div'); el.id = 'tv-frost-vignette';
+      el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;background-size:100% 100%;background-image:url(' + c.toDataURL() + ')';
+      document.body.appendChild(el);
+    }
+    el.style.display = 'block';
+  }
+  // Round 6 title (menu backdrop only, Godot probe_title): the arena ring torus and the near pillar crystal gem bloom into a soft wide ring and a pale disc.
+  // Godot: thin crisp ring, glow threshold 1.15. On the menu only: ring emissive x0.5, near gem (<= 8 m from the lens) emissive x0.3, bloom threshold 1.1, menu exposure x1.2.
+  const MENU = { ring: 0.5, gem: 0.3, pale: 0, bloomT: 1.1, expK: 1.31 };
+  const m0 = (o) => (Array.isArray(o.material) ? o.material[0] : o.material);
+  function menuLook(menu) {
+    const sc = FX().scene; if (!sc) return;
+    if (!menu && !A.menuLookOn) return;
+    A.menuLookOn = menu;
+    const cam = window.TV3 && TV3.f;
+    sc.traverse((o) => {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      const gt = o.geometry && o.geometry.type;
+      let kind = null;
+      if (gt === 'TorusGeometry') { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 15) kind = 'ring'; }
+      else if (gt === 'IcosahedronGeometry' && m0(o).type === 'MeshBasicMaterial' && m0(o).color.getHexString() === '89ffff') kind = 'pale'; // web-only pale disc behind the title panel (unlit cyan icosahedron); Godot's menu backdrop has none
+      else if (gt === 'IcosahedronGeometry' && cam && o.getWorldPosition(new TV3.W()).distanceTo(cam.position) <= 8) kind = 'gem';
+      const m = o.material;
+      if (!kind) { if (m.userData.tvMenuEm0 !== undefined) m.emissiveIntensity = m.userData.tvMenuEm0; return; }
+      if (m.userData.tvMenuEm0 === undefined) m.userData.tvMenuEm0 = m.emissiveIntensity;
+      if (kind === 'pale' || kind === 'gem') { o.visible = !menu; return; }
+      m.emissiveIntensity = menu ? m.userData.tvMenuEm0 * MENU[kind] : m.userData.tvMenuEm0;
+    });
+    const bl = FX().bloom;
+    if (bl) {
+      if (menu) { if (A.menuBloomSaved === undefined) A.menuBloomSaved = bl.threshold; bl.threshold = MENU.bloomT; }
+      else if (A.menuBloomSaved !== undefined) { bl.threshold = A.menuBloomSaved; A.menuBloomSaved = undefined; }
+    }
+    if (menu) { if (A.expK0 === undefined) A.expK0 = window.TVmenuExpK != null ? window.TVmenuExpK : 0.65; window.TVmenuExpK = A.expK0 * MENU.expK; }
+    else if (A.expK0 !== undefined) { window.TVmenuExpK = A.expK0; A.expK0 = undefined; }
   }
   function atmoTick(real, scaled) {
     const f = FX();
     atmoRealm();
+    if (A.menuRim !== (f.L.state === 'menu')) { A.menuRim = f.L.state === 'menu'; applyLight(); }
+    frostVignette(f.L.realmKey === 'frost' && f.L.state === 'play' && !(window.TVex && TVex.inKeep && TVex.inKeep()));
+    menuLook(f.L.state === 'menu' && !f.L.cine);
     if (A.flashOn) { A.flashLeft -= real; if (A.flashLeft <= 0) restoreFlash(); }
     if (f.L.paused) return;
     const playing = f.L.state === 'play';
