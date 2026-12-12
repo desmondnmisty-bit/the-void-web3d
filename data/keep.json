@@ -304,6 +304,27 @@
   ],
   "pending_text": "[PENDING — Misty]",
   "art_pending_text": "[FUSED ART PENDING — Misty]",
-  "phase_breather": 2.5
+  "phase_breather": 2.5,
+  "draw_enabled": true,
+  "draw_pool": [
+   "void_god_6",
+   "void_god_7",
+   "void_god_8",
+   "void_god_9",
+   "void_god_10",
+   "void_god_11",
+   "void_god_12",
+   "void_god_13",
+   "void_god_14",
+   "void_god_15",
+   "void_god_16",
+   "void_god_17",
+   "void_god_18",
+   "void_god_3",
+   "void_god_2",
+   "void_god_4",
+   "void_god_5"
+  ],
+  "draw_phases": 4
  }
 }

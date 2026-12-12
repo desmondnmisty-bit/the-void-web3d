@@ -71,7 +71,7 @@
   const SCENERY = ['inferno_maw', 'inferno_boulder', 'inferno_tree', 'frostreach_building', 'frostreach_boulder'];
   const LANDMARKS = { inferno: [['inferno_maw', 6, 0, 124, 0, 4.5]], frost: [['frostreach_building', 14, -69, 124, Math.PI * 0.5, 4.5]] };
   const SCATTER_R = { inferno_boulder: 1.4, inferno_tree: 1.0, frostreach_boulder: 1.4 };
-  const FUSED_MODELS = ['void_god', 'void_god_2', 'void_god_3', 'void_god_4', 'orc_dagger']; // + the Orc Dagger relic (ItemDef.model_path)
+  const FUSED_MODELS = ['void_god', 'void_god_2', 'void_god_3', 'void_god_4', 'orc_dagger', 'rune_scarred_warlord', 'crystalhorn_colossus', 'horned_garden_horror', 'stormfire_empress', 'forest_guardians_scribe', 'voidfang_revenant', 'eclipse_valkyrie', 'abyssal_mire_leviathan', 'frostfire_colossus_1210', 'hydra_fire_golem', 'verdant_void_colossus', 'infernal_crystal_warlord', 'frostfire_hydra_titan']; // + the Orc Dagger relic (ItemDef.model_path)
   for (const m of [...Object.values(NEW).map((e) => e.model), ...SCENERY, ...FUSED_MODELS]) if (!T.MODELS.includes(m)) T.MODELS.push(m);
 
   // ---------------------------------------------------------------- Godot Sfx._render (same code, same constants) for positional streams
@@ -231,7 +231,7 @@
   // ---------------------------------------------------------------- TVtripo hooks
   const origEnable = T.enable, origTick = T.tick, origRealm = T.realm;
   T.enable = function (o, kind, windup, tint) { wrapSfx(); if (o && o.def && o.def.v919 && kind === 'creature') return enable919(o); return origEnable(o, kind, windup, tint); };
-  T.tick = function (o, dt) { const p = o.__tp; if (p && p.v919) { rigTick(o, dt); if (p.kind === 'creature' && !o.isBoss) stepTick(o, dt); if (o.isBoss && window.TVfg) TVfg.tick(o, dt); return; } return origTick(o, dt); };
+  T.tick = function (o, dt) { const p = o.__tp; if (p && p.skel) { if (o.isBoss && window.TVfg) TVfg.tick(o, dt); return; } if (p && p.v919) { rigTick(o, dt); if (p.kind === 'creature' && !o.isBoss) stepTick(o, dt); if (o.isBoss && window.TVfg) TVfg.tick(o, dt); return; } return origTick(o, dt); };
   // Enemy._strike extras (bundle hook in the windup -> strike branch, before the elite slam)
   T.strike = function (r) {
     const d = r.def; if (!d || !d.v919) return; const s = FX().sfx;
@@ -298,6 +298,34 @@
     { key: 'void_god_5', name: 'ORVANE THE SEALKEEPER', model: 'runebound_abyssal_warden', unit: 6.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.24, 0.55), enemy: 'void_god_5', encounter: 'void_god_5',
       role: 'Rune-seal warden (shield phases)', lore: 'The first Warden, keeper of the seals that hold the Void shut. Break a seal and it only grows stronger.',
       moves: ['ring', 'triple', 'nova', 'slam', 'line'], anims: { ring: 'Channel', triple: 'Channel', nova: 'Roar', slam: 'Slam', line: 'Attack' }, phase_titles: ['FIRST SEAL BROKEN', 'LAST SEAL BROKEN'] },
+    // THE CONVERGENCE draw pool (Godot FusedGodRoster rows 6-17, Misty's Meshy fused gods): rigged GLBs with their own clips. Not in the Void Draw rotation (ROT).
+    { key: 'void_god_6', name: "RUNE SCARRED WARLORD", model: 'rune_scarred_warlord', unit: 2.95, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.45, 0.15), enemy: 'void_god_6', encounter: 'void_god_6',
+      role: 'Melee bruiser', lore: '[LORE PENDING — Misty]', moves: ['slam', 'charge', 'stomp', 'sweep', 'line'], anims: { slam: 'Attack', charge: 'Attack', stomp: 'Attack', sweep: 'Attack', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_7', name: "CRYSTALHORN COLOSSUS", model: 'crystalhorn_colossus', unit: 3.4, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.35, 0.85, 1.0), enemy: 'void_god_7', encounter: 'void_god_7',
+      role: 'Frost slammer', lore: '[LORE PENDING — Misty]', moves: ['slam', 'stomp', 'sweep', 'nova', 'line'], anims: { slam: 'Attack', stomp: 'Attack', sweep: 'Attack', nova: 'Cast', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_8', name: "THE HORNED GARDEN HORROR", model: 'horned_garden_horror', unit: 3.4, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.45, 1.0, 0.35), enemy: 'void_god_8', encounter: 'void_god_8',
+      role: 'Venom brute', lore: '[LORE PENDING — Misty]', moves: ['charge', 'slam', 'sweep', 'volley', 'stomp'], anims: { charge: 'Attack', slam: 'Attack', sweep: 'Attack', volley: 'Cast', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_9', name: "STORMFIRE EMPRESS", model: 'stormfire_empress', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.1, color: hex(1.0, 0.35, 0.75), enemy: 'void_god_9', encounter: 'void_god_9',
+      role: 'Storm caster', lore: '[LORE PENDING — Misty]', moves: ['volley', 'ring', 'nova', 'blink', 'line'], anims: { volley: 'Cast', ring: 'Cast', nova: 'Cast', blink: 'Cast', line: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_10', name: "THE FOREST GUARDIAN'S SCRIBE", model: 'forest_guardians_scribe', unit: 3.3, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.7, 0.9, 0.3), enemy: 'void_god_10', encounter: 'void_god_10',
+      role: 'Slow caster', lore: '[LORE PENDING — Misty]', moves: ['nova', 'ring', 'line', 'slam', 'volley'], anims: { nova: 'Cast', ring: 'Cast', line: 'Cast', slam: 'Attack', volley: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_11', name: "VOIDFANG REVENANT", model: 'voidfang_revenant', unit: 3.6, hp: 1.0, scale: 1.0, speed: 1.2, color: hex(0.7, 0.3, 1.0), enemy: 'void_god_11', encounter: 'void_god_11',
+      role: 'Fast pouncer', lore: '[LORE PENDING — Misty]', moves: ['charge', 'blink', 'slam', 'sweep', 'stomp'], anims: { charge: 'Attack', blink: 'Attack', slam: 'Attack', sweep: 'Attack', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_12', name: "ECLIPSE VALKYRIE", model: 'eclipse_valkyrie', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.15, color: hex(0.55, 0.5, 1.0), enemy: 'void_god_12', encounter: 'void_god_12',
+      role: 'Aerial striker', lore: '[LORE PENDING — Misty]', moves: ['blink', 'sweep', 'volley', 'ring', 'slam'], anims: { blink: 'Attack', sweep: 'Attack', volley: 'Cast', ring: 'Cast', slam: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_13', name: "ABYSSAL MIRE LEVIATHAN", model: 'abyssal_mire_leviathan', unit: 3.3, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.2, 0.85, 0.7), enemy: 'void_god_13', encounter: 'void_god_13',
+      role: 'Coiling bruiser', lore: '[LORE PENDING — Misty]', moves: ['sweep', 'slam', 'line', 'nova', 'charge'], anims: { sweep: 'Attack', slam: 'Attack', line: 'Cast', nova: 'Cast', charge: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_14', name: "FROSTFIRE COLOSSUS", model: 'frostfire_colossus_1210', unit: 3.5, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.6, 0.85, 1.0), enemy: 'void_god_14', encounter: 'void_god_14',
+      role: 'Frost and fire bruiser', lore: '[LORE PENDING — Misty]', moves: ['slam', 'stomp', 'line', 'sweep', 'nova'], anims: { slam: 'Attack', stomp: 'Attack', line: 'Cast', sweep: 'Attack', nova: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_15', name: "HYDRA FIRE GOLEM", model: 'hydra_fire_golem', unit: 3.45, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.4, 0.1), enemy: 'void_god_15', encounter: 'void_god_15',
+      role: 'Burn attrition', lore: '[LORE PENDING — Misty]', moves: ['slam', 'volley', 'line', 'nova', 'stomp'], anims: { slam: 'Attack', volley: 'Cast', line: 'Cast', nova: 'Cast', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_16', name: "VERDANT VOID COLOSSUS", model: 'verdant_void_colossus', unit: 3.4, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.4, 1.0, 0.5), enemy: 'void_god_16', encounter: 'void_god_16',
+      role: 'Armoured stunner', lore: '[LORE PENDING — Misty]', moves: ['slam', 'charge', 'stomp', 'sweep', 'line'], anims: { slam: 'Attack', charge: 'Attack', stomp: 'Attack', sweep: 'Attack', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_17', name: "INFERNAL CRYSTAL WARLORD", model: 'infernal_crystal_warlord', unit: 4.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.3, 0.25), enemy: 'void_god_17', encounter: 'void_god_17',
+      role: 'Crystal bruiser', lore: '[LORE PENDING — Misty]', moves: ['slam', 'charge', 'line', 'sweep', 'stomp'], anims: { slam: 'Attack', charge: 'Attack', line: 'Cast', sweep: 'Attack', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    // Frostfire Hydra Titan (Misty's 13th fused god, Dec 11): three dragon heads on neck chains with Mouth_Mid / Mouth_L / Mouth_R sockets that breathe (BREATH below).
+    { key: 'void_god_18', name: "FROSTFIRE HYDRA TITAN", model: 'frostfire_hydra_titan', unit: 3.5, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.45, 0.75, 1.0), enemy: 'void_god_18', encounter: 'void_god_18',
+      role: 'Three-headed breather', lore: '[LORE PENDING — Misty]', moves: ['breath', 'roar', 'slam', 'line', 'stomp'], anims: { breath: 'Breath', roar: 'Roar', slam: 'Attack', line: 'Cast', stomp: 'Attack' }, phase_titles: [], rigged: true, breath: true, intro: 'Roar', phase_anims: ['Roar', 'Roar'] },
   ];
   // VoidRunVariability @export: triple_hp_multiplier, triple_scale_multiplier, void_glow_color, rotation_enabled
   const CFG = { triple_hp: 1.5625, triple_scale: 1.21, glow: hex(0.65, 0.16, 1.0), rotation: true };
@@ -312,15 +340,17 @@
   };
   // user://void_save.cfg [progress] fused_god_next / fused_god_last
   const KEY_NEXT = 'tvFusedGodNext', KEY_LAST = 'tvFusedGodLast';
-  const wrap = (i) => ((i % GODS.length) + GODS.length) % GODS.length;
+  const ROT = 5; // FusedGodRoster.ROTATION_COUNT: the Void Draw rotation is the first five rows; the rest are the Convergence draw pool
+  const wrap = (i) => ((i % ROT) + ROT) % ROT;
+  const valid = (i) => (i >= 0 && i < GODS.length ? i : wrap(i)); // FusedGodRoster.valid_index
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : parseInt(v, 10); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} } };
-  const godName = (i) => GODS[wrap(i)].name || TRIPLE_FUSION_NAME;
+  const godName = (i) => GODS[valid(i)].name || TRIPLE_FUSION_NAME;
   const fusedIndexFlag = () => { const n = parseInt(Q.get('fused-index') || '0', 10); return n < 1 ? -1 : wrap(n - 1); };
   const R = { current: -1, arrivals: [] };
   function nextIndex() { return wrap(ls.get(KEY_NEXT, 0) | 0); }
   function lastIndex() { return ls.get(KEY_LAST, -1); }
   function arrive(forced = -1) {
-    const idx = forced >= 0 ? wrap(forced) : nextIndex();
+    const idx = forced >= 0 ? valid(forced) : nextIndex();
     if (forced < 0) { ls.set(KEY_NEXT, wrap(idx + 1)); ls.set(KEY_LAST, idx); }
     R.current = idx; R.arrivals.push(idx); return idx;
   }
@@ -335,7 +365,7 @@
       realm: 'inferno', speaker: 'golem', windup: BOSS.windup };
   }
   function build(index) {
-    const i = wrap(index), f = triple(); f.fusedIndex = i;
+    const i = valid(index), f = triple(); f.fusedIndex = i;
     if (i > 0) {
       const r = GODS[i];
       Object.assign(f, { key: r.key, id: r.key, name: godName(i), model: r.model, unit: r.unit, parents: [], hp: Math.round(f.hp * r.hp), bscale: f.bscale * r.scale,
@@ -343,6 +373,7 @@
       if (r.moves.length) { f.moves = r.moves.slice(); const a = {}; for (const m of f.moves) a[m] = r.anims[m] || 'Attack'; f.anim = a; }
       f.phaseTitles = r.phase_titles.slice();
       f.radius = Math.max(PARENT.golem.radius, PARENT.colossus.radius) * f.bscale;
+      if (r.rigged) { f.rigged = true; f.breath = !!r.breath; f.intro = r.intro; f.phase = r.phase_anims.slice(); } // BossDef.fused_god: rigged clips, no procedural motion
     }
     f.scale = f.bscale * f.unit; // Boss.setup_boss: model_scale = boss.scale * boss.model_unit
     return f;
@@ -357,23 +388,115 @@
   // Boss.setup_boss for a fused god: procedural body, VoidHalo, VoidGlow (bundle hook right after nt())
   function boss(r, t) {
     if (!t || t.fusedIndex == null || !window.TVtripo || !TVtripo.__rig) return;
-    const p = TVtripo.__rig(r, {}, BOSS, t.windup || BOSS.windup); if (!p) return;
+    const p = t.rigged ? { kind: 'boss', skel: 1, clock: 0 } : TVtripo.__rig(r, {}, BOSS, t.windup || BOSS.windup); if (!p) return;
+    if (t.rigged) r.__tp = p; // rigged GLB: the bundle's AnimationMixer plays its clips; TVtripo.tick only spins the halo
     p.kind = 'boss';
     const T3 = FX().T, s = Math.max(1, t.bscale);
     const halo = new T3.G(); const ring = new T3.Mesh(new T3.Torus(2.4, 0.08, 8, 64), new T3.Basic({ color: new T3.Color(t.glow).multiplyScalar(2.2) }));
     ring.rotation.x = Math.PI / 2; halo.add(ring); halo.scale.set(s, 0.35 * s, s); halo.position.y = 0.1; r.root.add(halo); p.halo = halo;
     const gl = new T3.PL(t.glow, BOSS.void_glow_energy * LIGHT_K, BOSS.void_glow_range, 1.5); gl.position.set(0, 1.2, 0); r.root.add(gl); p.voidGlow = gl;
     p.triple = (t.parents || []).length >= 3;
+    if (t.breath) p.hydra = hydraInit(r, t);
     t.fused = t.fused || { id: 'void-draw-rotation' }; // BossDef.is_fusion(): fusion reward / loot
     r.play('Idle');
   }
   function tick(o, dt) {
     const p = o.__tp; if (!p || p.kind !== 'boss') return;
+    p.clock = (p.clock || 0) + dt;
+    if (p.hydra) hydraStep(o, p.hydra, dt);
     if (p.halo) p.halo.rotation.y += dt;
     if (p.voidGlow && p.triple) p.voidGlow.intensity = BOSS.void_glow_energy * LIGHT_K * (1 + Math.sin(p.clock * BOSS.harp_pulse_rate) * BOSS.harp_pulse_amount);
   }
+
+  // ---- Frostfire Hydra Titan breath + roar (mirrors Godot Boss "Hydra breath" / "Hydra roar" @exports and BreathFx).
+  // Edit BREATH.mid / .left / .right ("fire" | "steam" | "water") to swap which mouth breathes what.
+  const BREATH = { mid: 'fire', left: 'steam', right: 'water', windup: 1.0, stream_time: 1.2, fan: 0.42, lane_length: 26.0, lane_width: 2.4,
+    fire_damage: 30.0, steam_damage: 20.0, water_damage: 20.0, roar_ring_damage: 14.0, roar_ring_radius: 16.0 };
+  // BreathFx @export_group Stream / Colours (particles_per_second is trimmed to what a pooled-mesh sprite can afford on the web)
+  const BFX = { pps: 120, lifetime: 1.1, muzzle_speed: 5.5, spread_deg: 9.0, puff_start: 0.22, puff_end: 0.75 };
+  const ELEM = {
+    fire: { stops: [[0, 1.0, 0.92, 0.55, 1.0], [0.35, 1.0, 0.42, 0.08, 0.85], [1, 0.55, 0.08, 0.02, 0.0]], gravity: 1.2, damping: 0, additive: true },
+    steam: { stops: [[0, 0.92, 0.97, 1.0, 0.75], [1, 0.75, 0.82, 0.9, 0.0]], gravity: 2.0, damping: 1.5, additive: false },
+    water: { stops: [[0, 0.55, 0.85, 1.0, 0.95], [1, 0.15, 0.4, 0.85, 0.0]], gravity: -6.0, damping: 0, additive: false } };
+  const SOCKETS = [['Mouth_Mid', 'MouthTip_Mid', 'mid'], ['Mouth_L', 'MouthTip_L', 'left'], ['Mouth_R', 'MouthTip_R', 'right']];
+  const elemOf = (slot) => (ELEM[BREATH[slot]] ? BREATH[slot] : 'fire');
+  const dmgOf = (el) => (el === 'steam' ? BREATH.steam_damage : el === 'water' ? BREATH.water_damage : BREATH.fire_damage);
+  let QUAD = null;
+  function hydraInit(r, t) {
+    const streams = [];
+    for (const [m, tip, slot] of SOCKETS) {
+      const a = r.root.getObjectByName(m), b = r.root.getObjectByName(tip);
+      if (a && b) streams.push({ mouth: a, tip: b, slot, pool: [], acc: 0 });
+    }
+    return { streams, t: null, sc: t.scale, count: streams.length, emitting: false, last: '', live: 0 };
+  }
+  function mouthPose(S, T3) {
+    S.mouth.updateWorldMatrix(true, false); S.tip.updateWorldMatrix(true, false);
+    const a = new T3.V3(), b = new T3.V3(); S.mouth.getWorldPosition(a); S.tip.getWorldPosition(b);
+    const d = b.clone().sub(a); return { pos: a, dir: d.lengthSq() > 1e-6 ? d.normalize() : new T3.V3(0, 0, 1) };
+  }
+  function grad(stops, u) {
+    for (let i = 1; i < stops.length; i++) if (u <= stops[i][0]) { const a = stops[i - 1], b = stops[i], k = (u - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k, a[4] + (b[4] - a[4]) * k]; }
+    const l = stops[stops.length - 1]; return [l[1], l[2], l[3], l[4]];
+  }
+  function spawn(S, H, T3, el) {
+    const P = mouthPose(S, T3), E = ELEM[el]; if (!QUAD) QUAD = new T3.Circle(0.5, 12);
+    let q = S.pool.find((x) => !x.alive);
+    if (!q) { const mat = new T3.Basic({ map: FX().snowMat.map, transparent: true, depthWrite: false, blending: 1 }); const mesh = new T3.Mesh(QUAD, mat); mesh.frustumCulled = false; mesh.visible = false; FX().scene.add(mesh);
+      q = { mesh, mat, vel: new T3.V3(), alive: false, age: 0, life: 1, size: 1, el }; S.pool.push(q); }
+    const sc = H.sc, ang = Math.random() * BFX.spread_deg * Math.PI / 180, az = Math.random() * Math.PI * 2;
+    const up = Math.abs(P.dir.y) < 0.95 ? new T3.V3(0, 1, 0) : new T3.V3(1, 0, 0), u = new T3.V3().crossVectors(up, P.dir).normalize(), w = new T3.V3().crossVectors(P.dir, u);
+    const dir = P.dir.clone().multiplyScalar(Math.cos(ang)).addScaledVector(u, Math.sin(ang) * Math.cos(az)).addScaledVector(w, Math.sin(ang) * Math.sin(az));
+    q.vel.copy(dir).multiplyScalar(BFX.muzzle_speed * sc * (0.8 + Math.random() * 0.4));
+    const rr = 0.1 * sc, o = new T3.V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(2 * rr);
+    q.mesh.position.copy(P.pos).add(o); q.alive = true; q.age = 0; q.el = el; q.life = BFX.lifetime * (0.8 + Math.random() * 0.2);
+    q.size = (BFX.puff_start + (BFX.puff_end - BFX.puff_start) * Math.random()) * sc; q.mat.blending = E.additive ? 2 : 1; q.mesh.visible = true;
+  }
+  function hydraStep(o, H, dt) {
+    const T3 = FX().T, cam = window.TV3 && TV3.f, alive = o.alive !== false;
+    if (H.t != null) {
+      H.t += dt;
+      H.emitting = alive && H.t >= Math.max(0, BREATH.windup - 0.35) && H.t < BREATH.windup + BREATH.stream_time;
+      if (!alive || H.t >= BREATH.windup + BREATH.stream_time) { H.t = null; H.emitting = false; }
+    } else H.emitting = false;
+    let live = 0;
+    for (const S of H.streams) {
+      const el = elemOf(S.slot), E = ELEM[el];
+      if (H.emitting) { S.acc += BFX.pps * dt; while (S.acc >= 1) { S.acc -= 1; spawn(S, H, T3, el); } } else S.acc = 0;
+      for (const q of S.pool) {
+        if (!q.alive) continue;
+        q.age += dt; const u = q.age / q.life;
+        if (u >= 1) { q.alive = false; q.mesh.visible = false; continue; }
+        const e = ELEM[q.el]; q.vel.y += e.gravity * H.sc * dt; if (e.damping) q.vel.multiplyScalar(Math.max(0, 1 - e.damping * dt));
+        q.mesh.position.addScaledVector(q.vel, dt);
+        const c = grad(e.stops, u), s = q.size * (0.35 + 0.65 * u);
+        q.mat.color.setRGB(c[0], c[1], c[2]); q.mat.opacity = c[3]; q.mesh.scale.set(s, s, 1); if (cam) q.mesh.quaternion.copy(cam.quaternion);
+        live++;
+      }
+    }
+    H.live = live;
+  }
+  // Bundle hook (rt() start): the breath telegraphs three lanes, the roar sends a ring. api = { He: line telegraph, Ue: ring telegraph }.
+  function onMove(e, n, api) {
+    const d = e && e.def; if (!d || !d.breath) return;
+    const H = e.__tp && e.__tp.hydra; e.__last = n; if (!H) return;
+    const T3 = FX().T, a = e.root.position, hero = FX().hero().root.position, l = hero.clone().sub(a).setY(0).normalize();
+    if (n === 'breath') {
+      const ang = [0, BREATH.fan, -BREATH.fan], slots = ['mid', 'left', 'right'];
+      for (let i = 0; i < 3; i++) api.He(a, l.clone().applyAxisAngle(new T3.V3(0, 1, 0), ang[i]), BREATH.lane_length, BREATH.lane_width, BREATH.windup, dmgOf(elemOf(slots[i])), d.color);
+      FX().sfx.play('telegraph'); H.t = 0;
+    } else if (n === 'roar') {
+      FX().sfx.play('roar'); FX().shake(0.5); api.Ue(a.clone(), BREATH.roar_ring_radius, 10, BREATH.roar_ring_damage, d.color);
+    }
+  }
+  function hydraDebug(o) {
+    const H = o && o.__tp && o.__tp.hydra; if (!H) return null; const T3 = FX().T;
+    return { count: H.count, emitting: H.emitting, live: H.live, last: o.__last || '',
+      streams: H.streams.map((S) => { const P = mouthPose(S, T3); return { slot: S.slot, element: elemOf(S.slot), pos: P.pos.toArray(), dir: P.dir.toArray() }; }) };
+  }
   function reset() { try { localStorage.removeItem(KEY_NEXT); localStorage.removeItem(KEY_LAST); } catch (_) {} }
-  window.TVfg = { version: '9.19.0', GODS, role: (i) => GODS[wrap(i)].role, lore: (i) => GODS[wrap(i)].lore, CFG, BOSS, TRIPLE_FUSION_NAME, KEY_NEXT, KEY_LAST, state: R, godName, nextIndex, lastIndex, arrive, build, pick, boss, tick, reset, count: () => GODS.length };
+  window.TVfg = { version: '9.19.0', GODS, role: (i) => GODS[valid(i)].role, lore: (i) => GODS[valid(i)].lore, CFG, BOSS, TRIPLE_FUSION_NAME, KEY_NEXT, KEY_LAST, state: R, godName, nextIndex, lastIndex, arrive, build, pick, boss, tick, onMove, hydraDebug, BREATH, BFX, reset, count: () => ROT, total: () => GODS.length, valid, ROT };
 })();
 
 // ---------------------------------------------------------------- recorded music (Godot Sfx.FILE_SONGS "fight", fade_out_music, set_music_paused)

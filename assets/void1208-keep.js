@@ -72,7 +72,7 @@
   // overlay) and the triple fusion (god 1) is Aether-Vex; battle names come from data/battle.json (same values).
   function applyLore(lore) {
     const fg = window.TVfg; if (!fg || !fg.GODS) return;
-    for (const g of lore.gods || []) { const r = fg.GODS.find((x) => x.key === g.key); if (r) { r.name = g.name; r.lore = g.lore; r.realm = g.realm; r.display = g.display; } }
+    for (const g of lore.gods || []) { const r = fg.GODS.find((x) => x.key === g.key); if (r) { r.name = g.name; r.lore = g.lore; r.realm = g.realm; r.realm_name = g.realm_name; r.display = g.display; } }
     if (!fg.__loreBuild) {
       fg.__loreBuild = true; const ob = fg.build;
       fg.build = function (i) { const d = ob.apply(this, arguments), r = fg.GODS[((i % fg.GODS.length) + fg.GODS.length) % fg.GODS.length]; if (d && r && r.name) d.name = r.name; return d; };
@@ -92,5 +92,21 @@
   K.recordCleared = (realm) => openSave('keep').add('cleared', realm);
   // FINAL ARENA phases (data/keep.json "final_arena" == Godot data/keep/final_gauntlet.tres).
   K.finalPhases = () => { const f = (K.data && K.data.final_arena) || {}; return (f.realms || []).map((r, i) => ({ realm: r, god: (f.fused_gods || [])[i] || '', pending: !((f.fused_gods || [])[i]), standin: (f.standins || [])[i % Math.max(1, (f.standins || []).length)] || 'void_god_1', art: (f.art_models || [])[i] || '' })); };
+  // The seeded draw of the Convergence's phase gods (Godot FinalGauntletDef.draw_gods, same LCG and partial Fisher-Yates, so a seed
+  // draws the same gods on both): the first `draw_phases` phases come from `draw_pool` without repeats, the rest keep the fixed order.
+  K.drawGods = (seed) => {
+    const f = (K.data && K.data.final_arena) || {}, ph = K.finalPhases(), out = ph.map((x) => x.god || x.standin);
+    const pool = (f.draw_pool || []).slice(), n = Math.min(f.draw_phases | 0, ph.length, pool.length);
+    if (!f.draw_enabled || n <= 0) return out;
+    let st = seed >>> 0;
+    st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+    for (let i = 0; i < n; i++) {
+      st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+      const j = i + ((st >>> 8) % (pool.length - i)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; out[i] = pool[i];
+    }
+    return out;
+  };
+  // --gauntlet-seed (Godot dev flag) = ?gauntlet-seed=N; otherwise a fresh random seed per run.
+  K.gauntletSeed = () => { const q = new URLSearchParams(location.search).get('gauntlet-seed'); const n = q === null ? -1 : parseInt(q, 10); return n >= 0 ? n >>> 0 : (Math.floor(Math.random() * 0x7fffffff) >>> 0); };
   K.load().catch((e) => console.warn('[TVkeep] data load failed', e));
 })();

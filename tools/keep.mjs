@@ -88,7 +88,26 @@ await pg.evaluate(() => TVex.use());
 ok('totem found toast + save', await toastHas(pg, /^Found Ullr's totem/) && await pg.evaluate(() => TVex.explore().save.has('totems', 'totem_ullr')));
 await pg.evaluate((p) => TVex.place(p.x + 10, p.z + 28, p.x, p.z), lm.camp);
 ok('camp streamed in dormant (not in the fight list yet)', await until(pg, () => { const c = TVex.explore().campLive.camp_ridge; return !!c && c.enemies.length > 0 && !c.aggro; }, 15000), JSON.stringify(await pg.evaluate(() => { const c = TVex.explore().campLive.camp_ridge, x = TVex.explore(); return { c: c && { n: c.enemies.length, aggro: c.aggro }, hm: x.heroMap(), cleared: x.save.sets.cleared, hp: TVfx.hero().hp, st: TV.state }; })));
-await pg.evaluate((p) => TVex.place(p.x - 10, p.z, p.x, p.z), lm.gate); console.log('shot 12 sim settle', await simSettle(pg, 1.5)); await shot(pg, '12_frost_gate_to_inferno_sealed');
+await pg.evaluate((p) => TVex.place(p.x - 10, p.z, p.x, p.z), lm.gate); console.log('shot 12 sim settle', await simSettle(pg, 1.5));
+// round 6e: Godot's "12_..._sealed" reference was captured with Frostreach already cleared (its frost explore save has gates=[gate_inferno],
+// and the Godot user save lists bosses_defeated colossus, which KeepProgress counts as frost cleared), so Godot hides the molten seal there.
+// Seed the same gate state for this one capture only, then restore the sealed state for the gate checks and later shots.
+const seed12 = await pg.evaluate(() => {
+  const ex = TVex.explore(), g = ex.gates.gate_inferno, sv = window.TVfx && TVfx.save;
+  const prev = { had: ex.save.has('gates', 'gate_inferno'), ice: g.ice.visible, dyn: g.dyn.on, bosses: sv && Array.isArray(sv.bossesDefeated) ? sv.bossesDefeated.slice() : null };
+  if (sv && Array.isArray(sv.bossesDefeated) && !sv.bossesDefeated.includes('colossus')) sv.bossesDefeated.push('colossus');
+  ex.save.add('gates', 'gate_inferno'); ex.refreshClearedGates(); g.ice.visible = false; g.dyn.on = false;
+  return { prev, open: ex.save.has('gates', 'gate_inferno'), ice: g.ice.visible, cleared: TVkeep.progress().cleared };
+});
+console.log('shot 12 seeded Godot gate state', JSON.stringify(seed12));
+await shot(pg, '12_frost_gate_to_inferno_sealed');
+await pg.evaluate((prev) => {
+  const ex = TVex.explore(), g = ex.gates.gate_inferno, sv = window.TVfx && TVfx.save;
+  if (!prev.had) { const a = ex.save.sets.gates, i = a.indexOf('gate_inferno'); if (i >= 0) a.splice(i, 1); ex.save.save(); }
+  g.ice.visible = prev.ice; g.dyn.on = prev.dyn;
+  if (sv && Array.isArray(sv.bossesDefeated) && prev.bosses) sv.bossesDefeated.splice(0, sv.bossesDefeated.length, ...prev.bosses);
+}, seed12.prev);
+console.log('shot 12 restored', JSON.stringify(await pg.evaluate(() => { const ex = TVex.explore(), g = ex.gates.gate_inferno; return { open: ex.save.has('gates', 'gate_inferno'), ice: g.ice.visible, dyn: g.dyn.on, cleared: TVkeep.progress().cleared }; })));
 await pg.evaluate((p) => TVex.place(p.x - 4, p.z, p.x, p.z), lm.gate);
 ok('molten gate hint names the Frostfire Titan', await promptIs(pg, /Frostfire Titan/), await pg.evaluate(() => TVex.prompt()));
 ok('sealed gate blocks the hero', await pg.evaluate((g) => { const P = TVw.state.P.position; const e = { x: g.x + P.x, z: g.z + P.z }; TVw.collide(e, 0.5); return Math.abs(e.x - (g.x + P.x)) > 0.5 || Math.abs(e.z - (g.z + P.z)) > 0.5; }, lm.gate));

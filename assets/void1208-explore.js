@@ -1119,13 +1119,16 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     const fa = (K().data && K().data.final_arena) || {}, realms = (K().data && K().data.realms) || {}, phases = K().finalPhases(), n = phases.length;
     const pend = fa.pending_text || '[PENDING — Misty]';
     let last = '';
+    const gseed = K().gauntletSeed(), drawn = K().drawGods(gseed); // Godot RunDirector.gauntlet_seed / gauntlet_gods
+    S.stats.gauntletSeed = gseed; S.stats.gauntletGods = drawn.slice(); K().gauntlet = { seed: gseed, gods: drawn.slice() };
     for (let i = 0; i < n; i++) {
-      const ph = phases[i], idx = Math.max(0, (window.TVfg && TVfg.GODS ? TVfg.GODS.findIndex((g) => g.key === (ph.god || ph.standin)) : i));
+      const ph = phases[i], native = ph.god || ph.standin, idx = Math.max(0, (window.TVfg && TVfg.GODS ? TVfg.GODS.findIndex((g) => g.key === drawn[i]) : i));
       const def = window.TVfg ? TVfg.build(idx) : api.$e.colossus;
       if (ph.art) def.model = ph.art; // Misty's new fused art drops in here (data/keep.json final_arena.art_models)
-      const rname = (realms[ph.realm] || {}).name || ph.realm;
+      let rname = (realms[ph.realm] || {}).name || ph.realm;
+      if (drawn[i] !== native && window.TVfg) rname = TVfg.GODS[idx].realm_name || rname; // a drawn god is not this phase's own realm god: show its own realm line
       let who = ph.pending ? `${def.name} (stand-in) · ${pend}` : def.name;
-      if (!ph.art) who += ' · ' + (fa.art_pending_text || '[FUSED ART PENDING — Misty]');
+      if (!ph.art && !(window.TVfg && TVfg.GODS[idx].rigged)) who += ' · ' + (fa.art_pending_text || '[FUSED ART PENDING — Misty]');
       api.z(`${fa.display_name || ''} · ${i + 1} / ${n}`, `${rname} — ${who}`, '#ff2e8f');
       S.stats.finalPhase = i + 1;
       const r = await api.kt(def, i === 0 ? 'voiddraw' : '');
