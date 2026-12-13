@@ -1042,7 +1042,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
   // ================================================================== bundle hooks (patch_explore_1208.py)
   function curAct() { if (S.keep && S.keep.on) return S.keep.act ? { src: 'keep', a: S.keep.act } : null; if (S.ex && S.ex.built && S.ex.act) return { src: 'ex', a: S.ex.act }; return null; }
   const TVex = window.TVex = {
-    version: '12.08.0',
+    version: '12.12.0',
     hubOn() { if (Q.get('hub') === '0') return false; if (Q.get('hub') === '1') return true; return !(Q.get('start') || Q.get('skipTo') || Q.get('auto')); },
     prompt() { if (panelOpen()) return ''; if (S.keep && S.keep.on) return S.keep.prompt; if (S.ex && S.ex.built && roaming()) return S.ex.prompt; return ''; },
     use() { const c = curAct(); if (!c) return false; if (c.src === 'keep') keepUse(c.a.kind, c.a.id); else exUse(c.a.kind, c.a.id); return true; },

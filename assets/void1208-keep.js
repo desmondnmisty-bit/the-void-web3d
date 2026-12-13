@@ -61,11 +61,11 @@
   // The Ice Colossus (Frostreach elite) = Godot EnemyDef "ice_monster", value for value (it had no web row yet).
   if (window.TVtripo && TVtripo.ENEMIES && !TVtripo.ENEMIES.ice_monster) TVtripo.ENEMIES.ice_monster = { model: 'ice_monster', scale: 3.1, hp: 340, speed: 2.2, dmg: 20, range: 3, windup: 0.8, color: 0x6fc8ff, radius: 1.2, elite: !0, sfx: 'frostHit', proc: 1 };
 
-  const K = window.TVkeep = { version: '12.08.0', PENDING, data: null, explore: null, openSave, Progress };
+  const K = window.TVkeep = { version: '12.12.0', PENDING, data: null, explore: null, openSave, Progress };
   K.load = async () => {
-    if (!K.data) K.data = await (await fetch('./data/keep.json?v=1208')).json();
+    if (!K.data) K.data = await (await fetch('./data/keep.json?v=1212a')).json();
     if (!K.explore) K.explore = await (await fetch('./data/frostreach_explore.json?v=1208')).json();
-    if (!K.lore) { K.lore = await (await fetch('./data/void_lore.json?v=1208')).json(); applyLore(K.lore); }
+    if (!K.lore) { K.lore = await (await fetch('./data/void_lore.json?v=1212a')).json(); applyLore(K.lore); }
     return K;
   };
   // Misty's names / lore (data/void_lore.json == Godot VoidLore): the five Void gods carry her names (FusedGodRoster.row

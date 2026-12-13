@@ -1510,6 +1510,32 @@
    "title": "Frostfire Hydra Titan",
    "uses_fusion_name": false
   },
+  "void_god_19": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_19",
+    "ice_queen"
+   ],
+   "fused_god_index": 18,
+   "id": "void_god_19",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Crimson Valkyrie",
+   "uses_fusion_name": false
+  },
   "void_god_2": {
    "bonus_table": "",
    "can_run": false,
@@ -1534,6 +1560,214 @@
    "party": [],
    "realm": "void",
    "title": "Ignis-Kael, the Cinder Sovereign",
+   "uses_fusion_name": false
+  },
+  "void_god_20": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_20",
+    "ice_queen"
+   ],
+   "fused_god_index": 19,
+   "id": "void_god_20",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Frostfallen Valkyrie",
+   "uses_fusion_name": false
+  },
+  "void_god_21": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_21",
+    "ice_queen"
+   ],
+   "fused_god_index": 20,
+   "id": "void_god_21",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Emberthorn Warden",
+   "uses_fusion_name": false
+  },
+  "void_god_22": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_22",
+    "ice_queen"
+   ],
+   "fused_god_index": 21,
+   "id": "void_god_22",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Voidwing Archmage",
+   "uses_fusion_name": false
+  },
+  "void_god_23": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_23",
+    "ice_queen"
+   ],
+   "fused_god_index": 22,
+   "id": "void_god_23",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Infernal Warlord",
+   "uses_fusion_name": false
+  },
+  "void_god_24": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_24",
+    "ice_queen"
+   ],
+   "fused_god_index": 23,
+   "id": "void_god_24",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Frostbound Warlord",
+   "uses_fusion_name": false
+  },
+  "void_god_25": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_25",
+    "ice_queen"
+   ],
+   "fused_god_index": 24,
+   "id": "void_god_25",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Voidhorn Warlord",
+   "uses_fusion_name": false
+  },
+  "void_god_26": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_26",
+    "ice_queen"
+   ],
+   "fused_god_index": 25,
+   "id": "void_god_26",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Verdant Rift Demon",
+   "uses_fusion_name": false
+  },
+  "void_god_27": {
+   "bonus_table": "",
+   "can_run": false,
+   "enemies": [
+    "void_god_27",
+    "ice_queen"
+   ],
+   "fused_god_index": 26,
+   "id": "void_god_27",
+   "item_counts": [
+    3,
+    2,
+    1
+   ],
+   "item_ids": [
+    "void_tonic",
+    "ember_draught",
+    "phoenix_ash"
+   ],
+   "loot_seed": 0,
+   "music_song": "",
+   "party": [],
+   "realm": "void",
+   "title": "Doomtusk Warbridge",
    "uses_fusion_name": false
   },
   "void_god_3": {
@@ -4015,6 +4249,82 @@
    },
    "visual_key": "void_god_18"
   },
+  "void_god_19": {
+   "ability_ids": [
+    "vae_raking_descent",
+    "vae_wingstorm",
+    "blood_rush"
+   ],
+   "accent": [
+    0.85,
+    0.15,
+    0.2,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 165,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Crimson Valkyrie",
+   "elite": true,
+   "fused_god_index": 18,
+   "id": "void_god_19",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "vae_raking_descent": "Attack",
+    "vae_wingstorm": "Attack",
+    "blood_rush": "Attack",
+    "vae_plummeting_dark": "Attack"
+   },
+   "phase_ability_ids": [
+    "vae_plummeting_dark"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_19",
+   "ranged": false,
+   "speed": 83,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.85,
+     0.15,
+     0.2
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "crimson_valkyrie",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.76,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_19"
+  },
   "void_god_2": {
    "ability_ids": [
     "mol_magma_fist",
@@ -4093,6 +4403,614 @@
     "windup": 0.8
    },
    "visual_key": "void_god_2"
+  },
+  "void_god_20": {
+   "ability_ids": [
+    "vae_raking_descent",
+    "crystal_nova",
+    "frost_ward"
+   ],
+   "accent": [
+    0.5,
+    0.85,
+    1.0,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 165,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Frostfallen Valkyrie",
+   "elite": true,
+   "fused_god_index": 19,
+   "id": "void_god_20",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "vae_raking_descent": "Attack",
+    "crystal_nova": "Attack",
+    "frost_ward": "Cast",
+    "god_ymir": "Cast"
+   },
+   "phase_ability_ids": [
+    "god_ymir"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_20",
+   "ranged": false,
+   "speed": 79,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.5,
+     0.85,
+     1.0
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "frostfallen_valkyrie",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.64,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_20"
+  },
+  "void_god_21": {
+   "ability_ids": [
+    "mol_magma_fist",
+    "orv_seal_brand",
+    "orv_abyssal_ward"
+   ],
+   "accent": [
+    1.0,
+    0.5,
+    0.2,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 225,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Emberthorn Warden",
+   "elite": true,
+   "fused_god_index": 20,
+   "id": "void_god_21",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "mol_magma_fist": "Attack",
+    "orv_seal_brand": "Attack",
+    "orv_abyssal_ward": "Attack",
+    "orv_seven_seals": "Attack"
+   },
+   "phase_ability_ids": [
+    "orv_seven_seals"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_21",
+   "ranged": false,
+   "speed": 72,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     1.0,
+     0.5,
+     0.2
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "emberthorn_warden",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_21"
+  },
+  "void_god_22": {
+   "ability_ids": [
+    "ilv_ember_volley",
+    "orv_seal_brand",
+    "crystal_ward"
+   ],
+   "accent": [
+    0.65,
+    0.3,
+    1.0,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 200,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Voidwing Archmage",
+   "elite": true,
+   "fused_god_index": 21,
+   "id": "void_god_22",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "ilv_ember_volley": "Attack",
+    "orv_seal_brand": "Attack",
+    "crystal_ward": "Cast",
+    "vae_black_sky": "Cast"
+   },
+   "phase_ability_ids": [
+    "vae_black_sky"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_22",
+   "ranged": false,
+   "speed": 76,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.65,
+     0.3,
+     1.0
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "voidwing_archmage",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.52,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_22"
+  },
+  "void_god_23": {
+   "ability_ids": [
+    "crushing_blow",
+    "mol_magma_fist",
+    "ember_leech"
+   ],
+   "accent": [
+    1.0,
+    0.35,
+    0.15,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 182,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Infernal Warlord",
+   "elite": true,
+   "fused_god_index": 22,
+   "id": "void_god_23",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Attack",
+    "mol_magma_fist": "Attack",
+    "ember_leech": "Attack",
+    "mol_furnace_heart": "Attack"
+   },
+   "phase_ability_ids": [
+    "mol_furnace_heart"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_23",
+   "ranged": false,
+   "speed": 72,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     1.0,
+     0.35,
+     0.15
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "infernal_warlord",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_23"
+  },
+  "void_god_24": {
+   "ability_ids": [
+    "crushing_blow",
+    "krg_avalanche_sweep",
+    "frost_ward"
+   ],
+   "accent": [
+    0.45,
+    0.85,
+    1.0,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 165,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Frostbound Warlord",
+   "elite": true,
+   "fused_god_index": 23,
+   "id": "void_god_24",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Attack",
+    "krg_avalanche_sweep": "Attack",
+    "frost_ward": "Cast",
+    "god_ymir": "Cast"
+   },
+   "phase_ability_ids": [
+    "god_ymir"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_24",
+   "ranged": false,
+   "speed": 68,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.45,
+     0.85,
+     1.0
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "frostbound_warlord",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.28,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_24"
+  },
+  "void_god_25": {
+   "ability_ids": [
+    "crushing_blow",
+    "krg_skullbreaker",
+    "orv_abyssal_ward"
+   ],
+   "accent": [
+    0.6,
+    0.25,
+    0.95,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 165,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Voidhorn Warlord",
+   "elite": true,
+   "fused_god_index": 24,
+   "id": "void_god_25",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "crushing_blow": "Attack",
+    "krg_skullbreaker": "Attack",
+    "orv_abyssal_ward": "Attack",
+    "gor_abyssal_verdict": "Attack"
+   },
+   "phase_ability_ids": [
+    "gor_abyssal_verdict"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_25",
+   "ranged": false,
+   "speed": 72,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.6,
+     0.25,
+     0.95
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "voidhorn_warlord",
+    "model_scale": 2.3,
+    "radius": 1.6,
+    "speed": 2.4,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_25"
+  },
+  "void_god_26": {
+   "ability_ids": [
+    "lion_pounce",
+    "krg_skullbreaker",
+    "ember_leech"
+   ],
+   "accent": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 250,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Verdant Rift Demon",
+   "elite": true,
+   "fused_god_index": 25,
+   "id": "void_god_26",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "lion_pounce": "Attack",
+    "krg_skullbreaker": "Attack",
+    "ember_leech": "Cast",
+    "krg_tectonic_maw": "Cast"
+   },
+   "phase_ability_ids": [
+    "krg_tectonic_maw"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_26",
+   "ranged": false,
+   "speed": 68,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.45,
+     0.95,
+     0.35
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "verdant_rift_demon",
+    "model_scale": 2.4,
+    "radius": 1.6,
+    "speed": 2.28,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_26"
+  },
+  "void_god_27": {
+   "ability_ids": [
+    "lion_pounce",
+    "krg_avalanche_sweep",
+    "krg_rime_bulwark"
+   ],
+   "accent": [
+    0.6,
+    0.2,
+    0.2,
+    1.0
+   ],
+   "ai_aggression": 1.3,
+   "ai_focus_low_hp": 1.2,
+   "ai_focus_threat": 0.9,
+   "ai_support_bias": 2.2,
+   "attack": 237,
+   "attack_ability_id": "claw_rake",
+   "camp": 1,
+   "crit_chance": 0.12,
+   "default_attack_anim": "Attack",
+   "defense": 30,
+   "display_name": "Doomtusk Warbridge",
+   "elite": true,
+   "fused_god_index": 26,
+   "id": "void_god_27",
+   "lore": "[LORE PENDING — Misty]",
+   "max_hp": 1400,
+   "max_mp": 99,
+   "model_scale_mult": 1.0,
+   "model_tint_amount": 0.5,
+   "move_anims": {
+    "lion_pounce": "Attack",
+    "krg_avalanche_sweep": "Attack",
+    "krg_rime_bulwark": "Attack",
+    "krg_tectonic_maw": "Attack"
+   },
+   "phase_ability_ids": [
+    "krg_tectonic_maw"
+   ],
+   "phase_anim": "Cast",
+   "phase_attack_mult": 1.1,
+   "phase_defense_add": 0,
+   "phase_hp_ratios": [
+    0.5
+   ],
+   "phase_shield": 0,
+   "phase_shield_turns": 3,
+   "phase_speed_mult": 1.0,
+   "phase_titles": [
+    "PHASE II"
+   ],
+   "portrait": "battle_void_god_27",
+   "ranged": false,
+   "speed": 65,
+   "status_resist": 0.6,
+   "uses_fusion_name": false,
+   "visual": {
+    "attack_range": 3.4,
+    "color": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "damage": 26.0,
+    "elite": true,
+    "hit_sfx": "fire_hit",
+    "hp": 900.0,
+    "model": "doomtusk_warbridge",
+    "model_scale": 2.8,
+    "radius": 1.6,
+    "speed": 2.16,
+    "windup": 0.8
+   },
+   "visual_key": "void_god_27"
   },
   "void_god_3": {
    "ability_ids": [

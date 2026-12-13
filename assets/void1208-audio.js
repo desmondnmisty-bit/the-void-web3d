@@ -521,7 +521,7 @@
   // ---------------------------------------------------------------- hooks into the bundle / TVx (add-on only)
   function hook() {
     const X = window.TVx; if (!X || !window.TVfx) return setTimeout(hook, 30);
-    X.version = '12.08.0'; setTimeout(() => { X.version = '12.08.0'; }, 1500); // build tag read by tools/live_check.mjs
+    X.version = '12.12.0'; setTimeout(() => { X.version = '12.12.0'; }, 1500); // build tag read by tools/live_check.mjs
     const after = (name, fn) => { const o = X[name]; if (!o) return; X[name] = function (...a) { const r = o.apply(this, a); try { fn.apply(this, a); } catch (e) { console.warn('[TVaudio]', name, e); } return r; }; };
     // crate appears -> its totem hums (Misty's _ready)
     after('crateTheme', (crate) => { if (A.totem) A.totem.free(); if (ctx) { A.totem = new TotemAudioCue(crate); A.totemsMade++; } });

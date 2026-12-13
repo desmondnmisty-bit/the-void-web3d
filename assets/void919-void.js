@@ -71,8 +71,10 @@
   const SCENERY = ['inferno_maw', 'inferno_boulder', 'inferno_tree', 'frostreach_building', 'frostreach_boulder'];
   const LANDMARKS = { inferno: [['inferno_maw', 6, 0, 124, 0, 4.5]], frost: [['frostreach_building', 14, -69, 124, Math.PI * 0.5, 4.5]] };
   const SCATTER_R = { inferno_boulder: 1.4, inferno_tree: 1.0, frostreach_boulder: 1.4 };
-  const FUSED_MODELS = ['void_god', 'void_god_2', 'void_god_3', 'void_god_4', 'orc_dagger', 'rune_scarred_warlord', 'crystalhorn_colossus', 'horned_garden_horror', 'stormfire_empress', 'forest_guardians_scribe', 'voidfang_revenant', 'eclipse_valkyrie', 'abyssal_mire_leviathan', 'frostfire_colossus_1210', 'hydra_fire_golem', 'verdant_void_colossus', 'infernal_crystal_warlord', 'frostfire_hydra_titan']; // + the Orc Dagger relic (ItemDef.model_path)
-  for (const m of [...Object.values(NEW).map((e) => e.model), ...SCENERY, ...FUSED_MODELS]) if (!T.MODELS.includes(m)) T.MODELS.push(m);
+  const FUSED_MODELS = ['void_god', 'void_god_2', 'void_god_3', 'void_god_4', 'orc_dagger', 'rune_scarred_warlord', 'crystalhorn_colossus', 'horned_garden_horror', 'stormfire_empress', 'forest_guardians_scribe', 'voidfang_revenant', 'eclipse_valkyrie', 'abyssal_mire_leviathan', 'frostfire_colossus_1210', 'hydra_fire_golem', 'verdant_void_colossus', 'infernal_crystal_warlord', 'frostfire_hydra_titan', 'crimson_valkyrie', 'frostfallen_valkyrie', 'emberthorn_warden', 'voidwing_archmage', 'infernal_warlord', 'frostbound_warlord', 'voidhorn_warlord', 'verdant_rift_demon', 'doomtusk_warbridge']; // + the Orc Dagger relic (ItemDef.model_path)
+  // Dec 12: Misty's own ice / crystal scenery (Godot MistySceneryDef; inferno_tree is in SCENERY)
+  const MISTY_SCENERY = ['ice_shards_1212', 'ice_mosaic_1212', 'ice_cluster_1212', 'frostfire_crystals_1212', 'molten_crystal_burst_1212', 'ice_formation'];
+  for (const m of [...Object.values(NEW).map((e) => e.model), ...SCENERY, ...FUSED_MODELS, ...MISTY_SCENERY]) if (!T.MODELS.includes(m)) T.MODELS.push(m);
 
   // ---------------------------------------------------------------- Godot Sfx._render (same code, same constants) for positional streams
   const RATE = 22050;
@@ -326,6 +328,25 @@
     // Frostfire Hydra Titan (Misty's 13th fused god, Dec 11): three dragon heads on neck chains with Mouth_Mid / Mouth_L / Mouth_R sockets that breathe (BREATH below).
     { key: 'void_god_18', name: "FROSTFIRE HYDRA TITAN", model: 'frostfire_hydra_titan', unit: 3.5, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.45, 0.75, 1.0), enemy: 'void_god_18', encounter: 'void_god_18',
       role: 'Three-headed breather', lore: '[LORE PENDING — Misty]', moves: ['breath', 'roar', 'slam', 'line', 'stomp'], anims: { breath: 'Breath', roar: 'Roar', slam: 'Attack', line: 'Cast', stomp: 'Attack' }, phase_titles: [], rigged: true, breath: true, intro: 'Roar', phase_anims: ['Roar', 'Roar'] },
+    // Dec 12: nine more of Misty's fused gods (Godot FusedGodRoster rows 19-27). Colour / role are placeholders; lore pending.
+    { key: 'void_god_19', name: "CRIMSON VALKYRIE", model: 'crimson_valkyrie', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.15, color: hex(0.85, 0.15, 0.2), enemy: 'void_god_19', encounter: 'void_god_19',
+      role: 'Aerial striker', lore: '[LORE PENDING — Misty]', moves: ['blink', 'sweep', 'volley', 'ring', 'slam'], anims: { blink: 'Attack', sweep: 'Attack', volley: 'Cast', ring: 'Cast', slam: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_20', name: "FROSTFALLEN VALKYRIE", model: 'frostfallen_valkyrie', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.1, color: hex(0.5, 0.85, 1.0), enemy: 'void_god_20', encounter: 'void_god_20',
+      role: 'Frost striker', lore: '[LORE PENDING — Misty]', moves: ['blink', 'sweep', 'nova', 'volley', 'slam'], anims: { blink: 'Attack', sweep: 'Attack', nova: 'Cast', volley: 'Cast', slam: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_21', name: "EMBERTHORN WARDEN", model: 'emberthorn_warden', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.5, 0.2), enemy: 'void_god_21', encounter: 'void_god_21',
+      role: 'Ember warden', lore: '[LORE PENDING — Misty]', moves: ['slam', 'ring', 'line', 'sweep', 'stomp'], anims: { slam: 'Attack', ring: 'Cast', line: 'Cast', sweep: 'Attack', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_22', name: "VOIDWING ARCHMAGE", model: 'voidwing_archmage', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.05, color: hex(0.65, 0.3, 1.0), enemy: 'void_god_22', encounter: 'void_god_22',
+      role: 'Void caster', lore: '[LORE PENDING — Misty]', moves: ['volley', 'ring', 'nova', 'blink', 'line'], anims: { volley: 'Cast', ring: 'Cast', nova: 'Cast', blink: 'Cast', line: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_23', name: "INFERNAL WARLORD", model: 'infernal_warlord', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(1.0, 0.35, 0.15), enemy: 'void_god_23', encounter: 'void_god_23',
+      role: 'Melee bruiser', lore: '[LORE PENDING — Misty]', moves: ['slam', 'charge', 'stomp', 'sweep', 'line'], anims: { slam: 'Attack', charge: 'Attack', stomp: 'Attack', sweep: 'Attack', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_24', name: "FROSTBOUND WARLORD", model: 'frostbound_warlord', unit: 3.0, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.45, 0.85, 1.0), enemy: 'void_god_24', encounter: 'void_god_24',
+      role: 'Frost slammer', lore: '[LORE PENDING — Misty]', moves: ['slam', 'stomp', 'sweep', 'nova', 'line'], anims: { slam: 'Attack', stomp: 'Attack', sweep: 'Attack', nova: 'Cast', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_25', name: "VOIDHORN WARLORD", model: 'voidhorn_warlord', unit: 3.0, hp: 1.0, scale: 1.0, speed: 1.0, color: hex(0.6, 0.25, 0.95), enemy: 'void_god_25', encounter: 'void_god_25',
+      role: 'Armoured bruiser', lore: '[LORE PENDING — Misty]', moves: ['slam', 'charge', 'sweep', 'stomp', 'line'], anims: { slam: 'Attack', charge: 'Attack', sweep: 'Attack', stomp: 'Attack', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_26', name: "VERDANT RIFT DEMON", model: 'verdant_rift_demon', unit: 3.4, hp: 1.0, scale: 1.0, speed: 0.95, color: hex(0.45, 0.95, 0.35), enemy: 'void_god_26', encounter: 'void_god_26',
+      role: 'Venom brute', lore: '[LORE PENDING — Misty]', moves: ['charge', 'slam', 'sweep', 'volley', 'stomp'], anims: { charge: 'Attack', slam: 'Attack', sweep: 'Attack', volley: 'Cast', stomp: 'Attack' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
+    { key: 'void_god_27', name: "DOOMTUSK WARBRIDGE", model: 'doomtusk_warbridge', unit: 3.6, hp: 1.0, scale: 1.0, speed: 0.9, color: hex(0.6, 0.2, 0.2), enemy: 'void_god_27', encounter: 'void_god_27',
+      role: 'Siege charger', lore: '[LORE PENDING — Misty]', moves: ['charge', 'stomp', 'slam', 'sweep', 'line'], anims: { charge: 'Attack', stomp: 'Attack', slam: 'Attack', sweep: 'Attack', line: 'Cast' }, phase_titles: [], rigged: true, intro: 'Cast', phase_anims: ['Cast', 'Cast'] },
   ];
   // VoidRunVariability @export: triple_hp_multiplier, triple_scale_multiplier, void_glow_color, rotation_enabled
   const CFG = { triple_hp: 1.5625, triple_scale: 1.21, glow: hex(0.65, 0.16, 1.0), rotation: true };
