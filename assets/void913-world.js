@@ -300,22 +300,23 @@
     // ---- ground + painted overlay (paths, clearings, banks)
     const GX0 = -100, GX1 = 100, GZ0 = -58, GZ1 = 182, GW = GX1 - GX0, GH = GZ1 - GZ0;
     // v12.08 parity: Frostreach ground = Godot Overworld._ground_mat (floor_ice.jpg, world-triplanar scale 0.07 -> one tile per 14.3 m, albedo 0x7f93ae, roughness 0.8)
+    const CB = window.TVground ? TVground.cobble(frost ? 'frost' : 'inferno', GW / 7, GH / 7) : null; // v12.15: black / orange-red / white-electric-blue cobblestone
     const gTex = tex(frost ? 'floor_ice.jpg' : 'floor_lava.jpg', frost ? GW * 0.07 : GW / 9, frost ? GH * 0.07 : GH / 9);
     // v12.09 parity: Godot's world-triplanar uv is (x, z) * 0.07 from the world origin; the plane's own uv starts at the plane corner, so shift v to land on the same texel (u already lands on a whole tile)
-    if (frost) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
-    const gMat = frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
+    if (frost && !CB) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
+    const gMat = CB ? mat({ map: CB.map, color: CB.color, roughness: 0.8, emissive: CB.emissiveColor, emissiveMap: CB.emissive, emissiveIntensity: CB.emissiveIntensity }) : frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
     const ground = new t3.X(new t3.eo(GW, GH), gMat); ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, -0.03, (GZ0 + GZ1) / 2); ground.receiveShadow = true; P.add(ground);
-    if (!frost) S.pulse.push({ m: gMat, base: 0.55, amp: 0.12 });
+    if (!frost) S.pulse.push({ m: gMat, base: CB ? CB.emissiveIntensity : 0.55, amp: 0.12 });
     const cw = frost ? 1024 : 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d'), X = (x) => (x - GX0) / GW * cw, Z = (z) => (z - GZ0) / GH * ch, M = cw / GW;
     const stroke = (pl, w, col, blur) => { g.save(); g.strokeStyle = col; g.lineWidth = w * M; g.lineCap = g.lineJoin = 'round'; if (blur) { g.shadowColor = col; g.shadowBlur = blur; } g.beginPath(); pl.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); g.restore(); };
     const blob = (x, z, r, col) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * M, 0, TAU); g.fill(); };
     if (frost) {
       // v12.08 parity (Godot Overworld._build_paths / _clearing_ring): solid snow-white ribbons (path_width 5, 0xc7d6e6, Catmull-Rom smoothed) and the two arena discs (the path colour darkened 12 %). No wall shading, river banks or speckle.
-      g.save(); g.strokeStyle = '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
+      g.save(); g.strokeStyle = CB ? 'rgba(240,248,255,0.22)' : '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
       for (const pl of L.paths.concat([L.lairPath])) { const sp = smoothPts(pl); g.beginPath(); sp.forEach((q, i) => (i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1])))); g.stroke(); }
       g.restore();
-      g.fillStyle = 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
+      g.fillStyle = CB ? 'rgba(235,246,255,0.2)' : 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
     } else {
     // darken along walls (ambient occlusion feel)
     g.save(); g.strokeStyle = frost ? 'rgba(10,20,34,.55)' : 'rgba(8,3,2,.6)'; g.lineWidth = 9 * M; g.shadowColor = g.strokeStyle; g.shadowBlur = 18;
@@ -324,9 +325,9 @@
     // river banks
     stroke(L.river.pts, L.river.hw * 2 + 5, frost ? 'rgba(200,228,250,.3)' : 'rgba(255,110,30,.35)', 12);
     // clearings + paths
-    const pathCol = frost ? 'rgba(168,192,214,.26)' : 'rgba(26,20,19,.78)', edgeCol = frost ? 'rgba(168,192,214,.1)' : 'rgba(26,20,19,.35)';
+    const pathCol = frost ? 'rgba(168,192,214,.26)' : 'rgba(10,6,6,.5)', edgeCol = frost ? 'rgba(168,192,214,.1)' : 'rgba(10,6,6,.2)';
     for (const pl of L.paths.concat([L.lairPath])) { stroke(pl, 7.5, edgeCol, 6); stroke(pl, 4.6, pathCol, 3); }
-    for (const k in L.locs) { if (k === 'lair') continue; const l = L.locs[k]; blob(l.x, l.z, l.clear + 2, frost ? 'rgba(176,200,222,.16)' : 'rgba(22,16,15,.72)'); }
+    for (const k in L.locs) { if (k === 'lair') continue; const l = L.locs[k]; blob(l.x, l.z, l.clear + 2, frost ? 'rgba(176,200,222,.16)' : 'rgba(10,6,6,.45)'); }
     // speckle noise
     for (let i = 0; i < 2600; i++) { g.fillStyle = frost ? `rgba(255,255,255,${rr(0.02, 0.07)})` : `rgba(0,0,0,${rr(0.05, 0.2)})`; const s = rr(1, 3); g.fillRect(rr(0, cw), rr(0, ch), s, s); }
     g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(X(0), Z(0), 21 * M, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
