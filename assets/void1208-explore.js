@@ -174,7 +174,7 @@
     const hp = src.heroMap();
     if (hp) for (const m of src.markers()) {
       const k = m.kind; if (k === 'cache' || (k === 'camp' && Math.hypot(m.x - hp.x, m.z - hp.z) > 60)) continue;
-      let glyph = { landmark: '◆', gate: '▣', totem: '✦', trial: '✹', camp: '☠', elite: '☠', station: '●', board: '▤' }[k] || '•';
+      let glyph = { landmark: '◆', gate: '▣', totem: '✦', trial: '✹', camp: '☠', elite: '☠', station: '●', board: '▤', puzzle: '❖' }[k] || '•';
       if (k === 'landmark' && !m.known) glyph = '?';
       const dx = m.x - hp.x, dz = m.z - hp.z, d = Math.hypot(dx, dz); if (d < 3) continue;
       markDir(g, r, yaw, dx / d, dz / d, glyph, hexs(m.color), false);
@@ -339,6 +339,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       for (const row of pr.board()) html += `<div class="row ${row.done ? 'done' : ''}">${row.done ? '✔' : '◇'}&nbsp;&nbsp;${esc(row.title)}</div><div class="sub">${esc(row.text + (row.detail ? '  ·  ' + row.detail : ''))}</div>`;
       html += '<div class="gh">GATES</div>';
       for (const g of pr.gates()) html += `<div class="sub">${esc(g.name)} — ${esc(pr.gateText(g.id))}</div>`;
+      if (window.TVpuz) html += TVpuz.boardHtml(esc);
       list.innerHTML = html; foot.textContent = next ? `Next: ${next}` : 'Every mission is done.';
     } else {
       h.textContent = 'SELLING'; h.style.color = '#80e0ff';
@@ -621,6 +622,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       const r = node(d.id, d.x, d.z), m = model(d.model || 'ice_chest', 1.1); if (m) r.add(m);
       r.userData.glow = glowCard(0xffd973, 2.4, 0, 1.2, 0, r, 0.7); addCircle(d.x, d.z, 0.7); refreshCache(d.id);
     }
+    if (window.TVpuz) try { TVpuz.build(ex, { node, model, glowCard, addCircle }); } catch (err) { console.warn('[TVpuz] build failed', err); } // v12.15 side missions
     // lore stones
     for (const d of D.lore || []) { const r = node(d.id, d.x, d.z), m = model('f_rune_stone', 1.8); if (m) r.add(m); glowCard(0x73d9ff, 2.6, 0, 1.6, 0, r, 0.6); addCircle(d.x, d.z, 0.6); }
     // puzzles (brazier vault)
@@ -938,6 +940,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       if (d.camp && !ex.campsCleared[d.camp]) continue; if (!vaultOpenFor(d.id)) continue; consider('cache', d.id, dd, 'Open');
     }
     for (const d of D.lore || []) { const dd = Math.hypot(hp.x - d.x, hp.z - d.z); if (dd < ir) consider('lore', d.id, dd, 'Read'); }
+    if (window.TVpuz) for (const d of TVpuz.list()) { const dd = Math.hypot(hp.x - d.x, hp.z - d.z); if (dd < ir && !TVpuz.isDone(d.id)) consider('puzzle', d.id, dd, TVpuz.prompt(d)); } // v12.15
     for (const id in ex.choices) { const c = ex.choices[id], dd = Math.hypot(hp.x - c.x, hp.z - c.z); if (dd < ir) consider('choice', id, dd, 'Take'); }
     for (const key in ex.braziers) { const b = ex.braziers[key], dd = Math.hypot(hp.x - b.x, hp.z - b.z); if (dd < ir && !b.flame.visible) consider('brazier', key, dd, 'Light'); }
     if (crateAvailable()) { const t = D.trial, dd = Math.hypot(hp.x - t.x, hp.z - t.z); if (dd < ex.crate.radius) consider('crate', 'crate', dd, ex.crate.label || 'Open'); }
@@ -985,6 +988,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
       if (base === 'trial') { const r = ex.trial.light(idx); if (r === 'lit' && ex.trial.puzzle.litCount() === 1 && ex.trial.puzzle.timeLimit > 0) toast(`${Math.round(ex.trial.puzzle.timeLimit)} s`, PELE); return; }
       const pz = ex.vaultPuzzles[base]; if (pz) pz.light(idx);
     } else if (kind === 'crate') openCrate();
+    else if (kind === 'puzzle') { window.TVpuz && TVpuz.open(id); }
     else if (kind === 'choice') takeChoice(id);
     else if (kind === 'lair') godLairFight(id).catch((e) => console.warn('[TVex] lair fight failed', e));
     else if (kind === 'exit') { const d = (D.gates || []).find((q) => q.id === id); if (d && S.exit && TV().state === 'play' && !TV().cine) { const r = S.exit; S.exit = null; r(d.to_realm || ''); } else if (d) toast(d.hint_open || 'Travel', ICE); }
@@ -1014,6 +1018,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     for (const d of D.caches || []) if (!ex.save.has('caches', d.id)) out.push({ kind: 'cache', id: d.id, x: d.x, z: d.z, label: '', known: Math.hypot(hp.x - d.x, hp.z - d.z) < 25, color: 0xffd973 });
     for (const d of D.camps || []) if (!ex.campsCleared[d.id]) out.push({ kind: 'camp', id: d.id, x: d.x, z: d.z, label: '', known: true, color: 0xff5966 });
     if (ex.elite && alive(ex.elite)) { const p = emap(ex.elite); out.push({ kind: 'elite', id: 'elite', x: p.x, z: p.z, label: '', known: true, color: 0xff334d }); }
+    if (window.TVpuz) out.push(...TVpuz.markers());
     if (D.trial && ex.save.has('discovered', D.trial.id)) out.push({ kind: 'trial', id: D.trial.id, x: D.trial.x, z: D.trial.z, label: '', known: true, color: PELE });
     return out;
   }
@@ -1041,6 +1046,7 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
 
   // ================================================================== bundle hooks (patch_explore_1208.py)
   function curAct() { if (S.keep && S.keep.on) return S.keep.act ? { src: 'keep', a: S.keep.act } : null; if (S.ex && S.ex.built && S.ex.act) return { src: 'ex', a: S.ex.act }; return null; }
+  window.TVexCtx = { get S() { return S; }, toast, sfx, X, FX, TV, T3, V3, applyEffect, addBuff, model, glowCard, addCircle, enemyWithin }; // v12.15: shared with void1215-puzzles.js (side missions)
   const TVex = window.TVex = {
     version: '12.12.0',
     hubOn() { if (Q.get('hub') === '0') return false; if (Q.get('hub') === '1') return true; return !(Q.get('start') || Q.get('skipTo') || Q.get('auto')); },
@@ -1237,7 +1243,8 @@ body.tvexPanelOn #hud,body.tvexPanelOn #vmHud,body.tvexPanelOn #tvexHud,body.tve
     const ob = w.build, oc = w.collide;
     w.build = function (e, P, F) {
       if (S.ex) { S.ex.built = false; S.ex = null; }
-      const D = K() && K().explore; w.state.excl = e === 'frost' && D ? exclusionCircles(D) : [];
+      const D = K() && K().explore; if (D && window.TVwk) TVwk.xfExplore(D); // v12.16 enlarged map
+      w.state.excl = e === 'frost' && D ? exclusionCircles(D) : [];
       const r = ob.call(this, e, P, F);
       if (w.state.on && e === 'frost' && D) { try { buildExplore(P); } catch (err) { console.warn('[TVex] exploration build failed', err); S.ex = null; } }
       return r;

@@ -1,0 +1,57 @@
+{
+  "version": "12.15.0",
+  "realm": "frost",
+  "notes": "Side missions for Frostreach: cipher tablets (cryptograms), rune seals (sequence) and rune memory (pair match). Cipher plaintext is Misty's exact wording from data/void_lore.json - nothing invented. Names are UI labels only. Rewards: shards + a run buff, plus a set bonus when all are solved. Positions are in current Frostreach map space and sit 5-10 m off the paths between the gate, arenas, crates and shrine.",
+  "set_bonus": {
+    "label": "Keeper of Riddles",
+    "shards": 300,
+    "effect": { "maxHp": 25, "heal": 25, "dmgMul": 1.1 },
+    "buff": "Keeper of Riddles: +25 HP, +10% DMG"
+  },
+  "missions": [
+    {
+      "id": "cipher_1", "kind": "cryptogram", "name": "Cipher Tablet I", "tier": "easy", "x": -20.0, "z": 142.0,
+      "text": "Born from the first dying star swallowed by the Void, wielding molten ash and solar wrath.",
+      "source": "Misty's lore: Ignis-Kael, the Cinder Sovereign", "prefill": 5, "hints": 3,
+      "reward": { "shards": 60, "effect": { "maxHp": 10, "heal": 10 }, "buff": "Tablet-read: +10 HP" }
+    },
+    {
+      "id": "rune_seq_1", "kind": "rune_sequence", "name": "Rune Seal I", "tier": "easy", "x": 44.0, "z": 109.0,
+      "length": 5, "lives": 3, "flash_ms": 650,
+      "reward": { "shards": 60, "effect": { "speed": 1.04 }, "buff": "Seal-sworn: +4% speed" }
+    },
+    {
+      "id": "cipher_2", "kind": "cryptogram", "name": "Cipher Tablet II", "tier": "medium", "x": -45.0, "z": 82.0,
+      "text": "A frost-forged titan bound in glacial chains who hunts alongside the Frost Huntress to freeze stray souls.",
+      "source": "Misty's lore: Kryos-Vane, the Shattered Maw", "prefill": 3, "hints": 3,
+      "reward": { "shards": 90, "effect": { "dmgMul": 1.05 }, "buff": "Tablet-read: +5% DMG" }
+    },
+    {
+      "id": "rune_match_1", "kind": "rune_match", "name": "Rune Memory I", "tier": "easy", "x": 12.0, "z": 62.0,
+      "pairs": 6, "moves": 16,
+      "reward": { "shards": 60, "effect": { "maxHp": 10, "heal": 10 }, "buff": "Memory-keen: +10 HP" }
+    },
+    {
+      "id": "cipher_3", "kind": "cryptogram", "name": "Cipher Tablet III", "tier": "medium", "x": 46.0, "z": 29.0,
+      "text": "Keeper of the deepest abyssal pit who drags fallen warriors into eternal void-shackles.",
+      "source": "Misty's lore: Vorag-Nul, the Chain-Warden", "prefill": 3, "hints": 3,
+      "reward": { "shards": 90, "effect": { "maxHp": 15, "heal": 15 }, "buff": "Tablet-read: +15 HP" }
+    },
+    {
+      "id": "rune_seq_2", "kind": "rune_sequence", "name": "Rune Seal II", "tier": "hard", "x": -39.0, "z": -17.0,
+      "length": 8, "lives": 2, "flash_ms": 480,
+      "reward": { "shards": 140, "effect": { "dmgMul": 1.08 }, "buff": "Seal-sworn: +8% DMG" }
+    },
+    {
+      "id": "cipher_4", "kind": "cryptogram", "name": "Cipher Tablet IV", "tier": "hard", "x": 24.0, "z": 118.0,
+      "text": "An ancient pestilence deity whose touch turns stone to rot and breeds horned blightspawn.",
+      "source": "Misty's lore: the pestilence god of The Blight", "prefill": 0, "hints": 2,
+      "reward": { "shards": 140, "effect": { "maxHp": 20, "heal": 20, "speed": 1.03 }, "buff": "Tablet-read: +20 HP, +3% speed" }
+    },
+    {
+      "id": "rune_match_2", "kind": "rune_match", "name": "Rune Memory II", "tier": "hard", "x": -19.0, "z": 27.0,
+      "pairs": 8, "moves": 18,
+      "reward": { "shards": 140, "effect": { "dmgMul": 1.08 }, "buff": "Memory-keen: +8% DMG" }
+    }
+  ]
+}

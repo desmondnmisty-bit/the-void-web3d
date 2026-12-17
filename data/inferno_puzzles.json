@@ -1,0 +1,168 @@
+{
+ "version": "12.15.0",
+ "realm": "inferno",
+ "notes": "Inferno side missions (v12.16). Positions are in the OLD Frostreach-size mirrored map; the game moves them to the enlarged map beside the paths. Cipher plaintext is Misty's exact wording from data/void_lore.json. Names are UI labels only. BLIGHT: [LORE PENDING - Misty] the Blight realm gets its own puzzle set later; nothing is invented here.",
+ "set_bonus": {
+  "label": "Keeper of Embers",
+  "shards": 300,
+  "effect": {
+   "maxHp": 25,
+   "heal": 25,
+   "dmgMul": 1.1
+  },
+  "buff": "Keeper of Embers: +25 HP, +10% DMG"
+ },
+ "missions": [
+  {
+   "id": "inf_cipher_1",
+   "kind": "cryptogram",
+   "name": "Ember Tablet I",
+   "tier": "easy",
+   "x": 20.0,
+   "z": 142.0,
+   "text": "Born from the first dying star swallowed by the Void, wielding molten ash and solar wrath.",
+   "source": "Misty's lore: Ignis-Kael, the Cinder Sovereign",
+   "prefill": 5,
+   "hints": 3,
+   "reward": {
+    "shards": 60,
+    "effect": {
+     "maxHp": 10,
+     "heal": 10
+    },
+    "buff": "Tablet-read: +10 HP"
+   }
+  },
+  {
+   "id": "inf_rune_seq_1",
+   "kind": "rune_sequence",
+   "name": "Cinder Seal I",
+   "tier": "easy",
+   "x": -44.0,
+   "z": 109.0,
+   "length": 5,
+   "lives": 3,
+   "flash_ms": 650,
+   "reward": {
+    "shards": 60,
+    "effect": {
+     "speed": 1.04
+    },
+    "buff": "Seal-sworn: +4% speed"
+   }
+  },
+  {
+   "id": "inf_cipher_2",
+   "kind": "cryptogram",
+   "name": "Ember Tablet II",
+   "tier": "medium",
+   "x": 45.0,
+   "z": 82.0,
+   "text": "The fifth apex god who fuses the remnants of all four realms inside THE CONVERGENCE.",
+   "source": "Misty's lore: Aether-Vex, the Unmaker",
+   "prefill": 3,
+   "hints": 3,
+   "reward": {
+    "shards": 90,
+    "effect": {
+     "dmgMul": 1.05
+    },
+    "buff": "Tablet-read: +5% DMG"
+   }
+  },
+  {
+   "id": "inf_rune_match_1",
+   "kind": "rune_match",
+   "name": "Ash Memory I",
+   "tier": "easy",
+   "x": -12.0,
+   "z": 62.0,
+   "pairs": 6,
+   "moves": 16,
+   "reward": {
+    "shards": 60,
+    "effect": {
+     "maxHp": 10,
+     "heal": 10
+    },
+    "buff": "Memory-keen: +10 HP"
+   }
+  },
+  {
+   "id": "inf_cipher_3",
+   "kind": "cryptogram",
+   "name": "Ember Tablet III",
+   "tier": "medium",
+   "x": -46.0,
+   "z": 29.0,
+   "text": "Former war-chief of the Cinder-Ash Clans on Inferno's border who abandoned her cold forges and splintered tribes to shatter the crates holding Pele and Sekhmet.",
+   "source": "Misty's lore: Varga, The Ironbound Vanguard",
+   "prefill": 3,
+   "hints": 3,
+   "reward": {
+    "shards": 90,
+    "effect": {
+     "maxHp": 15,
+     "heal": 15
+    },
+    "buff": "Tablet-read: +15 HP"
+   }
+  },
+  {
+   "id": "inf_rune_seq_2",
+   "kind": "rune_sequence",
+   "name": "Cinder Seal II",
+   "tier": "hard",
+   "x": 39.0,
+   "z": -17.0,
+   "length": 8,
+   "lives": 2,
+   "flash_ms": 480,
+   "reward": {
+    "shards": 140,
+    "effect": {
+     "dmgMul": 1.08
+    },
+    "buff": "Seal-sworn: +8% DMG"
+   }
+  },
+  {
+   "id": "inf_cipher_4",
+   "kind": "cryptogram",
+   "name": "Ember Tablet IV",
+   "tier": "hard",
+   "x": -24.0,
+   "z": 118.0,
+   "text": "After centuries of watching their homelands wither while their gods remained locked inside chained Void Crates, Varga, Lyriel, and Rowan Thorne united at THE KEEP to fight through Frostreach, Inferno, The Blight, and Tartarus and free their gods at last.",
+   "source": "Misty's lore: the shared motivation",
+   "prefill": 0,
+   "hints": 2,
+   "reward": {
+    "shards": 140,
+    "effect": {
+     "maxHp": 20,
+     "heal": 20,
+     "speed": 1.03
+    },
+    "buff": "Tablet-read: +20 HP, +3% speed"
+   }
+  },
+  {
+   "id": "inf_rune_match_2",
+   "kind": "rune_match",
+   "name": "Ash Memory II",
+   "tier": "hard",
+   "x": 19.0,
+   "z": 27.0,
+   "pairs": 8,
+   "moves": 18,
+   "reward": {
+    "shards": 140,
+    "effect": {
+     "dmgMul": 1.08
+    },
+    "buff": "Memory-keen: +8% DMG"
+   }
+  }
+ ]
+}

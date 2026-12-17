@@ -57,7 +57,52 @@
     o.lairPath = o.lairPath.map(mx);
     return o;
   }
+  // ------------------------------------------------------------------ v12.16 world enlargement (?wk=1 restores the old size)
+  // Per-axis remap: |v| <= CORE stays (the boss lair, radius 28, is untouched); beyond it distance grows by K. Monotone, so paths,
+  // river and ridges keep their order, and straight runs outside the core stay straight.
+  const WK = (() => { const v = parseFloat(Q.get('wk')); return v >= 1 && v <= 6 ? v : 3; })(), CORE = 30;
+  const g1 = (v) => (Math.abs(v) <= CORE ? v : Math.sign(v) * (CORE + (Math.abs(v) - CORE) * WK));
+  const gp = (p) => [g1(p[0]), g1(p[1])];
+  const BASE0 = JSON.parse(JSON.stringify(BASE));
+  if (WK !== 1) {
+    const b = BASE.bounds; b.x0 = g1(b.x0); b.x1 = g1(b.x1); b.z0 = g1(b.z0); b.z1 = g1(b.z1);
+    for (const k in BASE.locs) { const l = BASE.locs[k]; l.x = g1(l.x); l.z = g1(l.z); }
+    BASE.approach = { x: g1(BASE.approach.x), z: g1(BASE.approach.z) };
+    BASE.river.pts = BASE.river.pts.map(gp); BASE.river.bridges = BASE.river.bridges.map(g1);
+    BASE.ridge = BASE.ridge.map((pl) => pl.map(gp));
+    BASE.paths = BASE.paths.map((pl) => pl.map(gp));
+    BASE.lairPath = BASE.lairPath.map(gp);
+  }
   const LAYOUT = { frost: BASE, inferno: mirror(BASE) };
+  const LAYOUT0 = { frost: BASE0, inferno: mirror(BASE0) };
+  // old-map position -> enlarged-map position, keeping its place along / beside the nearest path (puzzles, camps)
+  function nearestAnchor(L, x, z) {
+    let best = null;
+    L.paths.concat([L.lairPath]).forEach((pl, i) => { for (let j = 0; j < pl.length - 1; j++) { const a = pl[j], c = pl[j + 1], d = segDist(x, z, a[0], a[1], c[0], c[1]); if (!best || d.d < best.d) { const l2 = (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2 || 1; best = { d: d.d, i, j, t: clamp(((x - a[0]) * (c[0] - a[0]) + (z - a[1]) * (c[1] - a[1])) / l2, 0, 1), side: Math.sign((c[0] - a[0]) * (z - a[1]) - (c[1] - a[1]) * (x - a[0])) || 1 }; } } });
+    return best;
+  }
+  function mapAlongPath(realm, x, z, off) {
+    const L0 = LAYOUT0[realm], L1 = LAYOUT[realm]; if (WK === 1 || !L0) return [x, z];
+    const an = nearestAnchor(L0, x, z); if (!an) return [g1(x), g1(z)];
+    const all = (L) => L.paths.concat([L.lairPath]), a = all(L1)[an.i][an.j], c = all(L1)[an.i][an.j + 1];
+    const px = a[0] + (c[0] - a[0]) * an.t, pz = a[1] + (c[1] - a[1]) * an.t, dl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    const o = off === undefined ? Math.min(an.d, 10) : off;
+    return [px - (c[1] - a[1]) / dl * o * an.side, pz + (c[0] - a[0]) / dl * o * an.side];
+  }
+  // exploration data (data/frostreach_explore.json): positions follow the new map; rigid groups (vault + braziers) move together
+  function xfExplore(D) {
+    if (!D || D.__wk || WK === 1) { if (D) D.__wk = true; return D; }
+    D.__wk = true;
+    const pt = (o) => { if (o && typeof o.x === 'number' && typeof o.z === 'number') { o.x = g1(o.x); o.z = g1(o.z); } };
+    const pair = (a) => { if (Array.isArray(a) && a.length === 2 && typeof a[0] === 'number') { a[0] = g1(a[0]); a[1] = g1(a[1]); } };
+    for (const k of ['landmarks', 'totems', 'caches', 'lore', 'gates', 'pockets', 'camps', 'future_exits', 'god_lairs']) for (const o of D[k] || []) { pt(o); pair(o.checkpoint); }
+    for (const pl of D.spur_paths || []) pl.forEach(pair);
+    if (D.elite && D.elite.path) D.elite.path.forEach(pair);
+    pt(D.trial);
+    for (const pz of D.puzzles || []) { const v = pz.vault; if (!v) continue; const nx = g1(v.x), nz = g1(v.z), dx = nx - v.x, dz = nz - v.z; v.x = nx; v.z = nz; for (const b of pz.braziers || []) { b.x += dx; b.z += dz; } }
+    return D;
+  }
+  window.TVwk = { K: WK, g1, gp, mapAlongPath, xfExplore, layout0: LAYOUT0 };
 
   // ------------------------------------------------------------------ state
   const S = {
@@ -269,6 +314,18 @@
   function loadMisty() {
     if (MSJ !== null) return MSJ;
     try { const x = new XMLHttpRequest(); x.open('GET', './data/void_scenery_1212.json?v=1212a', false); x.send(); MSJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { MSJ = false; }
+    if (MSJ && MSJ.realms && WK !== 1 && !MSJ.__wk) { // v12.16: move to the enlarged map; ridge walls are re-spaced so they stay a wall
+      MSJ.__wk = true;
+      for (const r of Object.values(MSJ.realms)) {
+        for (const o of r.scatter || []) { o.x = g1(o.x); o.z = g1(o.z); }
+        const w0 = r.walls || [], w1 = [];
+        for (let i = 0; i < w0.length; i++) {
+          const a = w0[i], c = w0[i + 1], ax = a.x, az = a.z; a.x = g1(a.x); a.z = g1(a.z); w1.push(a);
+          if (c && Math.hypot(c.x - ax, c.z - az) < 14) { const cx = g1(c.x), cz = g1(c.z), n = Math.round(WK) - 1; for (let k = 1; k <= n; k++) { const t = k / (n + 1); w1.push({ h: a.h + (c.h - a.h) * t, ry: a.ry, x: a.x + (cx - a.x) * t, z: a.z + (cz - a.z) * t }); } }
+        }
+        r.walls = w1;
+      }
+    }
     return MSJ;
   }
   // Overworld._misty_multimesh: one InstancedMesh per model per 40 m cell, same transform chain (cell, yaw, height scale, AABB centre / floor, mesh base)
@@ -291,6 +348,12 @@
   function loadScatter() {
     if (SCJ) return SCJ;
     try { const x = new XMLHttpRequest(); x.open('GET', SCFILE, false); x.send(); SCJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : false; } catch (_) { SCJ = false; }
+    if (SCJ && WK !== 1 && !SCJ.__wk) { // v12.16: rings of pillars follow their place; everything else follows the axis remap. lair_wall sits inside the core and is unchanged.
+      SCJ.__wk = true;
+      const L0 = BASE0.locs, L1 = BASE.locs;
+      for (const o of SCJ.pillars || []) { const a = L0[o.place], c = L1[o.place]; if (a && c) { o.x += c.x - a.x; o.z += c.z - a.z; } else { o.x = g1(o.x); o.z = g1(o.z); } }
+      for (const k of ['landmarks', 'new_scenery', 'rocks', 'trees', 'borders', 'ridges']) for (const o of SCJ[k] || []) { o.x = g1(o.x); o.z = g1(o.z); }
+    }
     return SCJ;
   }
   function buildWorld(e, P) {
@@ -298,24 +361,25 @@
     seed = frost ? 4242 : 9157;
     const accent = FX().realm[e].accent;
     // ---- ground + painted overlay (paths, clearings, banks)
-    const GX0 = -100, GX1 = 100, GZ0 = -58, GZ1 = 182, GW = GX1 - GX0, GH = GZ1 - GZ0;
+    const GX0 = g1(-100), GX1 = g1(100), GZ0 = g1(-58), GZ1 = g1(182), GW = GX1 - GX0, GH = GZ1 - GZ0;
     // v12.08 parity: Frostreach ground = Godot Overworld._ground_mat (floor_ice.jpg, world-triplanar scale 0.07 -> one tile per 14.3 m, albedo 0x7f93ae, roughness 0.8)
+    const CB = window.TVground ? TVground.cobble(frost ? 'frost' : 'inferno', GW / 7, GH / 7) : null; // v12.15: black / orange-red / white-electric-blue cobblestone
     const gTex = tex(frost ? 'floor_ice.jpg' : 'floor_lava.jpg', frost ? GW * 0.07 : GW / 9, frost ? GH * 0.07 : GH / 9);
     // v12.09 parity: Godot's world-triplanar uv is (x, z) * 0.07 from the world origin; the plane's own uv starts at the plane corner, so shift v to land on the same texel (u already lands on a whole tile)
-    if (frost) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
-    const gMat = frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
+    if (frost && !CB) gTex.offset.set(0, -((((GZ0 + GZ1) / 2) * 0.07 + 0.5 * GH * 0.07) % 1)), gTex.offset.x = -(((GX0 + GX1) / 2 * 0.07 + 0.5 * GW * 0.07) % 1);
+    const gMat = CB ? mat({ map: CB.map, color: CB.color, roughness: 0.8, emissive: CB.emissiveColor, emissiveMap: CB.emissive, emissiveIntensity: CB.emissiveIntensity }) : frost ? mat({ map: gTex, color: 0x7f93ae, roughness: 0.8 }) : mat({ map: gTex, color: 0x4a3832, roughness: 0.95, emissive: 0x2a0c02, emissiveMap: gTex, emissiveIntensity: 0.55 });
     const ground = new t3.X(new t3.eo(GW, GH), gMat); ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, -0.03, (GZ0 + GZ1) / 2); ground.receiveShadow = true; P.add(ground);
-    if (!frost) S.pulse.push({ m: gMat, base: 0.55, amp: 0.12 });
+    if (!frost) S.pulse.push({ m: gMat, base: CB ? CB.emissiveIntensity : 0.55, amp: 0.12 });
     const cw = frost ? 1024 : 640, ch = Math.round(cw * GH / GW), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d'), X = (x) => (x - GX0) / GW * cw, Z = (z) => (z - GZ0) / GH * ch, M = cw / GW;
     const stroke = (pl, w, col, blur) => { g.save(); g.strokeStyle = col; g.lineWidth = w * M; g.lineCap = g.lineJoin = 'round'; if (blur) { g.shadowColor = col; g.shadowBlur = blur; } g.beginPath(); pl.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); g.restore(); };
     const blob = (x, z, r, col) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * M, 0, TAU); g.fill(); };
     if (frost) {
       // v12.08 parity (Godot Overworld._build_paths / _clearing_ring): solid snow-white ribbons (path_width 5, 0xc7d6e6, Catmull-Rom smoothed) and the two arena discs (the path colour darkened 12 %). No wall shading, river banks or speckle.
-      g.save(); g.strokeStyle = '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
+      g.save(); g.strokeStyle = CB ? 'rgba(240,248,255,0.22)' : '#c7d6e6'; g.lineWidth = 5 * M; g.lineCap = 'butt'; g.lineJoin = 'round';
       for (const pl of L.paths.concat([L.lairPath])) { const sp = smoothPts(pl); g.beginPath(); sp.forEach((q, i) => (i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1])))); g.stroke(); }
       g.restore();
-      g.fillStyle = 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
+      g.fillStyle = CB ? 'rgba(235,246,255,0.2)' : 'rgb(205,220,236)'; for (const k of ['arena1', 'arena2']) { const l = L.locs[k]; g.beginPath(); g.arc(X(l.x), Z(l.z), l.clear * M, 0, TAU); g.fill(); }
     } else {
     // darken along walls (ambient occlusion feel)
     g.save(); g.strokeStyle = frost ? 'rgba(10,20,34,.55)' : 'rgba(8,3,2,.6)'; g.lineWidth = 9 * M; g.shadowColor = g.strokeStyle; g.shadowBlur = 18;
@@ -324,9 +388,9 @@
     // river banks
     stroke(L.river.pts, L.river.hw * 2 + 5, frost ? 'rgba(200,228,250,.3)' : 'rgba(255,110,30,.35)', 12);
     // clearings + paths
-    const pathCol = frost ? 'rgba(168,192,214,.26)' : 'rgba(26,20,19,.78)', edgeCol = frost ? 'rgba(168,192,214,.1)' : 'rgba(26,20,19,.35)';
+    const pathCol = frost ? 'rgba(168,192,214,.26)' : 'rgba(10,6,6,.5)', edgeCol = frost ? 'rgba(168,192,214,.1)' : 'rgba(10,6,6,.2)';
     for (const pl of L.paths.concat([L.lairPath])) { stroke(pl, 7.5, edgeCol, 6); stroke(pl, 4.6, pathCol, 3); }
-    for (const k in L.locs) { if (k === 'lair') continue; const l = L.locs[k]; blob(l.x, l.z, l.clear + 2, frost ? 'rgba(176,200,222,.16)' : 'rgba(22,16,15,.72)'); }
+    for (const k in L.locs) { if (k === 'lair') continue; const l = L.locs[k]; blob(l.x, l.z, l.clear + 2, frost ? 'rgba(176,200,222,.16)' : 'rgba(10,6,6,.45)'); }
     // speckle noise
     for (let i = 0; i < 2600; i++) { g.fillStyle = frost ? `rgba(255,255,255,${rr(0.02, 0.07)})` : `rgba(0,0,0,${rr(0.05, 0.2)})`; const s = rr(1, 3); g.fillRect(rr(0, cw), rr(0, ch), s, s); }
     g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(X(0), Z(0), 21 * M, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
@@ -450,10 +514,28 @@
     if (!SC) { const l = L.locs.shrine; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.55, x = l.x + Math.cos(a) * 12.5, z = l.z + Math.sin(a) * 12.5; const p = new t3.X(new t3.Ya(0.8, 1, 7, 8), stone); p.position.set(x, 3.5, z); p.castShadow = true; P.add(p); addCircle(x, z, 1.1); const c = new t3.X(new t3.Qa(0.45, 0), glow); c.position.set(x, 7.4, z); P.add(c); } }
 
     // ---- Misty's scenery (Dec 12): her ice / trees / border crystals, Godot's exact planned transforms; colliders only where Godot has them
-    const MS = OLDSCN ? null : loadMisty(), MR = MS && MS.realms ? MS.realms[e] : null;
+    const MS = OLDSCN ? null : loadMisty(), MR = MS && MS.realms ? MS.realms[e] : null, L0b = S.lay.bounds;
     S.misty = { on: !!MR, count: 0, walls: 0 };
     if (MR) {
       for (const o of MR.scatter) if (o.r > 0) addCircle(o.x, o.z, o.r);
+      if (WK !== 1 && MR.scatter.length && !MR.__fill) { // v12.16: fill the bigger map with Misty's own pieces, in groves beside the paths and a few singles
+        MR.__fill = true; seed = 4242 + (e === 'frost' ? 0 : 77);
+        const nearPuz = (x, z, r) => { try { return window.TVpuz && TVpuz.list().some((d) => Math.hypot(x - d.x, z - d.z) < r); } catch (_) { return false; } };
+        const base = MR.scatter.slice(), want = Math.round(base.length * (WK * WK - 1) * 0.9), made = [];
+        const pick = () => base[Math.floor(rnd() * base.length)];
+        let groves = 0, tries = 0;
+        while (made.length < want && tries++ < want * 40) {
+          const cx = rr(L0b.x0 + 8, L0b.x1 - 8), cz = rr(L0b.z0 + 8, L0b.z1 - 8); // grove centre
+          if (!free(cx, cz, 3) || nearPuz(cx, cz, 14)) continue;
+          const n = 6 + Math.floor(rnd() * 9), R = 5 + rnd() * 9; groves++;
+          for (let i = 0; i < n && made.length < want; i++) {
+            const a = rnd() * TAU, d = Math.sqrt(rnd()) * R, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, t = pick();
+            if (!free(x, z, t.r || 1) || nearPuz(x, z, 4)) continue;
+            const it = { m: t.m, h: t.h * rr(0.8, 1.25), r: t.r, ry: rr(0, TAU), x, z, y: 0 }; made.push(it); if (it.r > 0) addCircle(x, z, it.r);
+          }
+        }
+        MR.scatter = base.concat(made); S.misty.fill = made.length; S.misty.groves = groves;
+      }
       S.misty.count = mistyInstance(P, MR.scatter, MS.cell || 40, MS.cull || 140);
       S.misty.walls = mistyInstance(P, (MR.walls || []).map((w) => ({ m: MS.wall_model, x: w.x, z: w.z, h: w.h, ry: w.ry, y: 0 })), MS.cell || 40, MS.cull || 140);
     }
@@ -584,7 +666,8 @@
     document.head.appendChild(css);
     const wrap = document.createElement('div'); wrap.id = 'tvwMap';
     const cv = document.createElement('canvas'); const obj = document.createElement('div'); obj.id = 'tvwObj'; obj.innerHTML = '<b>▲</b><span></span>';
-    wrap.append(cv, obj); document.body.appendChild(wrap);
+    const tb = document.createElement('button'); tb.textContent = '⌖ Travel (T)'; tb.style.cssText = 'pointer-events:auto;cursor:pointer;font:13px Georgia,serif;padding:3px 8px;background:rgba(6,8,14,.8);color:#cfe8ff;border:1px solid rgba(160,210,240,.5)'; tb.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); toggleWpPanel(); });
+    wrap.append(cv, tb, obj); document.body.appendChild(wrap);
     cv.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); wrap.classList.toggle('big'); });
     S.ui = { wrap, cv, ctx: cv.getContext('2d'), obj, arrow: obj.querySelector('b'), txt: obj.querySelector('span'), t: 0 };
     return S.ui;
@@ -609,7 +692,7 @@
   }
   const GLYPH = { arena1: '⚔', arena2: '⚔', crate1: '◆', crate2: '◆', shrine: '✦', lair: '☠', gate: '⌂' };
   // v9.19: 1:1 port of Godot OverworldMap._draw() (scale 0.85 / 1.55 px per metre, pad 6, 22 px title row).
-  const OM = { small: 0.85, big: 1.55, pad: 6 };
+  const OM = { small: 0.85 / (WK > 1 ? 1.8 : 1), big: 1.55 / (WK > 1 ? 1.8 : 1), pad: 6 }; // v12.16: the enlarged map is drawn smaller so it still fits the screen
   const rgba = (r, g, b, a) => `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
   function drawMap() {
     const ui = ensureUi(), L = S.lay; if (!L) return;
@@ -632,6 +715,7 @@
     g.fillStyle = objText ? rgba(1, 0.95, 0.75, 1) : rgba(0.8, 0.85, 0.95, 1);
     g.save(); g.beginPath(); g.rect(pad + 2, 0, W - pad * 2, 22); g.clip(); g.fillText(objText || realm.name.toUpperCase(), pad + 2, 16); g.restore();
     for (const pl of L.paths) poly(pl, 1.5, rgba(0.75, 0.8, 0.85, 0.35));
+    if (S.target && hp) { const rt = route(S.target); if (rt.length) { g.save(); g.setLineDash([5, 4]); poly([[hp.x, hp.z]].concat(rt), 2, rgba(1, 0.85, 0.3, 0.9)); g.restore(); } } // v12.16 path markers: dashed route to the objective
     poly(L.river.pts, L.river.hw * 2 * sc, S.realm === 'inferno' ? rgba(1, 0.38, 0.1, 0.85) : rgba(0.25, 0.55, 0.95, 0.8));
     g.fillStyle = rgba(0.85, 0.82, 0.7, 1);
     for (const bx of L.river.bridges) { const c = P(bx, riverZ(bx)), bhw = 3.2; g.fillRect(c[0] - bhw * sc, c[1] - (L.river.hw * sc + 1), bhw * 2 * sc, L.river.hw * 2 * sc + 2); }
@@ -643,9 +727,11 @@
       const l = L.locs[id], c = P(l.x, l.z);
       // Godot marks only the shrine done (when its portal opens the lair: the walk "Toward the realm boss").
       const done = id === 'shrine' && (S.target === 'lair' || S.done.has('lair'));
+      if (S.wp && S.wp.has(id)) { g.strokeStyle = rgba(0.55, 0.9, 1, 0.95); g.lineWidth = 1.5; g.beginPath(); g.arc(c[0], c[1], 6, 0, TAU); g.stroke(); } // discovered waypoint
       dot(c[0], c[1], 3.2, id === 'lair' ? rgba(1, 0.3, 0.45, 1) : done ? rgba(0.5, 0.55, 0.62, 1) : rgba(0.92, 0.94, 1, 1));
       if (id === S.target) { g.strokeStyle = rgba(1, 0.85, 0.3, 1); g.lineWidth = 2; g.beginPath(); g.arc(c[0], c[1], 6 + 2 * Math.sin(tnow * 4), 0, TAU); g.stroke(); }
     }
+    if (window.TVpuz && TVpuz.mapDots) for (const d of TVpuz.mapDots()) { const c = P(d.x, d.z), cc = '#' + (d.color || 0xff0080).toString(16).padStart(6, '0'); g.fillStyle = cc; g.beginPath(); g.moveTo(c[0], c[1] - 4); g.lineTo(c[0] + 3, c[1]); g.lineTo(c[0], c[1] + 4); g.lineTo(c[0] - 3, c[1]); g.closePath(); g.fill(); }
     if (hp && hr) {
       const pc = P(hp.x, hp.z), yaw = hr.root.rotation.y, f = [Math.sin(yaw), Math.cos(yaw)], sd = [-f[1], f[0]];
       g.fillStyle = rgba(0.3, 1, 0.55, 1); g.beginPath(); g.moveTo(pc[0] + f[0] * 6, pc[1] + f[1] * 6);
@@ -665,6 +751,64 @@
     ui.txt.textContent = `${LOC_LABEL[S.target]} · ${Math.round(Math.hypot(l.x - hp.x, l.z - hp.z))} m`;
     ui.obj.style.display = 'flex';
   }
+
+  // ------------------------------------------------------------------ v12.16 fast travel: waypoints at every place you have walked to
+  const WP_ORDER = ['gate', 'arena1', 'arena2', 'crate1', 'crate2', 'shrine'];
+  const wpKey = () => 'tvWp.' + S.realm;
+  const wpLoad = () => { try { return new Set(JSON.parse(localStorage.getItem(wpKey()) || '[]')); } catch (_) { return new Set(); } };
+  function wpSave(set) { try { localStorage.setItem(wpKey(), JSON.stringify([...set])); } catch (_) {} }
+  function wpList() { // discovered waypoints (the gate always is)
+    if (!S.on || !S.lay) return [];
+    if (!S.wp || S.wpRealm !== S.realm + ':' + S.token) { S.wp = wpLoad(); S.wp.add('gate'); S.wpRealm = S.realm + ':' + S.token; }
+    return WP_ORDER.filter((k) => S.lay.locs[k] && S.wp.has(k)).map((k) => ({ key: k, label: LOC_LABEL[k] }));
+  }
+  function wpSpot(key) { // a safe spot on the path just outside the clearing, so travelling never starts the fight by itself
+    const l = S.lay.locs[key]; if (key === 'gate') return { x: l.x, z: l.z };
+    const need = (l.r || 0) + 6; let best = null, bd = 1e9;
+    for (const pl of S.lay.paths) for (const p of pl) { const d = Math.hypot(p[0] - l.x, p[1] - l.z); if (d >= need && d < bd) { bd = d; best = p; } }
+    return best ? { x: best[0], z: best[1] } : { x: l.x, z: l.z + need };
+  }
+  function wpTick() {
+    const h = heroMap(); if (!h || !S.lay) return;
+    wpList(); let changed = false;
+    for (const k of WP_ORDER) { const l = S.lay.locs[k]; if (l && !S.wp.has(k) && Math.hypot(h.x - l.x, h.z - l.z) < Math.max(18, (l.clear || 0) + 4)) { S.wp.add(k); changed = true; const c = window.TVexCtx; try { c && c.toast('Waypoint found · ' + LOC_LABEL[k], 0xffd98c); } catch (_) {} } }
+    if (changed) wpSave(S.wp);
+  }
+  function canTravel() {
+    const L = TV(), fx = FX(), h = fx && fx.hero(); if (!S.on || !L || !h || L.state !== 'play' || L.cine || L.boss || !h.alive) return 'Not now';
+    const c = window.TVexCtx; if (c && c.enemyWithin && c.enemyWithin(16)) return 'Enemies are too close';
+    return '';
+  }
+  function travel(key) {
+    const why = canTravel(); if (why) { try { window.TVexCtx.toast(why, 0xff6070); } catch (_) {} return false; }
+    if (!wpList().some((w) => w.key === key)) return false;
+    const sp = wpSpot(key); recenter(sp.x, sp.z); placeHero(sp.x, sp.z, key === 'gate' ? Math.PI : 0);
+    closeWpPanel(); try { window.TVexCtx.toast('Travelled to ' + LOC_LABEL[key], 0xffd98c); window.TVexCtx.sfx('click'); } catch (_) {}
+    return true;
+  }
+  let wpPanel = null;
+  function closeWpPanel() { if (wpPanel) wpPanel.style.display = 'none'; }
+  function toggleWpPanel() {
+    if (!S.on) return;
+    if (!wpPanel) {
+      wpPanel = document.createElement('div');
+      wpPanel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:46;display:none;min-width:300px;padding:18px 22px;background:rgba(6,6,10,.94);border:1px solid #ff0080;color:#e8ebf5;font:18px var(--tvSerif,Georgia),serif;text-align:center';
+      document.body.appendChild(wpPanel);
+      wpPanel.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    }
+    if (wpPanel.style.display === 'block') { closeWpPanel(); return; }
+    const L = wpList(), why = canTravel();
+    wpPanel.innerHTML = '<div style="font-size:26px;letter-spacing:.08em;color:#ffd98c;margin-bottom:8px">FAST TRAVEL</div>' + (why ? `<div style="color:#ff8090;margin-bottom:8px">${why}</div>` : '') +
+      L.map((w) => `<button data-k="${w.key}" ${why ? 'disabled' : ''} style="display:block;width:100%;margin:6px 0;padding:8px;font:inherit;text-transform:uppercase;background:#0b0b10;color:#f4f4f8;border:1px solid rgba(192,192,200,.4);cursor:pointer">${w.label}</button>`).join('') +
+      '<div style="margin-top:8px;color:#8a92aa;font-size:14px">Walk to a place to unlock its waypoint. T or Esc closes.</div>';
+    wpPanel.querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => travel(b.dataset.k)));
+    wpPanel.style.display = 'block';
+  }
+  addEventListener('keydown', (ev) => {
+    if (!S.on) return;
+    if (ev.code === 'KeyT' && !ev.ctrlKey && !ev.metaKey && !/INPUT|TEXTAREA/.test((ev.target && ev.target.tagName) || '')) { const L = TV(); if (L && L.state === 'play') { ev.preventDefault(); toggleWpPanel(); } }
+    else if (ev.code === 'Escape' && wpPanel && wpPanel.style.display === 'block') { ev.preventDefault(); ev.stopImmediatePropagation(); closeWpPanel(); }
+  }, true);
 
   // ------------------------------------------------------------------ flow API (called by the bundle hooks)
   async function go(key) {
@@ -730,7 +874,7 @@
     const ui = ensureUi(), hudOn = playing && !L.cine && !document.getElementById('hud').classList.contains('hidden');
     ui.wrap.style.display = hudOn ? 'flex' : 'none'; document.body.classList.toggle('tvw-on', !!hudOn);
     if (hudOn) {
-      ui.t = now; drawMap(); updateObjective();
+      ui.t = now; if ((S.wpT = (S.wpT || 0) + dt) > 0.4) { S.wpT = 0; wpTick(); } drawMap(); updateObjective();
       ui.wrap.style.setProperty('--tvwC', '#' + new t3.J(fx.realm[S.realm].accent).getHexString());
       document.body.style.setProperty('--tvwH', Math.round(ui.wrap.getBoundingClientRect().height) + 'px');
     }
@@ -742,7 +886,7 @@
     on: (e) => S.on && (e === undefined || e === S.realm),
     active: () => S.on && !(window.TV && window.TV.boss),
     build, collide, projOut, go, walk, toGate, toApproach, recenter,
-    state: S, layout: LAYOUT,
+    state: S, layout: LAYOUT, waypoints: wpList, travel,
     dbg: {
       heroMap, route,
       where: () => ({ realm: S.realm, on: S.on, target: S.target, sealed: S.sealed, hero: heroMap(), anchor: S.P ? { x: -S.P.position.x, z: -S.P.position.z } : null, done: [...S.done] }),

@@ -266,6 +266,15 @@
     // Overworld._build_new_scenery (void913-world.js calls this after its own build)
     world(e, P, W) {
       const out = [];
+      const WKx = window.TVwk; // v12.16 enlarged map: move this realm's fixed placements once
+      if (WKx && WKx.K !== 1 && !this.__wk) {
+        this.__wk = {};
+      }
+      if (WKx && WKx.K !== 1 && this.__wk && !this.__wk[e]) {
+        this.__wk[e] = 1;
+        for (const lm of LANDMARKS[e] || []) { lm[2] = WKx.g1(lm[2]); lm[3] = WKx.g1(lm[3]); }
+        if (e === 'inferno') for (const it of PLACED.inferno_open || []) { it[1] = WKx.g1(it[1]); it[3] = WKx.g1(it[3]); }
+      }
       for (const it of PLACED[e + '_open'] || []) {
         const m = place(P, it[0], it[1], it[2], it[3], it[4], it[5], !1); if (!m) continue; out.push(m);
         const lm = (LANDMARKS[e] || []).find((l) => l[0] === it[0]);
