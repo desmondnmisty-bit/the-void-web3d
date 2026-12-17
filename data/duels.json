@@ -1,0 +1,677 @@
+{
+ "version": "12.17.0",
+ "hero": {
+  "model": "orc",
+  "name": "Varga",
+  "moves": {
+   "dagger_combo": "Dual Dagger Combo",
+   "cross_rend": "Cross Rend",
+   "blood_rush": "Blood Rush",
+   "god_sekhmet": "Sun-Wrath Feast"
+  }
+ },
+ "encounters": {
+  "frost_colossus": "frostfire_colossus",
+  "frost_titan": "frostfire_titan",
+  "inferno_harpwarden": "infernal_harpwarden",
+  "abyss_queen": "neon_abyss_queen",
+  "void_god": "void_god",
+  "void_god_10": "void_god_10",
+  "void_god_11": "void_god_11",
+  "void_god_12": "void_god_12",
+  "void_god_13": "void_god_13",
+  "void_god_14": "void_god_14",
+  "void_god_15": "void_god_15",
+  "void_god_16": "void_god_16",
+  "void_god_17": "void_god_17",
+  "void_god_18": "void_god_18",
+  "void_god_19": "void_god_19",
+  "void_god_2": "void_god_2",
+  "void_god_20": "void_god_20",
+  "void_god_21": "void_god_21",
+  "void_god_22": "void_god_22",
+  "void_god_23": "void_god_23",
+  "void_god_24": "void_god_24",
+  "void_god_25": "void_god_25",
+  "void_god_26": "void_god_26",
+  "void_god_27": "void_god_27",
+  "void_god_3": "void_god_3",
+  "void_god_4": "void_god_4",
+  "void_god_5": "void_god_5",
+  "void_god_6": "void_god_6",
+  "void_god_7": "void_god_7",
+  "void_god_8": "void_god_8",
+  "void_god_9": "void_god_9"
+ },
+ "duels": {
+  "fire_demon": {
+   "name": "Magma Demon",
+   "model": "fire_demon",
+   "tint": null,
+   "height": 4.4,
+   "element": "fire",
+   "moves": [
+    "Crushing Blow",
+    "Tail Strike"
+   ],
+   "finisher": "Cleave",
+   "death": "Cinder Immolation",
+   "color": "#ff4a1a"
+  },
+  "frostfire_colossus": {
+   "name": "Frostfire Colossus",
+   "model": "frostfire_colossus_1210",
+   "tint": null,
+   "height": 4.6,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Crystal Nova"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": "#6fc8ff"
+  },
+  "frostfire_titan": {
+   "name": "Frostfire Titan",
+   "model": "frostfire_hydra_titan",
+   "tint": "#9fd8ff",
+   "height": 5.0,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Crystal Nova"
+   ],
+   "finisher": "Rush",
+   "death": "Glacial Shatter",
+   "color": "#9fd8ff"
+  },
+  "ice_monster": {
+   "name": "Ice Colossus",
+   "model": "ice_monster",
+   "tint": null,
+   "height": 4.6,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Crystal Nova"
+   ],
+   "finisher": "Cleave",
+   "death": "Glacial Shatter",
+   "color": "#6fc8ff"
+  },
+  "infernal_harpwarden": {
+   "name": "Infernal Harpwarden",
+   "model": "fire_demon",
+   "tint": "#ff7a2a",
+   "height": 4.8,
+   "element": "fire",
+   "moves": [
+    "Crushing Blow",
+    "Tail Strike"
+   ],
+   "finisher": "Rend",
+   "death": "Cinder Immolation",
+   "color": "#ff7a2a"
+  },
+  "neon_abyss_queen": {
+   "name": "Neon Abyss Queen",
+   "model": "minion",
+   "tint": "#9a7cff",
+   "height": 2.6,
+   "element": "fire",
+   "moves": [
+    "Lion Pounce",
+    "Crystal Nova"
+   ],
+   "finisher": "Rush",
+   "death": "Cinder Immolation",
+   "color": "#9a7cff"
+  },
+  "void_god": {
+   "name": "Aether-Vex, the Unmaker",
+   "model": "void_god",
+   "tint": null,
+   "height": 5.0,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Crystal Nova"
+   ],
+   "finisher": "Cleave",
+   "death": "Glacial Shatter",
+   "color": [
+    0.6902,
+    0.4392,
+    1.0
+   ]
+  },
+  "void_god_10": {
+   "name": "The Forest Guardian's Scribe",
+   "model": "forest_guardians_scribe",
+   "tint": null,
+   "height": 4.4,
+   "element": "frost",
+   "moves": [
+    "Void Shackle",
+    "Warden Slam",
+    "Avalanche Sweep"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": [
+    0.7,
+    0.9,
+    0.3
+   ]
+  },
+  "void_god_11": {
+   "name": "Voidfang Revenant",
+   "model": "voidfang_revenant",
+   "tint": null,
+   "height": 4.4,
+   "element": "void",
+   "moves": [
+    "Lion Pounce",
+    "Rotting Touch"
+   ],
+   "finisher": "Rush",
+   "death": "Unmaking",
+   "color": [
+    0.7,
+    0.3,
+    1.0
+   ]
+  },
+  "void_god_12": {
+   "name": "Eclipse Valkyrie",
+   "model": "eclipse_valkyrie",
+   "tint": null,
+   "height": 4.4,
+   "element": "void",
+   "moves": [
+    "Rotting Touch",
+    "Mire Surge"
+   ],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": [
+    0.55,
+    0.5,
+    1.0
+   ]
+  },
+  "void_god_13": {
+   "name": "Abyssal Mire Leviathan",
+   "model": "abyssal_mire_leviathan",
+   "tint": null,
+   "height": 4.8,
+   "element": "frost",
+   "moves": [
+    "Tail Strike",
+    "Avalanche Sweep",
+    "Void Shackle"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": [
+    0.2,
+    0.85,
+    0.7
+   ]
+  },
+  "void_god_14": {
+   "name": "Frostfire Colossus",
+   "model": "frostfire_colossus_1210",
+   "tint": null,
+   "height": 4.8,
+   "element": "void",
+   "moves": [
+    "Avalanche Sweep",
+    "Magma Fist",
+    "Warden Slam"
+   ],
+   "finisher": "Rush",
+   "death": "Unmaking",
+   "color": [
+    0.6,
+    0.85,
+    1.0
+   ]
+  },
+  "void_god_15": {
+   "name": "Hydra Fire Golem",
+   "model": "hydra_fire_golem",
+   "tint": null,
+   "height": 4.8,
+   "element": "fire",
+   "moves": [
+    "Magma Fist",
+    "Tail Strike",
+    "Molten Ash"
+   ],
+   "finisher": "Cleave",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.4,
+    0.1
+   ]
+  },
+  "void_god_16": {
+   "name": "Verdant Void Colossus",
+   "model": "verdant_void_colossus",
+   "tint": null,
+   "height": 4.8,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Glacial Chains"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": [
+    0.4,
+    1.0,
+    0.5
+   ]
+  },
+  "void_god_17": {
+   "name": "Infernal Crystal Warlord",
+   "model": "infernal_crystal_warlord",
+   "tint": null,
+   "height": 4.6,
+   "element": "fire",
+   "moves": [
+    "Magma Fist",
+    "Gaol-Hammer"
+   ],
+   "finisher": "Rush",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.3,
+    0.25
+   ]
+  },
+  "void_god_18": {
+   "name": "Frostfire Hydra Titan",
+   "model": "frostfire_hydra_titan",
+   "tint": null,
+   "height": 5.0,
+   "element": "void",
+   "moves": [
+    "Magma Fist",
+    "Avalanche Sweep",
+    "Warden Slam"
+   ],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": [
+    0.45,
+    0.75,
+    1.0
+   ]
+  },
+  "void_god_19": {
+   "name": "Crimson Valkyrie",
+   "model": "crimson_valkyrie",
+   "tint": null,
+   "height": 4.4,
+   "element": "fire",
+   "moves": [
+    "Rotting Touch",
+    "Mire Surge"
+   ],
+   "finisher": "Rend",
+   "death": "Cinder Immolation",
+   "color": [
+    0.85,
+    0.15,
+    0.2
+   ]
+  },
+  "void_god_2": {
+   "name": "Ignis-Kael, the Cinder Sovereign",
+   "model": "void_god_2",
+   "tint": null,
+   "height": 5.0,
+   "element": "fire",
+   "moves": [
+    "Magma Fist",
+    "Molten Ash",
+    "Solar Wrath"
+   ],
+   "finisher": "Rush",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.42,
+    0.12
+   ]
+  },
+  "void_god_20": {
+   "name": "Frostfallen Valkyrie",
+   "model": "frostfallen_valkyrie",
+   "tint": null,
+   "height": 4.4,
+   "element": "frost",
+   "moves": [
+    "Rotting Touch",
+    "Crystal Nova"
+   ],
+   "finisher": "Cleave",
+   "death": "Glacial Shatter",
+   "color": [
+    0.5,
+    0.85,
+    1.0
+   ]
+  },
+  "void_god_21": {
+   "name": "Emberthorn Warden",
+   "model": "emberthorn_warden",
+   "tint": null,
+   "height": 4.6,
+   "element": "fire",
+   "moves": [
+    "Magma Fist",
+    "Void Shackle"
+   ],
+   "finisher": "Rend",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.5,
+    0.2
+   ]
+  },
+  "void_god_22": {
+   "name": "Voidwing Archmage",
+   "model": "voidwing_archmage",
+   "tint": null,
+   "height": 4.4,
+   "element": "fire",
+   "moves": [
+    "Ember Volley",
+    "Void Shackle"
+   ],
+   "finisher": "Rush",
+   "death": "Cinder Immolation",
+   "color": [
+    0.65,
+    0.3,
+    1.0
+   ]
+  },
+  "void_god_23": {
+   "name": "Infernal Warlord",
+   "model": "infernal_warlord",
+   "tint": null,
+   "height": 4.6,
+   "element": "fire",
+   "moves": [
+    "Crushing Blow",
+    "Magma Fist"
+   ],
+   "finisher": "Cleave",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.35,
+    0.15
+   ]
+  },
+  "void_god_24": {
+   "name": "Frostbound Warlord",
+   "model": "frostbound_warlord",
+   "tint": null,
+   "height": 4.6,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Avalanche Sweep"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": [
+    0.45,
+    0.85,
+    1.0
+   ]
+  },
+  "void_god_25": {
+   "name": "Voidhorn Warlord",
+   "model": "voidhorn_warlord",
+   "tint": null,
+   "height": 4.6,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Glacial Chains"
+   ],
+   "finisher": "Rush",
+   "death": "Glacial Shatter",
+   "color": [
+    0.6,
+    0.25,
+    0.95
+   ]
+  },
+  "void_god_26": {
+   "name": "Verdant Rift Demon",
+   "model": "verdant_rift_demon",
+   "tint": null,
+   "height": 4.6,
+   "element": "void",
+   "moves": [
+    "Lion Pounce",
+    "Glacial Chains"
+   ],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": [
+    0.45,
+    0.95,
+    0.35
+   ]
+  },
+  "void_god_27": {
+   "name": "Doomtusk Warbridge",
+   "model": "doomtusk_warbridge",
+   "tint": null,
+   "height": 4.8,
+   "element": "frost",
+   "moves": [
+    "Lion Pounce",
+    "Avalanche Sweep"
+   ],
+   "finisher": "Rend",
+   "death": "Glacial Shatter",
+   "color": [
+    0.6,
+    0.2,
+    0.2
+   ]
+  },
+  "void_god_3": {
+   "name": "Kryos-Vane, the Shattered Maw",
+   "model": "void_god_3",
+   "tint": null,
+   "height": 5.0,
+   "element": "frost",
+   "moves": [
+    "Glacial Chains",
+    "Avalanche Sweep",
+    "Frozen Maw"
+   ],
+   "finisher": "Rush",
+   "death": "Glacial Shatter",
+   "color": [
+    0.35,
+    0.75,
+    1.0
+   ]
+  },
+  "void_god_4": {
+   "name": "Morvath, the Mire-Father",
+   "model": "void_god_4",
+   "tint": null,
+   "height": 5.0,
+   "element": "void",
+   "moves": [
+    "Rotting Touch",
+    "Mire Surge",
+    "Drowning Mire"
+   ],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": [
+    0.55,
+    0.85,
+    0.3
+   ]
+  },
+  "void_god_5": {
+   "name": "Vorag-Nul, the Chain-Warden",
+   "model": "runebound_abyssal_warden",
+   "tint": null,
+   "height": 4.8,
+   "element": "void",
+   "moves": [
+    "Void Shackle",
+    "Warden Slam",
+    "Eternal Shackles"
+   ],
+   "finisher": "Rend",
+   "death": "Unmaking",
+   "color": [
+    0.62,
+    0.38,
+    1.0
+   ]
+  },
+  "void_god_6": {
+   "name": "Rune Scarred Warlord",
+   "model": "rune_scarred_warlord",
+   "tint": null,
+   "height": 4.6,
+   "element": "frost",
+   "moves": [
+    "Crushing Blow",
+    "Gaol-Hammer"
+   ],
+   "finisher": "Rush",
+   "death": "Glacial Shatter",
+   "color": [
+    1.0,
+    0.45,
+    0.15
+   ]
+  },
+  "void_god_7": {
+   "name": "Crystalhorn Colossus",
+   "model": "crystalhorn_colossus",
+   "tint": null,
+   "height": 4.8,
+   "element": "frost",
+   "moves": [
+    "Crystal Nova",
+    "Avalanche Sweep",
+    "Crushing Blow"
+   ],
+   "finisher": "Cleave",
+   "death": "Glacial Shatter",
+   "color": [
+    0.35,
+    0.85,
+    1.0
+   ]
+  },
+  "void_god_8": {
+   "name": "The Horned Garden Horror",
+   "model": "horned_garden_horror",
+   "tint": null,
+   "height": 4.6,
+   "element": "void",
+   "moves": [
+    "Lion Pounce",
+    "Crushing Blow",
+    "Tail Strike"
+   ],
+   "finisher": "Rend",
+   "death": "Unmaking",
+   "color": [
+    0.45,
+    1.0,
+    0.35
+   ]
+  },
+  "void_god_9": {
+   "name": "Stormfire Empress",
+   "model": "stormfire_empress",
+   "tint": null,
+   "height": 4.4,
+   "element": "fire",
+   "moves": [
+    "Ember Volley",
+    "Heart-Crystal Volley"
+   ],
+   "finisher": "Rush",
+   "death": "Cinder Immolation",
+   "color": [
+    1.0,
+    0.35,
+    0.75
+   ]
+  },
+  "x_horned_blight_demon": {
+   "name": "Horned Blight Demon",
+   "model": "horned_blight_demon",
+   "tint": null,
+   "height": 4.6,
+   "element": "void",
+   "moves": [],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": "#b070ff",
+   "pending": "LORE PENDING - Misty (not in battle.json yet)"
+  },
+  "x_tartarus_crystal_golem": {
+   "name": "Tartarus Crystal Golem",
+   "model": "tartarus_crystal_golem",
+   "tint": null,
+   "height": 4.6,
+   "element": "void",
+   "moves": [],
+   "finisher": "Rend",
+   "death": "Unmaking",
+   "color": "#b070ff",
+   "pending": "LORE PENDING - Misty (not in battle.json yet)"
+  },
+  "x_colossus": {
+   "name": "Colossus",
+   "model": "colossus",
+   "tint": null,
+   "height": 4.8,
+   "element": "void",
+   "moves": [],
+   "finisher": "Rush",
+   "death": "Unmaking",
+   "color": "#b070ff",
+   "pending": "LORE PENDING - Misty (not in battle.json yet)"
+  },
+  "x_golem": {
+   "name": "Golem",
+   "model": "golem",
+   "tint": null,
+   "height": 4.4,
+   "element": "void",
+   "moves": [],
+   "finisher": "Cleave",
+   "death": "Unmaking",
+   "color": "#b070ff",
+   "pending": "LORE PENDING - Misty (not in battle.json yet)"
+  }
+ }
+}
